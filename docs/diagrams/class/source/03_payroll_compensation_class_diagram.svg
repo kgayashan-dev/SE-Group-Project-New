@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="744" viewBox="0 0 1360 744" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+<defs>
+  <marker id="arrow-open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 1 1 L 11 6 L 1 11" fill="none" stroke="#000000" stroke-width="1.6"/></marker>
+  <marker id="arrow-impl" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M 1 1 L 13 7 L 1 13 Z" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/></marker>
+</defs>
+<rect width="1360" height="744" fill="#FFFFFF"/>
+<text x="32" y="34" font-size="21" font-weight="700" fill="#000000">UML Class Diagram (3/4): Payroll Periods, Salaries, Processing &amp; Payslips</text>
+<text x="32" y="56" font-size="12.5" fill="#333333">Verified against PayrollProcessing_Table_Setup.sql, EmployeeSalary_Table_Setup.sql, PayrollProcessingDTO.cs &amp; IPayslipService.cs</text>
+<rect x="32" y="68" width="1296" height="28" rx="4" fill="#F8FAFC" stroke="#000000" stroke-width="1"/>
+<text x="44" y="86" font-size="11" fill="#000000"><tspan font-weight="700">Notation:</tspan>  «Table» = SQL Server Table (solid line = enforced FK)   |   «DTO» / «Service» / «Interface» = C# Application Class (dashed line = SP / DTO / interface link)</text>
+<path d="M 300.0,192.0 L 335.0,192.0 L 335.0,184.5 L 370.0,184.5" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="314.0" y="186.0" font-size="10.5" font-weight="700" fill="#000000">1</text>
+<text x="380.0" y="178.5" font-size="10.5" font-weight="700" fill="#000000">0..*</text>
+<rect x="302.0" y="173.2" width="66.0" height="13" fill="#FFFFFF"/>
+<text x="335.0" y="183.2" text-anchor="middle" font-size="10" fill="#222222">configures</text>
+<path d="M 700.0,184.5 L 630.0,184.5" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="682.0" y="178.5" font-size="10.5" font-weight="700" fill="#000000">1</text>
+<text x="606.0" y="178.5" font-size="10.5" font-weight="700" fill="#000000">0..*</text>
+<rect x="637.8" y="169.5" width="54.4" height="13" fill="#FFFFFF"/>
+<text x="665.0" y="179.5" text-anchor="middle" font-size="10" fill="#222222">includes</text>
+<path d="M 1030.0,169.5 L 990.0,169.5 L 990.0,184.5 L 950.0,184.5" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="1012.0" y="163.5" font-size="10.5" font-weight="700" fill="#000000">1</text>
+<text x="926.0" y="178.5" font-size="10.5" font-weight="700" fill="#000000">0..*</text>
+<rect x="948.3" y="162.0" width="83.4" height="13" fill="#FFFFFF"/>
+<text x="990.0" y="172.0" text-anchor="middle" font-size="10" fill="#222222">has revisions</text>
+<path d="M 170.0,264.0 L 170.0,287.0 L 182.5,287.0 L 182.5,310.0" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="182.0" y="278.0" font-size="10.5" font-weight="700" fill="#000000">1</text>
+<text x="194.5" y="302.0" font-size="10.5" font-weight="700" fill="#000000">0..*</text>
+<rect x="131.7" y="272.0" width="89.2" height="13" fill="#FFFFFF"/>
+<text x="176.2" y="282.0" text-anchor="middle" font-size="10" fill="#222222">OT / Unpaid FK</text>
+<path d="M 325.0,404.5 L 362.5,404.5 L 362.5,407.0 L 400.0,407.0" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="339.0" y="398.5" font-size="10.5" font-weight="700" fill="#000000">1</text>
+<text x="410.0" y="401.0" font-size="10.5" font-weight="700" fill="#000000">0..*</text>
+<rect x="326.6" y="390.8" width="71.8" height="13" fill="#FFFFFF"/>
+<text x="362.5" y="400.8" text-anchor="middle" font-size="10" fill="#222222">governed by</text>
+<path d="M 760.0,384.5 L 715.0,384.5 L 715.0,407.0 L 670.0,407.0" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="742.0" y="378.5" font-size="10.5" font-weight="700" fill="#000000">1</text>
+<text x="646.0" y="401.0" font-size="10.5" font-weight="700" fill="#000000">0..*</text>
+<rect x="687.8" y="380.8" width="54.4" height="13" fill="#FFFFFF"/>
+<text x="715.0" y="390.8" text-anchor="middle" font-size="10" fill="#222222">contains</text>
+<path d="M 1145.0,219.0 L 1145.0,290.0 L 535.0,290.0 L 535.0,320.0" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="1157.0" y="233.0" font-size="10.5" font-weight="700" fill="#000000">1</text>
+<text x="547.0" y="312.0" font-size="10.5" font-weight="700" fill="#000000">0..*</text>
+<rect x="815.7" y="275.0" width="48.6" height="13" fill="#FFFFFF"/>
+<text x="840.0" y="285.0" text-anchor="middle" font-size="10" fill="#222222">paid in</text>
+<path d="M 1005.0,384.5 L 1037.5,384.5 L 1037.5,377.0 L 1070.0,377.0" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="1019.0" y="378.5" font-size="10.5" font-weight="700" fill="#000000">1</text>
+<text x="1080.0" y="371.0" font-size="10.5" font-weight="700" fill="#000000">0..*</text>
+<rect x="1016.1" y="365.8" width="42.8" height="13" fill="#FFFFFF"/>
+<text x="1037.5" y="375.8" text-anchor="middle" font-size="10" fill="#222222">tracks</text>
+<path d="M 535.0,494.0 L 450.0,510.0 L 170.0,510.0 L 170.0,540.0" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="547.0" y="508.0" font-size="10.5" font-weight="700" fill="#000000">1</text>
+<text x="182.0" y="532.0" font-size="10.5" font-weight="700" fill="#000000">0..*</text>
+<rect x="274.1" y="495.0" width="71.8" height="13" fill="#FFFFFF"/>
+<text x="310.0" y="505.0" text-anchor="middle" font-size="10" fill="#222222">breaks down</text>
+<path d="M 882.5,449.0 L 882.5,520.0" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="894.5" y="463.0" font-size="10.5" font-weight="700" fill="#000000">1</text>
+<text x="894.5" y="512.0" font-size="10.5" font-weight="700" fill="#000000">0..*</text>
+<rect x="852.4" y="469.5" width="60.2" height="13" fill="#FFFFFF"/>
+<text x="882.5" y="479.5" text-anchor="middle" font-size="10" fill="#222222">validates</text>
+<path d="M 535.0,540.0 L 535.0,494.0" fill="none" stroke="#000000" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow-open)"/>
+<rect x="507.8" y="502.0" width="54.4" height="13" fill="#FFFFFF"/>
+<text x="535.0" y="512.0" text-anchor="middle" font-size="10" fill="#222222">previews</text>
+<path d="M 1050.0,570.5 L 1030.0,695.0 L 590.0,695.0 L 535.0,494.0" fill="none" stroke="#000000" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow-open)"/>
+<rect x="762.5" y="680.0" width="95.0" height="13" fill="#FFFFFF"/>
+<text x="810.0" y="690.0" text-anchor="middle" font-size="10" fill="#222222">reads FINALIZED</text>
+<rect x="40" y="120" width="260" height="144" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<rect x="40" y="120" width="260" height="42" fill="#F1F5F9" stroke="#000000" stroke-width="1.6"/>
+<text x="170.0" y="136" text-anchor="middle" font-size="10.5" fill="#333333">&lt;&lt;Table&gt;&gt;</text>
+<text x="170.0" y="153" text-anchor="middle" font-size="12.5" font-weight="700" fill="#000000">GP_SalaryComponents</text>
+<text x="50" y="179" font-size="10.8" fill="#000000">+ SalaryComponentID : int [PK]</text>
+<text x="50" y="194" font-size="10.8" fill="#000000">+ ComponentCode : nvarchar [UK]</text>
+<text x="50" y="209" font-size="10.8" fill="#000000">+ ComponentName : nvarchar</text>
+<text x="50" y="224" font-size="10.8" fill="#000000">+ ComponentType : nvarchar</text>
+<text x="50" y="239" font-size="10.8" fill="#000000">+ CalculationType : nvarchar</text>
+<text x="50" y="254" font-size="10.8" fill="#000000">+ AffectsGrossSalary / AffectsNetSalary</text>
+<rect x="370" y="120" width="260" height="129" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<rect x="370" y="120" width="260" height="42" fill="#F1F5F9" stroke="#000000" stroke-width="1.6"/>
+<text x="500.0" y="136" text-anchor="middle" font-size="10.5" fill="#333333">&lt;&lt;Table&gt;&gt;</text>
+<text x="500.0" y="153" text-anchor="middle" font-size="12.5" font-weight="700" fill="#000000">GP_EmployeeSalaryComponents</text>
+<text x="380" y="179" font-size="10.8" fill="#000000">+ EmpSalCompID : bigint [PK]</text>
+<text x="380" y="194" font-size="10.8" fill="#000000">+ SalaryHistoryID : bigint [FK]</text>
+<text x="380" y="209" font-size="10.8" fill="#000000">+ SalaryComponentID : int [FK]</text>
+<text x="380" y="224" font-size="10.8" fill="#000000">+ Amount / Percentage : decimal</text>
+<text x="380" y="239" font-size="10.8" fill="#000000">+ IsActive : bit</text>
+<rect x="700" y="120" width="250" height="129" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<rect x="700" y="120" width="250" height="42" fill="#F1F5F9" stroke="#000000" stroke-width="1.6"/>
+<text x="825.0" y="136" text-anchor="middle" font-size="10.5" fill="#333333">&lt;&lt;Table&gt;&gt;</text>
+<text x="825.0" y="153" text-anchor="middle" font-size="12.5" font-weight="700" fill="#000000">GP_EmployeeSalaryHistory</text>
+<text x="710" y="179" font-size="10.8" fill="#000000">+ SalaryHistoryID : bigint [PK]</text>
+<text x="710" y="194" font-size="10.8" fill="#000000">+ EmployeeID : int [FK]</text>
+<text x="710" y="209" font-size="10.8" fill="#000000">+ BasicSalary : decimal</text>
+<text x="710" y="224" font-size="10.8" fill="#000000">+ EffectiveFrom / EffectiveTo : date</text>
+<text x="710" y="239" font-size="10.8" fill="#000000">+ IsCurrent : bit</text>
+<rect x="1030" y="120" width="230" height="99" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<rect x="1030" y="120" width="230" height="42" fill="#F1F5F9" stroke="#000000" stroke-width="1.6"/>
+<text x="1145.0" y="136" text-anchor="middle" font-size="10.5" fill="#333333">&lt;&lt;Table&gt;&gt;</text>
+<text x="1145.0" y="153" text-anchor="middle" font-size="12.5" font-weight="700" fill="#000000">GP_Employees</text>
+<text x="1040" y="179" font-size="10.8" fill="#000000">+ EmployeeID : int [PK]</text>
+<text x="1040" y="194" font-size="10.8" fill="#000000">+ EmployeeNumber : nvarchar</text>
+<text x="1040" y="209" font-size="10.8" fill="#000000">+ DepartmentID : int [FK]</text>
+<rect x="40" y="310" width="285" height="189" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<rect x="40" y="310" width="285" height="42" fill="#F1F5F9" stroke="#000000" stroke-width="1.6"/>
+<text x="182.5" y="326" text-anchor="middle" font-size="10.5" fill="#333333">&lt;&lt;Table&gt;&gt;</text>
+<text x="182.5" y="343" text-anchor="middle" font-size="12.5" font-weight="700" fill="#000000">GP_PayrollSettings</text>
+<text x="50" y="369" font-size="10.8" fill="#000000">+ SettingID : int [PK]</text>
+<text x="50" y="384" font-size="10.8" fill="#000000">+ SettingCode / SettingName : nvarchar</text>
+<text x="50" y="399" font-size="10.8" fill="#000000">+ StandardDailyHours : decimal</text>
+<text x="50" y="414" font-size="10.8" fill="#000000">+ OvertimeMultiplier : decimal</text>
+<text x="50" y="429" font-size="10.8" fill="#000000">+ RequireApprovedAttendance : bit</text>
+<text x="50" y="444" font-size="10.8" fill="#000000">+ RequireApprovedOvertime : bit</text>
+<text x="50" y="459" font-size="10.8" fill="#000000">+ OvertimeSalaryComponentID : int [FK]</text>
+<text x="50" y="474" font-size="10.8" fill="#000000">+ UnpaidLeaveSalaryComponentID : int [FK]</text>
+<text x="50" y="489" font-size="10.8" fill="#000000">+ IsActive : bit</text>
+<rect x="400" y="320" width="270" height="174" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<rect x="400" y="320" width="270" height="42" fill="#F1F5F9" stroke="#000000" stroke-width="1.6"/>
+<text x="535.0" y="336" text-anchor="middle" font-size="10.5" fill="#333333">&lt;&lt;Table&gt;&gt;</text>
+<text x="535.0" y="353" text-anchor="middle" font-size="12.5" font-weight="700" fill="#000000">GP_PayrollRecords</text>
+<text x="410" y="379" font-size="10.8" fill="#000000">+ PayrollRecordID : bigint [PK]</text>
+<text x="410" y="394" font-size="10.8" fill="#000000">+ PayrollPeriodID : int [FK]</text>
+<text x="410" y="409" font-size="10.8" fill="#000000">+ EmployeeID : int [FK]</text>
+<text x="410" y="424" font-size="10.8" fill="#000000">+ SettingID : int [FK]</text>
+<text x="410" y="439" font-size="10.8" fill="#000000">+ BasicSalary / GrossSalary : decimal</text>
+<text x="410" y="454" font-size="10.8" fill="#000000">+ TotalDeductions / NetSalary : decimal</text>
+<text x="410" y="469" font-size="10.8" fill="#000000">+ WorkedDays / OvertimeHours : decimal</text>
+<text x="410" y="484" font-size="10.8" fill="#000000">+ Status : nvarchar (DRAFT | FINALIZED)</text>
+<rect x="760" y="320" width="245" height="129" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<rect x="760" y="320" width="245" height="42" fill="#F1F5F9" stroke="#000000" stroke-width="1.6"/>
+<text x="882.5" y="336" text-anchor="middle" font-size="10.5" fill="#333333">&lt;&lt;Table&gt;&gt;</text>
+<text x="882.5" y="353" text-anchor="middle" font-size="12.5" font-weight="700" fill="#000000">GP_PayrollPeriods</text>
+<text x="770" y="379" font-size="10.8" fill="#000000">+ PayrollPeriodID : int [PK]</text>
+<text x="770" y="394" font-size="10.8" fill="#000000">+ PeriodCode : nvarchar [UK]</text>
+<text x="770" y="409" font-size="10.8" fill="#000000">+ PayrollYear / PayrollMonth : int</text>
+<text x="770" y="424" font-size="10.8" fill="#000000">+ StartDate / EndDate / PaymentDate</text>
+<text x="770" y="439" font-size="10.8" fill="#000000">+ Status : nvarchar (OPEN..FINALIZED)</text>
+<rect x="1070" y="320" width="245" height="114" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<rect x="1070" y="320" width="245" height="42" fill="#F1F5F9" stroke="#000000" stroke-width="1.6"/>
+<text x="1192.5" y="336" text-anchor="middle" font-size="10.5" fill="#333333">&lt;&lt;Table&gt;&gt;</text>
+<text x="1192.5" y="353" text-anchor="middle" font-size="12.5" font-weight="700" fill="#000000">GP_PayrollPeriodStatusHistory</text>
+<text x="1080" y="379" font-size="10.8" fill="#000000">+ HistoryID : bigint [PK]</text>
+<text x="1080" y="394" font-size="10.8" fill="#000000">+ PayrollPeriodID : int [FK]</text>
+<text x="1080" y="409" font-size="10.8" fill="#000000">+ FromStatus / ToStatus : nvarchar</text>
+<text x="1080" y="424" font-size="10.8" fill="#000000">+ ChangedBy / ChangedDate</text>
+<rect x="40" y="540" width="260" height="144" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<rect x="40" y="540" width="260" height="42" fill="#F1F5F9" stroke="#000000" stroke-width="1.6"/>
+<text x="170.0" y="556" text-anchor="middle" font-size="10.5" fill="#333333">&lt;&lt;Table&gt;&gt;</text>
+<text x="170.0" y="573" text-anchor="middle" font-size="12.5" font-weight="700" fill="#000000">GP_PayrollItems</text>
+<text x="50" y="599" font-size="10.8" fill="#000000">+ PayrollItemID : bigint [PK]</text>
+<text x="50" y="614" font-size="10.8" fill="#000000">+ PayrollRecordID : bigint [FK]</text>
+<text x="50" y="629" font-size="10.8" fill="#000000">+ SalaryComponentID : int</text>
+<text x="50" y="644" font-size="10.8" fill="#000000">+ ComponentCode / Name : nvarchar</text>
+<text x="50" y="659" font-size="10.8" fill="#000000">+ ComponentType : nvarchar</text>
+<text x="50" y="674" font-size="10.8" fill="#000000">+ CalculatedAmount : decimal</text>
+<rect x="760" y="520" width="245" height="114" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<rect x="760" y="520" width="245" height="42" fill="#F1F5F9" stroke="#000000" stroke-width="1.6"/>
+<text x="882.5" y="536" text-anchor="middle" font-size="10.5" fill="#333333">&lt;&lt;Table&gt;&gt;</text>
+<text x="882.5" y="553" text-anchor="middle" font-size="12.5" font-weight="700" fill="#000000">GP_PayrollValidationResults</text>
+<text x="770" y="579" font-size="10.8" fill="#000000">+ ValidationID : bigint [PK]</text>
+<text x="770" y="594" font-size="10.8" fill="#000000">+ PayrollPeriodID : int [FK]</text>
+<text x="770" y="609" font-size="10.8" fill="#000000">+ EmployeeID : int [FK]</text>
+<text x="770" y="624" font-size="10.8" fill="#000000">+ Severity / ValidationCode : nvarchar</text>
+<rect x="400" y="540" width="270" height="114" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<rect x="400" y="540" width="270" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<text x="535.0" y="556" text-anchor="middle" font-size="10.5" fill="#333333">&lt;&lt;DTO&gt;&gt;</text>
+<text x="535.0" y="573" text-anchor="middle" font-size="12.5" font-weight="700" fill="#000000">PayrollPreviewResponse</text>
+<text x="410" y="599" font-size="10.8" fill="#000000">+ PayrollPeriodId : int</text>
+<text x="410" y="614" font-size="10.8" fill="#000000">+ KPIs : PayrollPreviewKPIs</text>
+<text x="410" y="629" font-size="10.8" fill="#000000">+ Employees : List&lt;PayrollPreviewEmployeeItem&gt;</text>
+<text x="410" y="644" font-size="10.8" fill="#000000">+ TotalCount / PageNumber : int</text>
+<rect x="1050" y="500" width="275" height="141" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<rect x="1050" y="500" width="275" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<text x="1187.5" y="516" text-anchor="middle" font-size="10.5" fill="#333333">&lt;&lt;Service&gt;&gt;</text>
+<text x="1187.5" y="533" text-anchor="middle" font-size="12.5" font-weight="700" fill="#000000">PayslipService</text>
+<text x="1060" y="559" font-size="10.8" fill="#000000">- _connectionString : string</text>
+<line x1="1050" y1="569" x2="1325" y2="569" stroke="#000000" stroke-width="1.2"/>
+<text x="1060" y="586" font-size="10.8" fill="#000000">+ GetPayslipDataAsync(recordId, user)</text>
+<text x="1060" y="601" font-size="10.8" fill="#000000">+ GetEmployeePayslipHistoryAsync(...)</text>
+<text x="1060" y="616" font-size="10.8" fill="#000000">+ GetPayrollPeriodPayslipEmployeesAsync(...)</text>
+<text x="1060" y="631" font-size="10.8" fill="#000000">+ GetPayrollRegisterReportAsync(...)</text>
+</svg>

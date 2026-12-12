@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="892" height="1410" viewBox="0 0 892 1410" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+<defs>
+  <marker id="arrow-normal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/></marker>
+  <marker id="arrow-error" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/></marker>
+  <marker id="arrow-success" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/></marker>
+</defs>
+<rect width="892" height="1410" fill="#FFFFFF"/>
+<text x="36" y="34" font-size="22" font-weight="700" fill="#000000">UML Activity Diagram: Payroll Processing &amp; Payslip Generation</text>
+<text x="36" y="58" font-size="13" fill="#333333">Verified against PayrollProcessingController.cs, PayrollProcessing_StoredProcedures.sql &amp; /main/payroll/process</text>
+<rect x="36" y="84" width="410" height="1302" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="36" y="84" width="410" height="40" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="241.0" y="109" text-anchor="middle" font-size="13.5" font-weight="700" fill="#000000">HR / Payroll Officer</text>
+<rect x="446" y="84" width="410" height="1302" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="446" y="84" width="410" height="40" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="651.0" y="109" text-anchor="middle" font-size="13.5" font-weight="700" fill="#000000">System (Payroll Engine &amp; SQL)</text>
+<path d="M 241.0,182.0 L 241.0,232.6" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<path d="M 365.0,261.6 L 651.0,261.6 L 651.0,326.2" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<path d="M 651.0,384.2 L 651.0,423.2" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<path d="M 556.0,459.2 L 365.0,459.2" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<rect x="451.8" y="452.2" width="53.5" height="15" fill="#FFFFFF"/>
+<text x="478.5" y="463.2" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">Blocked</text>
+<path d="M 241.0,430.2 L 241.0,355.2 L 527.0,355.2" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<rect x="211.0" y="375.7" width="60.0" height="15" fill="#FFFFFF"/>
+<text x="241.0" y="386.7" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">Re-check</text>
+<path d="M 651.0,495.2 L 651.0,563.2 L 365.0,563.2" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<rect x="630.8" y="512.2" width="40.5" height="15" fill="#FFFFFF"/>
+<text x="651.0" y="523.2" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">Ready</text>
+<path d="M 365.0,563.2 L 651.0,563.2 L 651.0,627.8" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<path d="M 651.0,685.8 L 651.0,724.8" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<path d="M 556.0,760.8 L 365.0,760.8" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<rect x="463.5" y="753.8" width="30.0" height="15" fill="#FFFFFF"/>
+<text x="478.5" y="764.8" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">Yes</text>
+<path d="M 117.0,760.8 L 62.0,760.8 L 62.0,355.2 L 527.0,355.2" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<rect x="69.2" y="743.8" width="40.5" height="15" fill="#FFFFFF"/>
+<text x="89.5" y="754.8" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">Retry</text>
+<path d="M 651.0,796.8 L 651.0,864.8 L 365.0,864.8" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<rect x="636.0" y="813.8" width="30.0" height="15" fill="#FFFFFF"/>
+<text x="651.0" y="824.8" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">No</text>
+<path d="M 241.0,893.8 L 241.0,932.8" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<path d="M 336.0,968.8 L 527.0,968.8" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<rect x="434.5" y="961.8" width="30.0" height="15" fill="#FFFFFF"/>
+<text x="449.5" y="972.8" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">Yes</text>
+<path d="M 651.0,939.8 L 651.0,864.8 L 365.0,864.8" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<rect x="624.2" y="885.3" width="53.5" height="15" fill="#FFFFFF"/>
+<text x="651.0" y="896.3" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">Updated</text>
+<path d="M 241.0,1004.8 L 241.0,1043.8" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<rect x="212.8" y="1017.3" width="92.5" height="15" fill="#FFFFFF"/>
+<text x="259.0" y="1028.3" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">No — Approved</text>
+<path d="M 365.0,1072.8 L 651.0,1072.8 L 651.0,1137.4" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<path d="M 651.0,1195.4 L 651.0,1244.0" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<circle cx="241.0" cy="168" r="14" fill="#000000"/>
+<rect x="117.0" y="232.60000000000002" width="248" height="58" rx="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+<text x="241.0" y="258.1" text-anchor="middle" font-size="12" font-weight="500" fill="#000000">Select Payroll Period</text>
+<text x="241.0" y="273.1" text-anchor="middle" font-size="11.5" font-weight="500" fill="#000000">(OPEN or PROCESSING)</text>
+<rect x="527.0" y="326.20000000000005" width="248" height="58" rx="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+<text x="651.0" y="351.7" text-anchor="middle" font-size="12" font-weight="500" fill="#000000">Check Policy &amp; Employee Readiness</text>
+<text x="651.0" y="366.7" text-anchor="middle" font-size="11.5" font-weight="500" fill="#000000">(Readiness + GetPayrollPreview)</text>
+<polygon points="651.0,423.2 746.0,459.2 651.0,495.2 556.0,459.2" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+<text x="651.0" y="456.4" text-anchor="middle" font-size="11" font-weight="500" fill="#000000">Policy Active &amp;</text>
+<text x="651.0" y="469.9" text-anchor="middle" font-size="11" font-weight="500" fill="#000000">Employees Ready?</text>
+<rect x="117.0" y="430.2" width="248" height="58" rx="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+<text x="241.0" y="455.7" text-anchor="middle" font-size="12" font-weight="500" fill="#000000">Resolve Readiness Blockers</text>
+<text x="241.0" y="470.7" text-anchor="middle" font-size="11.5" font-weight="500" fill="#000000">(Policy / Shift / Attendance / Salary)</text>
+<rect x="117.0" y="534.2" width="248" height="58" rx="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+<text x="241.0" y="559.7" text-anchor="middle" font-size="12" font-weight="500" fill="#000000">Trigger Calculation</text>
+<text x="241.0" y="574.7" text-anchor="middle" font-size="11.5" font-weight="500" fill="#000000">(Calculate Ready Only / Batch)</text>
+<rect x="527.0" y="627.8" width="248" height="58" rx="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+<text x="651.0" y="653.3" text-anchor="middle" font-size="12" font-weight="500" fill="#000000">Calculate Basic, Allowances, OT &amp;</text>
+<text x="651.0" y="668.3" text-anchor="middle" font-size="11.5" font-weight="500" fill="#000000">Deductions (DRAFT Payroll Records)</text>
+<polygon points="651.0,724.8000000000001 746.0,760.8000000000001 651.0,796.8000000000001 556.0,760.8000000000001" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+<text x="651.0" y="758.1" text-anchor="middle" font-size="11" font-weight="500" fill="#000000">Calculation</text>
+<text x="651.0" y="771.6" text-anchor="middle" font-size="11" font-weight="500" fill="#000000">Errors?</text>
+<rect x="117.0" y="731.8000000000001" width="248" height="58" rx="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+<text x="241.0" y="757.3" text-anchor="middle" font-size="12" font-weight="500" fill="#000000">Review Error Toast &amp;</text>
+<text x="241.0" y="772.3" text-anchor="middle" font-size="11.5" font-weight="500" fill="#000000">Fix Employee Blockers</text>
+<rect x="117.0" y="835.8000000000001" width="248" height="58" rx="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+<text x="241.0" y="861.3" text-anchor="middle" font-size="12" font-weight="500" fill="#000000">Review Calculated Records</text>
+<text x="241.0" y="876.3" text-anchor="middle" font-size="11.5" font-weight="500" fill="#000000">&amp; Item Breakdown (Eye Modal)</text>
+<polygon points="241.0,932.8000000000001 336.0,968.8000000000001 241.0,1004.8000000000001 146.0,968.8000000000001" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+<text x="241.0" y="966.1" text-anchor="middle" font-size="11" font-weight="500" fill="#000000">Recalculation</text>
+<text x="241.0" y="979.6" text-anchor="middle" font-size="11" font-weight="500" fill="#000000">Needed?</text>
+<rect x="527.0" y="939.8000000000001" width="248" height="58" rx="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+<text x="651.0" y="965.3" text-anchor="middle" font-size="12" font-weight="500" fill="#000000">Recalculate DRAFT Record</text>
+<text x="651.0" y="980.3" text-anchor="middle" font-size="11.5" font-weight="500" fill="#000000">(RecalculateRecord Endpoint)</text>
+<rect x="117.0" y="1043.8" width="248" height="58" rx="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+<text x="241.0" y="1069.3" text-anchor="middle" font-size="12" font-weight="500" fill="#000000">Confirm Finalize Period</text>
+<text x="241.0" y="1084.3" text-anchor="middle" font-size="11.5" font-weight="500" fill="#000000">(Locks Records &amp; Period)</text>
+<rect x="527.0" y="1137.4" width="248" height="58" rx="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+<text x="651.0" y="1162.9" text-anchor="middle" font-size="12" font-weight="500" fill="#000000">Set Records &amp; Period FINALIZED,</text>
+<text x="651.0" y="1177.9" text-anchor="middle" font-size="11.5" font-weight="500" fill="#000000">Generate Payslips &amp; Audit Log</text>
+<circle cx="651.0" cy="1260.0" r="15" fill="#FFFFFF" stroke="#000000" stroke-width="2.2"/>
+<circle cx="651.0" cy="1260.0" r="9.5" fill="#000000"/>
+<text x="651.0" y="1290.0" text-anchor="middle" font-size="11" font-weight="600" fill="#000000">Payslips Available</text>
+</svg>

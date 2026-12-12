@@ -1,0 +1,35 @@
+@startuml
+title Payroll Processing & Payslip Generation
+|HR / Payroll Officer|
+start
+:Select Payroll Period (OPEN or PROCESSING);
+|System (Payroll Engine & SQL)|
+:Check Policy & Employee Readiness;
+while (Policy Active & Employees Ready?) is (No)
+  |HR / Payroll Officer|
+  :Resolve Readiness Blockers (Policy / Shift / Attendance / Salary);
+  |System (Payroll Engine & SQL)|
+  :Re-check Readiness;
+endwhile (Yes)
+|HR / Payroll Officer|
+:Trigger Calculation (Ready Only / Batch);
+|System (Payroll Engine & SQL)|
+:Calculate Basic, Allowances, OT & Deductions (DRAFT);
+if (Calculation Errors?) then (Yes)
+  |HR / Payroll Officer|
+  :Review Error & Fix Employee Blockers;
+  stop
+else (No)
+  |HR / Payroll Officer|
+  :Review Calculated Records & Item Breakdown;
+  while (Recalculation Needed?) is (Yes)
+    |System (Payroll Engine & SQL)|
+    :Recalculate DRAFT Record;
+  endwhile (No)
+  |HR / Payroll Officer|
+  :Confirm Finalize Period;
+  |System (Payroll Engine & SQL)|
+  :Lock Records, Set FINALIZED & Generate Payslips;
+  stop
+endif
+@enduml

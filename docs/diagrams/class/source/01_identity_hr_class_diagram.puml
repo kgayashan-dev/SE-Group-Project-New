@@ -1,0 +1,46 @@
+@startuml
+title Identity, RBAC & HR Organization
+class GP_Users <<Table>> {
+  +LoginID : nvarchar(50) [PK]
+  +UserName : nvarchar(256)
+  +DisplayName : varchar(150)
+  +IsActive : bit
+}
+class GP_Roles <<Table>> {
+  +RoleID : int [PK]
+  +RoleCode : nvarchar(50)
+  +RoleName : nvarchar(100)
+}
+class GP_RoleWiseUsers <<Table>>
+class GP_AccessList <<Table>> {
+  +AccessID : int [PK]
+  +FunctionName : nvarchar(150)
+  +NavigationURL : nvarchar(250)
+}
+class GP_RoleWiseMenuAccess <<Table>>
+class GP_UserSpecificAccess <<Table>>
+class GP_Employees <<Table>> {
+  +EmployeeID : int [PK]
+  +EmployeeNumber : nvarchar [UK]
+  +LoginID : nvarchar(50)
+  +DepartmentID : int [FK]
+  +DesignationID : int [FK]
+  +ReportingManagerID : int [FK]
+}
+class GP_Departments <<Table>>
+class GP_Designations <<Table>>
+class APIHelper <<Service>> {
+  +AccessValidate(accessId, ctx) : bool
+  +ResolveActorDisplayNames(rawIds) : Dict
+}
+GP_Users "1" -- "0..*" GP_RoleWiseUsers
+GP_Roles "1" -- "0..*" GP_RoleWiseUsers
+GP_Roles "1" -- "0..*" GP_RoleWiseMenuAccess
+GP_AccessList "1" -- "0..*" GP_RoleWiseMenuAccess
+GP_Users "1" -- "0..*" GP_UserSpecificAccess
+GP_Users "0..1" .. "0..1" GP_Employees : LoginID (no FK)
+GP_Departments "1" -- "0..*" GP_Employees
+GP_Designations "1" -- "0..*" GP_Employees
+GP_Departments "1" -- "0..*" GP_Designations
+GP_Employees "0..*" -- "0..1" GP_Employees : ReportingManagerID
+@enduml

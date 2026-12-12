@@ -1,0 +1,29 @@
+@startuml
+title Attendance, Shifts, Holidays & Leave
+class GP_Employees <<Table>>
+class GP_WorkShifts <<Table>>
+class GP_EmployeeShiftAssignments <<Table>>
+class GP_BiometricLogs <<Table>>
+class GP_AttendanceRecords <<Table>>
+class GP_AttendanceCorrections <<Table>>
+class GP_AttendanceCorrectionApprovals <<Table>>
+class GP_Holidays <<Table>>
+class GP_LeaveTypes <<Table>>
+class GP_EmployeeLeaveBalances <<Table>>
+class GP_LeaveRequests <<Table>>
+class GP_LeaveRequestApprovals <<Table>>
+class GP_LeaveCancellationRequests <<Table>>
+class DailyAttendanceRecordDTO <<DTO>>
+GP_Employees "1" -- "0..*" GP_EmployeeShiftAssignments
+GP_WorkShifts "1" -- "0..*" GP_EmployeeShiftAssignments
+GP_BiometricLogs "0..*" .. "0..*" GP_AttendanceRecords : processed into
+GP_Holidays "0..*" .. "0..*" GP_AttendanceRecords : influences status
+GP_AttendanceRecords "1" -- "0..*" GP_AttendanceCorrections
+GP_AttendanceCorrections "1" -- "0..*" GP_AttendanceCorrectionApprovals
+GP_LeaveTypes "1" -- "0..*" GP_EmployeeLeaveBalances
+GP_LeaveTypes "1" -- "0..*" GP_LeaveRequests
+GP_LeaveRequests "0..1" .. "0..*" GP_AttendanceRecords : ON_LEAVE (no FK)
+GP_LeaveRequests "1" -- "0..*" GP_LeaveRequestApprovals
+GP_LeaveRequests "1" -- "0..*" GP_LeaveCancellationRequests
+DailyAttendanceRecordDTO ..> GP_AttendanceRecords
+@enduml

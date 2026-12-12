@@ -1,0 +1,183 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1420" height="849" viewBox="0 0 1420 849" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+<defs>
+  <marker id="arrow-open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 1 1 L 11 6 L 1 11" fill="none" stroke="#000000" stroke-width="1.6"/></marker>
+  <marker id="arrow-impl" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M 1 1 L 13 7 L 1 13 Z" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/></marker>
+</defs>
+<rect width="1420" height="849" fill="#FFFFFF"/>
+<text x="32" y="34" font-size="21" font-weight="700" fill="#000000">UML Class Diagram (1/4): Identity, RBAC &amp; HR Organization</text>
+<text x="32" y="56" font-size="12.5" fill="#333333">Verified against backend/SQL/Exported/Tables.sql, GP_Employees, APIHelper.cs, AuthDTO.cs &amp; EmployeeDTO.cs</text>
+<rect x="32" y="68" width="1356" height="28" rx="4" fill="#F8FAFC" stroke="#000000" stroke-width="1"/>
+<text x="44" y="86" font-size="11" fill="#000000"><tspan font-weight="700">Notation:</tspan>  «Table» = SQL Server Table (solid line = enforced FK)   |   «DTO» / «Service» / «Interface» = C# Application Class (dashed line = SP / DTO / interface link)</text>
+<path d="M 345.0,214.5 L 357.5,214.5 L 357.5,179.5 L 370.0,179.5" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="359.0" y="208.5" font-size="10.5" font-weight="700" fill="#000000">1</text>
+<text x="380.0" y="173.5" font-size="10.5" font-weight="700" fill="#000000">0..*</text>
+<rect x="330.3" y="182.0" width="54.4" height="13" fill="#FFFFFF"/>
+<text x="357.5" y="192.0" text-anchor="middle" font-size="10" fill="#222222">assigned</text>
+<path d="M 660.0,177.0 L 627.5,177.0 L 627.5,179.5 L 595.0,179.5" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="642.0" y="171.0" font-size="10.5" font-weight="700" fill="#000000">1</text>
+<text x="571.0" y="173.5" font-size="10.5" font-weight="700" fill="#000000">0..*</text>
+<rect x="606.1" y="163.2" width="42.8" height="13" fill="#FFFFFF"/>
+<text x="627.5" y="173.2" text-anchor="middle" font-size="10" fill="#222222">grants</text>
+<path d="M 770.0,234.0 L 770.0,280.0" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="782.0" y="248.0" font-size="10.5" font-weight="700" fill="#000000">1</text>
+<text x="782.0" y="272.0" font-size="10.5" font-weight="700" fill="#000000">0..*</text>
+<rect x="752.0" y="242.0" width="36.0" height="13" fill="#FFFFFF"/>
+<text x="770.0" y="252.0" text-anchor="middle" font-size="10" fill="#222222">has</text>
+<path d="M 950.0,302.0 L 915.0,302.0 L 915.0,329.5 L 880.0,329.5" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="932.0" y="296.0" font-size="10.5" font-weight="700" fill="#000000">1</text>
+<text x="856.0" y="323.5" font-size="10.5" font-weight="700" fill="#000000">0..*</text>
+<rect x="893.6" y="300.8" width="42.8" height="13" fill="#FFFFFF"/>
+<text x="915.0" y="310.8" text-anchor="middle" font-size="10" fill="#222222">mapped</text>
+<path d="M 292.5,309.0 L 292.5,327.0 L 370.0,327.0" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="304.5" y="323.0" font-size="10.5" font-weight="700" fill="#000000">1</text>
+<text x="380.0" y="321.0" font-size="10.5" font-weight="700" fill="#000000">0..*</text>
+<rect x="262.4" y="303.0" width="60.2" height="13" fill="#FFFFFF"/>
+<text x="292.5" y="313.0" text-anchor="middle" font-size="10" fill="#222222">overrides</text>
+<path d="M 1070.0,374.0 L 1070.0,375.0 L 620.0,375.0 L 620.0,325.0 L 605.0,327.0" fill="none" stroke="#000000" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow-open)"/>
+<text x="1082.0" y="388.0" font-size="10.5" font-weight="700" fill="#000000">1</text>
+<text x="581.0" y="321.0" font-size="10.5" font-weight="700" fill="#000000">0..*</text>
+<rect x="803.3" y="360.0" width="83.4" height="13" fill="#FFFFFF"/>
+<text x="845.0" y="370.0" text-anchor="middle" font-size="10" fill="#222222">grants/denies</text>
+<path d="M 212.5,309.0 L 212.5,359.5 L 217.5,359.5 L 217.5,410.0" fill="none" stroke="#000000" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow-open)"/>
+<text x="224.5" y="323.0" font-size="10.5" font-weight="700" fill="#000000">0..1</text>
+<text x="229.5" y="402.0" font-size="10.5" font-weight="700" fill="#000000">0..1</text>
+<rect x="167.5" y="344.5" width="95.0" height="13" fill="#FFFFFF"/>
+<text x="215.0" y="354.5" text-anchor="middle" font-size="10" fill="#222222">LoginID (no FK)</text>
+<path d="M 390.0,494.5 L 372.5,494.5 L 372.5,504.5 L 355.0,504.5" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="372.0" y="488.5" font-size="10.5" font-weight="700" fill="#000000">1</text>
+<text x="331.0" y="498.5" font-size="10.5" font-weight="700" fill="#000000">0..*</text>
+<rect x="348.2" y="484.5" width="48.6" height="13" fill="#FFFFFF"/>
+<text x="372.5" y="494.5" text-anchor="middle" font-size="10" fill="#222222">employs</text>
+<path d="M 825.0,554.0 L 825.0,610.0 L 365.0,610.0 L 365.0,530.0 L 355.0,504.5" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="837.0" y="568.0" font-size="10.5" font-weight="700" fill="#000000">1</text>
+<text x="331.0" y="498.5" font-size="10.5" font-weight="700" fill="#000000">0..*</text>
+<rect x="562.0" y="595.0" width="66.0" height="13" fill="#FFFFFF"/>
+<text x="595.0" y="605.0" text-anchor="middle" font-size="10" fill="#222222">holds role</text>
+<path d="M 640.0,494.5 L 675.0,494.5 L 675.0,497.0 L 710.0,497.0" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="654.0" y="488.5" font-size="10.5" font-weight="700" fill="#000000">1</text>
+<text x="720.0" y="491.0" font-size="10.5" font-weight="700" fill="#000000">0..*</text>
+<rect x="647.8" y="480.8" width="54.4" height="13" fill="#FFFFFF"/>
+<text x="675.0" y="490.8" text-anchor="middle" font-size="10" fill="#222222">contains</text>
+<path d="M 80.0,504.5 L 38.0,520.0 L 38.0,635.0 L 217.0,635.0 L 217.5,599.0" fill="none" stroke="#000000" stroke-width="1.5"/>
+<text x="62.0" y="498.5" font-size="10.5" font-weight="700" fill="#000000">0..*</text>
+<text x="229.5" y="613.0" font-size="10.5" font-weight="700" fill="#000000">0..1</text>
+<rect x="5.0" y="562.5" width="66.0" height="13" fill="#FFFFFF"/>
+<text x="38.0" y="572.5" text-anchor="middle" font-size="10" fill="#222222">reports to</text>
+<path d="M 1070.0,374.0 L 1070.0,402.0 L 1140.0,402.0 L 1140.0,430.0" fill="none" stroke="#000000" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow-open)"/>
+<rect x="1074.9" y="387.0" width="60.2" height="13" fill="#FFFFFF"/>
+<text x="1105.0" y="397.0" text-anchor="middle" font-size="10" fill="#222222">validates</text>
+<path d="M 217.5,660.0 L 217.5,599.0" fill="none" stroke="#000000" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow-open)"/>
+<rect x="184.5" y="614.5" width="66.0" height="13" fill="#FFFFFF"/>
+<text x="217.5" y="624.5" text-anchor="middle" font-size="10" fill="#222222">maps to SP</text>
+<path d="M 492.5,660.0 L 492.0,640.0 L 335.0,640.0 L 335.0,220.0 L 345.0,214.5" fill="none" stroke="#000000" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow-open)"/>
+<rect x="371.8" y="625.0" width="83.4" height="13" fill="#FFFFFF"/>
+<text x="413.5" y="635.0" text-anchor="middle" font-size="10" fill="#222222">authenticates</text>
+<rect x="80" y="120" width="265" height="189" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<rect x="80" y="120" width="265" height="42" fill="#F1F5F9" stroke="#000000" stroke-width="1.6"/>
+<text x="212.5" y="136" text-anchor="middle" font-size="10.5" fill="#333333">&lt;&lt;Table&gt;&gt;</text>
+<text x="212.5" y="153" text-anchor="middle" font-size="12.5" font-weight="700" fill="#000000">GP_Users</text>
+<text x="90" y="179" font-size="10.8" fill="#000000">+ LoginID : nvarchar(50) [PK]</text>
+<text x="90" y="194" font-size="10.8" fill="#000000">+ UserName : nvarchar(256)</text>
+<text x="90" y="209" font-size="10.8" fill="#000000">+ FullName : varchar(300)</text>
+<text x="90" y="224" font-size="10.8" fill="#000000">+ DisplayName : varchar(150)</text>
+<text x="90" y="239" font-size="10.8" fill="#000000">+ NIC : varchar(20)</text>
+<text x="90" y="254" font-size="10.8" fill="#000000">+ Email : nvarchar(256)</text>
+<text x="90" y="269" font-size="10.8" fill="#000000">+ PasswordHash : nvarchar(500)</text>
+<text x="90" y="284" font-size="10.8" fill="#000000">+ FailedLoginAttemptCount : int</text>
+<text x="90" y="299" font-size="10.8" fill="#000000">+ IsLockedOut / IsActive : bit</text>
+<rect x="370" y="130" width="225" height="99" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<rect x="370" y="130" width="225" height="42" fill="#F1F5F9" stroke="#000000" stroke-width="1.6"/>
+<text x="482.5" y="146" text-anchor="middle" font-size="10.5" fill="#333333">&lt;&lt;Table&gt;&gt;</text>
+<text x="482.5" y="163" text-anchor="middle" font-size="12.5" font-weight="700" fill="#000000">GP_RoleWiseUsers</text>
+<text x="380" y="189" font-size="10.8" fill="#000000">+ RoleID : int [PK, FK]</text>
+<text x="380" y="204" font-size="10.8" fill="#000000">+ LoginID : nvarchar(50) [PK, FK]</text>
+<text x="380" y="219" font-size="10.8" fill="#000000">+ IsActive : bit</text>
+<rect x="660" y="120" width="220" height="114" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<rect x="660" y="120" width="220" height="42" fill="#F1F5F9" stroke="#000000" stroke-width="1.6"/>
+<text x="770.0" y="136" text-anchor="middle" font-size="10.5" fill="#333333">&lt;&lt;Table&gt;&gt;</text>
+<text x="770.0" y="153" text-anchor="middle" font-size="12.5" font-weight="700" fill="#000000">GP_Roles</text>
+<text x="670" y="179" font-size="10.8" fill="#000000">+ RoleID : int [PK]</text>
+<text x="670" y="194" font-size="10.8" fill="#000000">+ RoleCode : nvarchar(50)</text>
+<text x="670" y="209" font-size="10.8" fill="#000000">+ RoleName : nvarchar(100)</text>
+<text x="670" y="224" font-size="10.8" fill="#000000">+ IsActive : bit</text>
+<rect x="660" y="280" width="220" height="99" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<rect x="660" y="280" width="220" height="42" fill="#F1F5F9" stroke="#000000" stroke-width="1.6"/>
+<text x="770.0" y="296" text-anchor="middle" font-size="10.5" fill="#333333">&lt;&lt;Table&gt;&gt;</text>
+<text x="770.0" y="313" text-anchor="middle" font-size="12.5" font-weight="700" fill="#000000">GP_RoleWiseMenuAccess</text>
+<text x="670" y="339" font-size="10.8" fill="#000000">+ RoleID : int [PK, FK]</text>
+<text x="670" y="354" font-size="10.8" fill="#000000">+ AccessID : int [PK, FK]</text>
+<text x="670" y="369" font-size="10.8" fill="#000000">+ IsActive : bit</text>
+<rect x="950" y="230" width="240" height="144" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<rect x="950" y="230" width="240" height="42" fill="#F1F5F9" stroke="#000000" stroke-width="1.6"/>
+<text x="1070.0" y="246" text-anchor="middle" font-size="10.5" fill="#333333">&lt;&lt;Table&gt;&gt;</text>
+<text x="1070.0" y="263" text-anchor="middle" font-size="12.5" font-weight="700" fill="#000000">GP_AccessList</text>
+<text x="960" y="289" font-size="10.8" fill="#000000">+ AccessID : int [PK]</text>
+<text x="960" y="304" font-size="10.8" fill="#000000">+ ModuleID : int</text>
+<text x="960" y="319" font-size="10.8" fill="#000000">+ ModuleName : nvarchar(100)</text>
+<text x="960" y="334" font-size="10.8" fill="#000000">+ FunctionName : nvarchar(150)</text>
+<text x="960" y="349" font-size="10.8" fill="#000000">+ NavigationURL : nvarchar(250)</text>
+<text x="960" y="364" font-size="10.8" fill="#000000">+ IsActive : bit</text>
+<rect x="370" y="270" width="235" height="114" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<rect x="370" y="270" width="235" height="42" fill="#F1F5F9" stroke="#000000" stroke-width="1.6"/>
+<text x="487.5" y="286" text-anchor="middle" font-size="10.5" fill="#333333">&lt;&lt;Table&gt;&gt;</text>
+<text x="487.5" y="303" text-anchor="middle" font-size="12.5" font-weight="700" fill="#000000">GP_UserSpecificAccess</text>
+<text x="380" y="329" font-size="10.8" fill="#000000">+ LoginID : nvarchar(50) [PK, FK]</text>
+<text x="380" y="344" font-size="10.8" fill="#000000">+ AccessID : int [PK, FK]</text>
+<text x="380" y="359" font-size="10.8" fill="#000000">+ IsActive : bit</text>
+<text x="380" y="374" font-size="10.8" fill="#000000">+ AddedBy : nvarchar(100)</text>
+<rect x="80" y="410" width="275" height="189" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<rect x="80" y="410" width="275" height="42" fill="#F1F5F9" stroke="#000000" stroke-width="1.6"/>
+<text x="217.5" y="426" text-anchor="middle" font-size="10.5" fill="#333333">&lt;&lt;Table&gt;&gt;</text>
+<text x="217.5" y="443" text-anchor="middle" font-size="12.5" font-weight="700" fill="#000000">GP_Employees</text>
+<text x="90" y="469" font-size="10.8" fill="#000000">+ EmployeeID : int [PK]</text>
+<text x="90" y="484" font-size="10.8" fill="#000000">+ EmployeeNumber : nvarchar [UK]</text>
+<text x="90" y="499" font-size="10.8" fill="#000000">+ BiometricEmployeeCode : nvarchar</text>
+<text x="90" y="514" font-size="10.8" fill="#000000">+ LoginID : nvarchar(50) [no FK]</text>
+<text x="90" y="529" font-size="10.8" fill="#000000">+ DepartmentID : int [FK]</text>
+<text x="90" y="544" font-size="10.8" fill="#000000">+ DesignationID : int [FK]</text>
+<text x="90" y="559" font-size="10.8" fill="#000000">+ ReportingManagerID : int [FK]</text>
+<text x="90" y="574" font-size="10.8" fill="#000000">+ HireDate / TerminationDate : date</text>
+<text x="90" y="589" font-size="10.8" fill="#000000">+ IsActive : bit</text>
+<rect x="390" y="430" width="250" height="129" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<rect x="390" y="430" width="250" height="42" fill="#F1F5F9" stroke="#000000" stroke-width="1.6"/>
+<text x="515.0" y="446" text-anchor="middle" font-size="10.5" fill="#333333">&lt;&lt;Table&gt;&gt;</text>
+<text x="515.0" y="463" text-anchor="middle" font-size="12.5" font-weight="700" fill="#000000">GP_Departments</text>
+<text x="400" y="489" font-size="10.8" fill="#000000">+ DepartmentID : int [PK]</text>
+<text x="400" y="504" font-size="10.8" fill="#000000">+ DepartmentCode : nvarchar</text>
+<text x="400" y="519" font-size="10.8" fill="#000000">+ DepartmentName : nvarchar</text>
+<text x="400" y="534" font-size="10.8" fill="#000000">+ ParentDepartmentID : int</text>
+<text x="400" y="549" font-size="10.8" fill="#000000">+ DepartmentHeadEmployeeID : int</text>
+<rect x="710" y="440" width="230" height="114" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<rect x="710" y="440" width="230" height="42" fill="#F1F5F9" stroke="#000000" stroke-width="1.6"/>
+<text x="825.0" y="456" text-anchor="middle" font-size="10.5" fill="#333333">&lt;&lt;Table&gt;&gt;</text>
+<text x="825.0" y="473" text-anchor="middle" font-size="12.5" font-weight="700" fill="#000000">GP_Designations</text>
+<text x="720" y="499" font-size="10.8" fill="#000000">+ DesignationID : int [PK]</text>
+<text x="720" y="514" font-size="10.8" fill="#000000">+ DesignationName : nvarchar</text>
+<text x="720" y="529" font-size="10.8" fill="#000000">+ DepartmentID : int [FK]</text>
+<text x="720" y="544" font-size="10.8" fill="#000000">+ JobLevelID : int</text>
+<rect x="980" y="430" width="320" height="141" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<rect x="980" y="430" width="320" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<text x="1140.0" y="446" text-anchor="middle" font-size="10.5" fill="#333333">&lt;&lt;Service&gt;&gt;</text>
+<text x="1140.0" y="463" text-anchor="middle" font-size="12.5" font-weight="700" fill="#000000">APIHelper</text>
+<text x="990" y="489" font-size="10.8" fill="#000000">- _dba : DBAccess</text>
+<line x1="980" y1="499" x2="1300" y2="499" stroke="#000000" stroke-width="1.2"/>
+<text x="990" y="516" font-size="10.8" fill="#000000">+ AccessValidate(accessId, ctx) : bool</text>
+<text x="990" y="531" font-size="10.8" fill="#000000">+ ResolveActorDisplayNames(rawIds) : Dict</text>
+<text x="990" y="546" font-size="10.8" fill="#000000">+ ResolveActorDisplayName(rawId, map) : string</text>
+<text x="990" y="561" font-size="10.8" fill="#000000">+ GetActingUserId(ctx) : string</text>
+<rect x="80" y="660" width="275" height="129" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<rect x="80" y="660" width="275" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<text x="217.5" y="676" text-anchor="middle" font-size="10.5" fill="#333333">&lt;&lt;DTO&gt;&gt;</text>
+<text x="217.5" y="693" text-anchor="middle" font-size="12.5" font-weight="700" fill="#000000">InsertOrUpdateEmployeeRequest</text>
+<text x="90" y="719" font-size="10.8" fill="#000000">+ Action : string (I | U)</text>
+<text x="90" y="734" font-size="10.8" fill="#000000">+ EmployeeID : int?</text>
+<text x="90" y="749" font-size="10.8" fill="#000000">+ EmployeeNumber : string</text>
+<text x="90" y="764" font-size="10.8" fill="#000000">+ LoginID : string?</text>
+<text x="90" y="779" font-size="10.8" fill="#000000">+ DepartmentID / DesignationID : int?</text>
+<rect x="380" y="660" width="225" height="84" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<rect x="380" y="660" width="225" height="42" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<text x="492.5" y="676" text-anchor="middle" font-size="10.5" fill="#333333">&lt;&lt;DTO&gt;&gt;</text>
+<text x="492.5" y="693" text-anchor="middle" font-size="12.5" font-weight="700" fill="#000000">LoginRequest</text>
+<text x="390" y="719" font-size="10.8" fill="#000000">+ UserName : string</text>
+<text x="390" y="734" font-size="10.8" fill="#000000">+ Password : string</text>
+</svg>

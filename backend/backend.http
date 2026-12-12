@@ -1,0 +1,6 @@
+@backend_HostAddress = http://192.168.1.190:5038
+
+GET {{backend_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

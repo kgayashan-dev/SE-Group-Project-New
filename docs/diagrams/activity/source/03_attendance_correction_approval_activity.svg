@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1002" height="1124" viewBox="0 0 1002 1124" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+<defs>
+  <marker id="arrow-normal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/></marker>
+  <marker id="arrow-error" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/></marker>
+  <marker id="arrow-success" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/></marker>
+</defs>
+<rect width="1002" height="1124" fill="#FFFFFF"/>
+<text x="36" y="34" font-size="22" font-weight="700" fill="#000000">UML Activity Diagram: Attendance Correction Request &amp; HR Approval</text>
+<text x="36" y="58" font-size="13" fill="#333333">Single-step HR approval workflow</text>
+<rect x="36" y="84" width="310" height="1016" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="36" y="84" width="310" height="40" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="191.0" y="109" text-anchor="middle" font-size="13.5" font-weight="700" fill="#000000">Employee</text>
+<rect x="346" y="84" width="310" height="1016" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="346" y="84" width="310" height="40" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="501.0" y="109" text-anchor="middle" font-size="13.5" font-weight="700" fill="#000000">System</text>
+<rect x="656" y="84" width="310" height="1016" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="656" y="84" width="310" height="40" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="811.0" y="109" text-anchor="middle" font-size="13.5" font-weight="700" fill="#000000">HR Approver</text>
+<path d="M 191.0,182.0 L 191.0,232.6" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<path d="M 315.0,261.6 L 501.0,261.6 L 501.0,326.2" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<path d="M 501.0,384.2 L 501.0,423.2" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<path d="M 406.0,459.2 L 315.0,459.2" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<rect x="363.5" y="452.2" width="30.0" height="15" fill="#FFFFFF"/>
+<text x="378.5" y="463.2" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">No</text>
+<path d="M 67.0,459.2 L 12.0,459.2 L 12.0,261.6 L 67.0,261.6" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<rect x="22.5" y="442.2" width="34.0" height="15" fill="#FFFFFF"/>
+<text x="39.5" y="453.2" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">Edit</text>
+<path d="M 501.0,495.2 L 501.0,534.2" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<rect x="504.0" y="507.7" width="30.0" height="15" fill="#FFFFFF"/>
+<text x="519.0" y="518.7" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">Yes</text>
+<path d="M 625.0,563.2 L 687.0,563.2" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<path d="M 811.0,592.2 L 811.0,641.6" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<path d="M 716.0,677.6 L 315.0,677.6" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<rect x="510.0" y="670.6" width="47.0" height="15" fill="#FFFFFF"/>
+<text x="533.5" y="681.6" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">Return</text>
+<path d="M 67.0,677.6 L 12.0,677.6 L 12.0,355.2 L 377.0,355.2" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<rect x="9.5" y="660.6" width="60.0" height="15" fill="#FFFFFF"/>
+<text x="39.5" y="671.6" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">Resubmit</text>
+<path d="M 716.0,677.6 L 716.0,781.6 L 625.0,781.6" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<rect x="667.5" y="737.6" width="47.0" height="15" fill="#FFFFFF"/>
+<text x="691.0" y="748.6" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">Reject</text>
+<path d="M 501.0,810.6 L 501.0,859.2" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<path d="M 811.0,713.6 L 811.0,846.2" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<rect x="802.2" y="772.9" width="53.5" height="15" fill="#FFFFFF"/>
+<text x="829.0" y="783.9" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">Approve</text>
+<path d="M 811.0,904.2 L 811.0,958.0" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<circle cx="191.0" cy="168" r="14" fill="#000000"/>
+<rect x="67.0" y="232.60000000000002" width="248" height="58" rx="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+<text x="191.0" y="258.1" text-anchor="middle" font-size="12" font-weight="500" fill="#000000">Select Unfinalized Attendance</text>
+<text x="191.0" y="273.1" text-anchor="middle" font-size="11.5" font-weight="500" fill="#000000">and Submit Correction</text>
+<rect x="377.0" y="326.20000000000005" width="248" height="58" rx="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+<text x="501.0" y="351.7" text-anchor="middle" font-size="12" font-weight="500" fill="#000000">Validate Window, Type &amp;</text>
+<text x="501.0" y="366.7" text-anchor="middle" font-size="11.5" font-weight="500" fill="#000000">Duplicate Pending Request</text>
+<polygon points="501.0,423.2 596.0,459.2 501.0,495.2 406.0,459.2" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+<text x="501.0" y="456.4" text-anchor="middle" font-size="11" font-weight="500" fill="#000000">Request</text>
+<text x="501.0" y="469.9" text-anchor="middle" font-size="11" font-weight="500" fill="#000000">Valid?</text>
+<rect x="67.0" y="430.2" width="248" height="58" rx="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+<text x="191.0" y="463.2" text-anchor="middle" font-size="12" font-weight="500" fill="#000000">Show Validation Error</text>
+<rect x="377.0" y="534.2" width="248" height="58" rx="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+<text x="501.0" y="559.7" text-anchor="middle" font-size="12" font-weight="500" fill="#000000">Save Pending Request</text>
+<text x="501.0" y="574.7" text-anchor="middle" font-size="11.5" font-weight="500" fill="#000000">&amp; Notify HR Approvers</text>
+<rect x="687.0" y="534.2" width="248" height="58" rx="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+<text x="811.0" y="559.7" text-anchor="middle" font-size="12" font-weight="500" fill="#000000">Review Request &amp;</text>
+<text x="811.0" y="574.7" text-anchor="middle" font-size="11.5" font-weight="500" fill="#000000">Requested Times</text>
+<polygon points="811.0,641.6 906.0,677.6 811.0,713.6 716.0,677.6" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+<text x="811.0" y="674.9" text-anchor="middle" font-size="11" font-weight="500" fill="#000000">HR</text>
+<text x="811.0" y="688.4" text-anchor="middle" font-size="11" font-weight="500" fill="#000000">Decision?</text>
+<rect x="67.0" y="648.6" width="248" height="58" rx="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+<text x="191.0" y="674.1" text-anchor="middle" font-size="12" font-weight="500" fill="#000000">Return for Clarification</text>
+<text x="191.0" y="689.1" text-anchor="middle" font-size="11.5" font-weight="500" fill="#000000">&amp; Resubmit</text>
+<rect x="377.0" y="752.6" width="248" height="58" rx="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+<text x="501.0" y="778.1" text-anchor="middle" font-size="12" font-weight="500" fill="#000000">Mark Rejected, Audit</text>
+<text x="501.0" y="793.1" text-anchor="middle" font-size="11.5" font-weight="500" fill="#000000">&amp; Notify Employee</text>
+<circle cx="501.0" cy="875.1999999999999" r="15" fill="#FFFFFF" stroke="#000000" stroke-width="2.2"/>
+<circle cx="501.0" cy="875.1999999999999" r="9.5" fill="#000000"/>
+<text x="501.0" y="905.1999999999999" text-anchor="middle" font-size="11" font-weight="600" fill="#000000">Rejected</text>
+<rect x="687.0" y="846.1999999999999" width="248" height="58" rx="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+<text x="811.0" y="871.7" text-anchor="middle" font-size="12" font-weight="500" fill="#000000">Apply Correction, Recalculate</text>
+<text x="811.0" y="886.7" text-anchor="middle" font-size="11.5" font-weight="500" fill="#000000">Worked/Late/OT &amp; Notify</text>
+<circle cx="811.0" cy="974.0" r="15" fill="#FFFFFF" stroke="#000000" stroke-width="2.2"/>
+<circle cx="811.0" cy="974.0" r="9.5" fill="#000000"/>
+<text x="811.0" y="1004.0" text-anchor="middle" font-size="11" font-weight="600" fill="#000000">Attendance Updated</text>
+</svg>

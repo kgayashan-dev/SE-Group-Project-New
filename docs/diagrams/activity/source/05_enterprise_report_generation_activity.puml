@@ -1,0 +1,33 @@
+@startuml
+title Enterprise Report Generation & Export
+|Authorized User|
+start
+:Open Reports Portal;
+|System|
+:Load Permitted Reports & Filters;
+|Authorized User|
+:Select Report, Set Filters & Run;
+|System|
+:Verify Access & Data Scope;
+if (Authorized?) then (No)
+  |Authorized User|
+  :Deny Access & Log Event;
+  stop
+else (Yes)
+  |System|
+  :Run Report & Mask Sensitive Fields;
+  if (Records Found?) then (No)
+    |Authorized User|
+    :Show Empty Report Message;
+    stop
+  else (Yes)
+    |Authorized User|
+    :View Preview & Select Export Format;
+    |System|
+    :Generate PDF / Excel / CSV & Log Export;
+    |Authorized User|
+    :Download Report;
+    stop
+  endif
+endif
+@enduml

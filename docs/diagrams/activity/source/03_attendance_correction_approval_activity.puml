@@ -1,0 +1,31 @@
+@startuml
+title Attendance Correction Request & HR Approval
+|Employee|
+start
+:Select Unfinalized Attendance (30-Day Window);
+|System (AttendanceCorrection API)|
+:Validate Window, Type & Duplicate Pending;
+if (Request Valid?) then (No)
+  |Employee|
+  :Show Validation Error;
+  stop
+else (Yes)
+  |System (AttendanceCorrection API)|
+  :Save Request (PENDING_HR) & Notify HR;
+  |HR Approver (AccessID 6006)|
+  :Review Original vs Requested Times;
+  if (HR Decision?) then (Return)
+    |Employee|
+    :Clarify & Resubmit Request;
+    stop
+  elseif (Reject)
+    |System (AttendanceCorrection API)|
+    :Mark REJECTED & Notify Employee;
+    stop
+  else (Approve)
+    |System (AttendanceCorrection API)|
+    :Apply Correction, Recalculate Worked/Late/OT & Notify;
+    stop
+  endif
+endif
+@enduml

@@ -1,0 +1,27 @@
+@startuml
+title Enterprise Reporting & Audit Trail
+class GP_ReportDefinitions <<Table>>
+class GP_ReportExportHistory <<Table>>
+class AuditTrail <<Table>>
+class ErrorLog <<Table>>
+interface IReportCatalogService
+interface IReportExecutionService
+interface IReportExportService
+interface IAuditTrailService
+class ReportCatalogService <<Service>>
+class ReportExecutionService <<Service>>
+class ReportExportService <<Service>>
+class AuditTrailService <<Service>>
+class ReportResultDTO <<DTO>>
+class AuditTrailPagedResult <<DTO>>
+ReportCatalogService ..|> IReportCatalogService
+ReportExecutionService ..|> IReportExecutionService
+ReportExportService ..|> IReportExportService
+AuditTrailService ..|> IAuditTrailService
+IReportCatalogService ..> GP_ReportDefinitions
+IReportExportService ..> GP_ReportExportHistory
+IAuditTrailService ..> AuditTrail
+IAuditTrailService ..> ErrorLog
+ReportExecutionService ..> ReportResultDTO
+AuditTrailService ..> AuditTrailPagedResult
+@enduml

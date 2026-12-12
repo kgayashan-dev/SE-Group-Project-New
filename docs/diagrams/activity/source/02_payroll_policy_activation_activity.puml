@@ -1,0 +1,24 @@
+@startuml
+title Payroll Settings & Policy Activation
+|HR / Payroll Admin|
+start
+:Create or Edit Payroll Configuration;
+|System (PayrollSettings API & SQL)|
+:Save Configuration as DRAFT;
+while (All Required Rules Valid?) is (No)
+  |HR / Payroll Admin|
+  :Fix Field Blockers;
+endwhile (Yes)
+|HR / Payroll Admin|
+:Click Activate Policy;
+|System (PayrollSettings API & SQL)|
+if (Conflicting Active Policy / Date Overlap?) then (Yes)
+  |HR / Payroll Admin|
+  :Resolve Conflict / Deactivate Prior Policy;
+  stop
+else (No)
+  |System (PayrollSettings API & SQL)|
+  :Set IsActive = 1 & Clear MISSING_PAYROLL_SETTINGS;
+  stop
+endif
+@enduml

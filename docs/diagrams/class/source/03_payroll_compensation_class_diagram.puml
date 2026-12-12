@@ -1,0 +1,27 @@
+@startuml
+title Payroll Periods, Salaries, Processing & Payslips
+class GP_SalaryComponents <<Table>>
+class GP_EmployeeSalaryHistory <<Table>>
+class GP_EmployeeSalaryComponents <<Table>>
+class GP_PayrollSettings <<Table>>
+class GP_PayrollPeriods <<Table>>
+class GP_PayrollPeriodStatusHistory <<Table>>
+class GP_PayrollRecords <<Table>>
+class GP_PayrollItems <<Table>>
+class GP_PayrollValidationResults <<Table>>
+class PayrollPreviewResponse <<DTO>>
+class PayslipService <<Service>> {
+  +GetPayslipDataAsync(recordId, user)
+  +GetPayrollRegisterReportAsync(...)
+}
+GP_SalaryComponents "1" -- "0..*" GP_EmployeeSalaryComponents
+GP_EmployeeSalaryHistory "1" -- "0..*" GP_EmployeeSalaryComponents
+GP_SalaryComponents "1" -- "0..*" GP_PayrollSettings
+GP_PayrollSettings "1" -- "0..*" GP_PayrollRecords
+GP_PayrollPeriods "1" -- "0..*" GP_PayrollRecords
+GP_PayrollPeriods "1" -- "0..*" GP_PayrollPeriodStatusHistory
+GP_PayrollRecords "1" -- "0..*" GP_PayrollItems
+GP_PayrollPeriods "1" -- "0..*" GP_PayrollValidationResults
+PayrollPreviewResponse ..> GP_PayrollRecords
+PayslipService ..> GP_PayrollRecords
+@enduml

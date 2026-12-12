@@ -1,0 +1,36 @@
+@startuml
+title Leave Application & Two-Tier Approval
+|Employee|
+start
+:Submit Leave Request;
+|System (Leave Engine)|
+:Check Balance, Overlap & Holiday Calendar;
+if (Valid & Sufficient Balance?) then (No)
+  |Employee|
+  :Show Balance / Overlap Error;
+  stop
+else (Yes)
+  |System (Leave Engine)|
+  :Reserve Pending Days & Notify Manager;
+  |Reporting Manager|
+  :Review Request;
+  if (Manager Decision?) then (Reject)
+    |System (Leave Engine)|
+    :Mark REJECTED, Release Pending Days & Notify;
+    stop
+  else (Approve)
+    :Forward to PENDING_HR & Notify HR;
+    |HR Approver|
+    :Review Request;
+    if (HR Decision?) then (Reject)
+      |System (Leave Engine)|
+      :Mark REJECTED, Release Pending Days & Notify;
+      stop
+    else (Approve)
+      |System (Leave Engine)|
+      :Deduct Balance, Reconcile ON_LEAVE & Notify;
+      stop
+    endif
+  endif
+endif
+@enduml

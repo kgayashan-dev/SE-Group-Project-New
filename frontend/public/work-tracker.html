@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HR & Payroll Work Progress Tracker</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --navy: #1e293b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .topbar {
+      background: var(--navy);
+      color: #ffffff;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .topbar h1 { margin: 0; font-size: 15px; font-weight: 700; }
+    .topbar p { margin: 2px 0 0; font-size: 11px; color: #cbd5e1; }
+    .btn {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn:hover { background: #f8fafc; }
+    .btn-dark {
+      background: #334155;
+      border-color: #475569;
+      color: #ffffff;
+    }
+    .btn-dark:hover { background: #475569; }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .container {
+      max-width: 1120px;
+      margin: 16px auto;
+      padding: 0 16px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--primary);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .stat-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+    .stat-val { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .progress-wrap {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.2s ease;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .tab-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .step-row {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: #ffffff;
+      margin-bottom: 8px;
+    }
+    .step-row.done { background: #f8fafc; }
+    .step-title { font-weight: 600; font-size: 13px; }
+    .step-row.done .step-title { text-decoration: line-through; color: var(--muted); }
+    .step-desc { font-size: 11.5px; color: var(--muted); margin: 2px 0 6px; }
+    .badge {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--muted);
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .badge-link:hover { border-color: var(--primary); color: var(--primary); }
+    .input, .select {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 12px;
+      color: var(--text);
+      background: #ffffff;
+    }
+    .input { width: 100%; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr auto;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 760px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 7px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); background: #f8fafc; }
+    .status-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .st-done { background: var(--success-bg); color: var(--success); }
+    .st-prog { background: #eff6ff; color: var(--primary); }
+    .st-qa { background: var(--warn-bg); color: var(--warn); }
+    .st-todo { background: #f1f5f9; color: #475569; }
+    .st-blocked { background: var(--danger-bg); color: var(--danger); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>HR & Payroll Work Progress Tracker</h1>
+      <p>Monitor monthly payroll workflow, sprint & QA sign-offs, and local API readiness</p>
+    </div>
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <button class="btn btn-dark" id="export-btn" type="button">Export JSON</button>
+      <label class="btn btn-dark" style="cursor:pointer;">
+        Import JSON
+        <input id="import-input" type="file" accept="application/json" style="display:none;" />
+      </label>
+      <button class="btn btn-dark" id="reset-btn" type="button">Reset</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPI Summary Strip -->
+    <div class="summary-grid">
+      <div class="stat-card" style="border-left-color: var(--success);">
+        <div>
+          <div class="stat-label">Completed Modules</div>
+          <div class="stat-val" id="kpi-modules">0 / 0</div>
+        </div>
+        <span class="badge" id="kpi-modules-pct">0%</span>
+      </div>
+      <div class="stat-card" style="border-left-color: var(--primary);">
+        <div>
+          <div class="stat-label">Payroll Run Steps</div>
+          <div class="stat-val" id="kpi-payroll">0 / 10</div>
+        </div>
+        <span class="badge" id="kpi-payroll-pct">0%</span>
+      </div>
+      <div class="stat-card" style="border-left-color: var(--warn);">
+        <div>
+          <div class="stat-label">In Progress / QA</div>
+          <div class="stat-val" id="kpi-tasks-active">0</div>
+        </div>
+        <span class="badge" id="kpi-tasks-total">0 tasks</span>
+      </div>
+      <div class="stat-card" style="border-left-color: var(--danger);">
+        <div>
+          <div class="stat-label">Pending / Blocked</div>
+          <div class="stat-val" id="kpi-tasks-blocked">0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Overall Progress Bar -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <strong style="font-size:12px;">Monthly Payroll Readiness Progress</strong>
+        <span id="progress-label" style="font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums;">0% complete</span>
+      </div>
+      <div class="progress-wrap">
+        <div id="progress-fill" class="progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs">
+      <div class="tab-group">
+        <button class="tab active" data-tab="modules">Completed Code &amp; Modules</button>
+        <button class="tab" data-tab="payroll">Payroll Run Checklist</button>
+        <button class="tab" data-tab="tasks">Sprint &amp; QA Tracker</button>
+        <button class="tab" data-tab="api">Local API Health</button>
+      </div>
+      <div id="phase-filters" class="tab-group hidden">
+        <button class="tab active" data-phase="ALL">All Phases</button>
+        <button class="tab" data-phase="1">1. Setup</button>
+        <button class="tab" data-phase="2">2. Cut-Off</button>
+        <button class="tab" data-phase="3">3. Payroll Run</button>
+      </div>
+    </div>
+
+    <!-- Tab 0: Completed Code & Modules -->
+    <section id="tab-modules" class="card">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:10px;">
+        <input id="mod-search" class="input" style="max-width:300px;" type="text" placeholder="Search module, controller, or route..." />
+        <select id="mod-cat" class="select">
+          <option value="ALL">All Categories</option>
+          <option value="Auth &amp; Admin">Auth &amp; Admin</option>
+          <option value="HR Organization">HR Organization</option>
+          <option value="Attendance">Attendance</option>
+          <option value="Leave">Leave</option>
+          <option value="Payroll">Payroll</option>
+          <option value="Reporting &amp; Audit">Reporting &amp; Audit</option>
+          <option value="Platform &amp; Docs">Platform &amp; Docs</option>
+        </select>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Feature / Process</th>
+              <th>Backend Code</th>
+              <th>Frontend Route / Artifact</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="modules-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tab 1: Payroll Run Checklist -->
+    <section id="tab-payroll" class="hidden"></section>
+
+    <!-- Tab 2: Sprint & QA Tracker -->
+    <section id="tab-tasks" class="card hidden">
+      <form id="task-form" class="form-grid">
+        <input id="t-title" class="input" type="text" placeholder="Task or QA item (e.g., Verify Dec 2026 payslip PDF)" required />
+        <input id="t-module" class="input" type="text" placeholder="Module (e.g., Payroll)" />
+        <select id="t-priority" class="select">
+          <option value="High">High Priority</option>
+          <option value="Medium" selected>Medium Priority</option>
+          <option value="Low">Low Priority</option>
+        </select>
+        <select id="t-status" class="select">
+          <option value="To Do">To Do</option>
+          <option value="In Progress">In Progress</option>
+          <option value="QA Review">QA Review</option>
+          <option value="Done">Done</option>
+          <option value="Blocked">Blocked</option>
+        </select>
+        <button class="btn btn-primary" type="submit">+ Add Task</button>
+      </form>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Task</th>
+              <th>Module</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Notes</th>
+              <th style="text-align:right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tasks-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tab 3: Local API Health -->
+    <section id="tab-api" class="card hidden">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">
+        <div>
+          <strong style="font-size:13px;">Live Local Backend Check</strong>
+          <div style="font-size:11.5px; color:var(--muted);">Queries your local ASP.NET Core API (requires active session cookie on localhost).</div>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <input id="api-base" class="input" style="width:220px;" value="http://localhost:5038" />
+          <button id="check-api-btn" class="btn btn-primary" type="button">Check API Status</button>
+        </div>
+      </div>
+      <div id="api-results" style="font-size:12px; color:var(--muted);">
+        Click <strong>Check API Status</strong> to test Payroll Settings Readiness and Active Periods.
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "hr_work_tracker_v3";
+    const COMPLETED_MODULES = [
+      { cat: "Auth & Admin", name: "Authentication, Session Binding & Outage Recovery", backend: "AuthController.cs, APIHelper.cs", route: "/login", status: "Completed" },
+      { cat: "Auth & Admin", name: "Users, Roles, Role Access & User Overrides (RBAC)", backend: "AdminController.cs", route: "/main/users, /main/admin/*", status: "Completed" },
+      { cat: "HR Organization", name: "Employees (with Sri Lankan NIC -> DOB/Gender)", backend: "EmployeeController.cs", route: "/main/hr/employees", status: "Completed" },
+      { cat: "HR Organization", name: "Departments, Designations, Job Levels & Hierarchy", backend: "Department/Designation/JobLevel/HierarchyController.cs", route: "/main/hr/departments", status: "Completed" },
+      { cat: "HR Organization", name: "Work Shifts & Employee Shift Assignments", backend: "WorkShiftController.cs, EmployeeShiftAssignmentController.cs", route: "/main/hr/work-shifts, /main/hr/shift-assignments", status: "Completed" },
+      { cat: "HR Organization", name: "Holidays & Holiday Import", backend: "HolidayController.cs, HolidayImportController.cs", route: "/main/hr/holidays", status: "Completed" },
+      { cat: "Attendance", name: "Biometric Log Import & Processing", backend: "BiometricLogController.cs", route: "/main/attendance/biometric-logs", status: "Completed" },
+      { cat: "Attendance", name: "Daily Attendance Processing, Finalize & Reopen", backend: "AttendanceController.cs", route: "/main/attendance/daily", status: "Completed" },
+      { cat: "Attendance", name: "Attendance Corrections (Single-Step HR Approval)", backend: "AttendanceCorrectionController.cs", route: "/main/attendance/my-corrections, /main/attendance/correction-approvals", status: "Completed" },
+      { cat: "Leave", name: "Leave Types & Employee Leave Balances", backend: "LeaveTypeController.cs, EmployeeLeaveBalanceController.cs", route: "/main/hr/leave-types, /main/hr/leave-balances", status: "Completed" },
+      { cat: "Leave", name: "Leave Application, Manager & HR Two-Tier Approvals", backend: "LeaveRequestController.cs, LeaveApprovalController.cs", route: "/main/leave/apply, /main/leave/manager-approvals, /main/leave/hr-approvals", status: "Completed" },
+      { cat: "Leave", name: "Leave Cancellation Approvals & Balance Restoration", backend: "LeaveCancellationController.cs", route: "/main/leave/cancellation-approvals", status: "Completed" },
+      { cat: "Payroll", name: "Salary Components Master", backend: "SalaryComponentController.cs", route: "/main/payroll/salary-components", status: "Completed" },
+      { cat: "Payroll", name: "Payroll Settings & Policy Activation (OT_PAY, Rules)", backend: "PayrollSettingsController.cs", route: "/main/payroll/settings", status: "Completed" },
+      { cat: "Payroll", name: "Employee Salary Revisions & Component Overrides", backend: "EmployeeSalaryController.cs", route: "/main/payroll/employee-salaries", status: "Completed" },
+      { cat: "Payroll", name: "Payroll Periods Lifecycle (DRAFT -> FINALIZED)", backend: "PayrollPeriodController.cs", route: "/main/payroll/periods", status: "Completed" },
+      { cat: "Payroll", name: "Payroll Calculation Engine, Readiness & Breakdown", backend: "PayrollProcessingController.cs", route: "/main/payroll/process", status: "Completed" },
+      { cat: "Payroll", name: "Payslips & PDF Generation", backend: "PayslipController.cs, PayslipService.cs", route: "/main/payroll/payslips", status: "Completed" },
+      { cat: "Payroll", name: "Automatic EPF (8%/12%) & ETF (3%) Calculation & Reconciliation", backend: "PayrollProcessingController.cs, PayrollSettingsController.cs, SalaryComponentController.cs", route: "/main/payroll/settings, /main/payroll/process, /main/payroll/payslips", status: "Completed" },
+      { cat: "Platform & Docs", name: "Design System Consistency (Buttons & Central Color Tokens)", backend: "tokens.ts, globals.css, button.tsx", route: "Shared UI + Domain Pages", status: "Completed" },
+      { cat: "Reporting & Audit", name: "Enterprise Reports Portal (PDF / Excel / CSV)", backend: "EnterpriseReportsController.cs, ReportExportService.cs", route: "/main/reports, /main/reports/*, /main/my-reports", status: "Completed" },
+      { cat: "Reporting & Audit", name: "Unified Audit Trail & Error Logs (IST + PDF/Excel/CSV)", backend: "AuditController.cs, AuditTrailService.cs", route: "/main/audit (/reports/audit redirects)", status: "Completed" },
+      { cat: "Platform & Docs", name: "Real-Time Notifications (SignalR + Outbox), Settings & Dashboard", backend: "NotificationController.cs, SystemSettingsController.cs, DashboardController.cs", route: "/main/notifications, /main/settings, /main/dashboard", status: "Completed" },
+      { cat: "Platform & Docs", name: "ER Diagram, 5 UML Activity Diagrams & 4 UML Class Diagrams", backend: "docs/ER_DIAGRAM.md", route: "docs/diagrams/activity/*.jpg, docs/diagrams/class/*.jpg", status: "Completed" }
+    ];
+
+    const PAYROLL_STEPS = [
+      { id: "p1", phase: "1", title: "1. Verify Active Salary Components & EPF/ETF Flags", route: "/main/payroll/salary-components", desc: "Confirm OT_PAY, UNPAID_LEAVE, DED-EPF8, CONT-EPF12, CONT-ETF3, and EPF/ETF eligibility on earning components." },
+      { id: "p2", phase: "1", title: "2. Validate & Activate Payroll Policy (incl. EPF/ETF)", route: "/main/payroll/settings", desc: "Ensure one valid configuration is Active with EPF (8%/12%) and ETF (3%) rates configured." },
+      { id: "p2b", phase: "1", title: "2b. Verify Employee EPF/ETF Membership Numbers", route: "/main/hr/employees", desc: "Confirm EPF/ETF numbers and applicability flags for eligible employees." },
+      { id: "p3", phase: "1", title: "3. Configure Employee Salaries", route: "/main/payroll/employee-salaries", desc: "Verify active salary revisions and assigned components." },
+      { id: "p4", phase: "2", title: "4. Confirm Work Shifts & Assignments", route: "/main/hr/shift-assignments", desc: "Ensure active employees have shift assignments covering the payroll period." },
+      { id: "p5", phase: "2", title: "5. Verify Monthly Holidays", route: "/main/hr/holidays", desc: "Confirm holidays so they are excluded from absence deductions." },
+      { id: "p6", phase: "2", title: "6. Approve Leave & Attendance Corrections", route: "/main/leave/hr-approvals", desc: "Decide pending leave requests, cancellations, and attendance corrections." },
+      { id: "p7", phase: "2", title: "7. Process & Finalize Daily Attendance", route: "/main/attendance/daily", desc: "Process biometric logs and finalize attendance for the period dates." },
+      { id: "p8", phase: "3", title: "8. Open Payroll Period", route: "/main/payroll/periods", desc: "Create or open the target payroll period (OPEN or PROCESSING)." },
+      { id: "p9", phase: "3", title: "9. Check Readiness, Calculate & Finalize", route: "/main/payroll/process", desc: "Preview readiness, calculate DRAFT records, verify EPF/ETF & net pay breakdown, and finalize." },
+      { id: "p9b", phase: "3", title: "9b. Reconcile EPF & ETF Contribution Report", route: "/main/payroll/process", desc: "Open EPF / ETF Report, verify 8% / 12% / 3% totals, and export CSV for statutory remittance." },
+      { id: "p10", phase: "3", title: "10. Generate & Distribute Payslips", route: "/main/payroll/payslips", desc: "View or export PDF payslips including Employee EPF, Employer EPF, and Employer ETF breakdowns." }
+    ];
+
+    let state = {
+      activeTab: "modules",
+      phaseFilter: "ALL",
+      modSearch: "",
+      modCat: "ALL",
+      payrollDone: {},
+      payrollNotes: {},
+      tasks: [
+        { id: "t1", title: "Run December 2026 Payroll Readiness Check", module: "Payroll", priority: "High", status: "In Progress", notes: "Verify all active employees have shifts & salaries" },
+        { id: "t2", title: "Implement Automatic EPF (8%/12%) & ETF (3%) Cut Points", module: "Payroll", priority: "Medium", status: "Done", notes: "Implemented in SQL, backend, and frontend; run SQL verifiers once SQL Server is started" }
+      ]
+    };
+
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) state = { ...state, ...JSON.parse(saved) };
+    } catch {}
+
+    function save() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function statusClass(s) {
+      if (s === "Done") return "st-done";
+      if (s === "In Progress") return "st-prog";
+      if (s === "QA Review") return "st-qa";
+      if (s === "Blocked") return "st-blocked";
+      return "st-todo";
+    }
+
+    function render() {
+      // KPIs
+      const modDone = COMPLETED_MODULES.filter(m => m.status === "Completed").length;
+      const modPct = Math.round((modDone / COMPLETED_MODULES.length) * 100);
+      document.getElementById("kpi-modules").textContent = `${modDone} / ${COMPLETED_MODULES.length}`;
+      document.getElementById("kpi-modules-pct").textContent = `${modPct}%`;
+
+      const doneCount = PAYROLL_STEPS.filter(s => state.payrollDone[s.id]).length;
+      const pct = Math.round((doneCount / PAYROLL_STEPS.length) * 100);
+      document.getElementById("kpi-payroll").textContent = `${doneCount} / ${PAYROLL_STEPS.length}`;
+      document.getElementById("kpi-payroll-pct").textContent = `${pct}%`;
+      document.getElementById("progress-fill").style.width = `${pct}%`;
+      document.getElementById("progress-label").textContent = `${pct}% complete (${doneCount} of ${PAYROLL_STEPS.length} steps)`;
+
+      const tActive = state.tasks.filter(t => t.status === "In Progress" || t.status === "QA Review").length;
+      const tBlocked = state.tasks.filter(t => t.status === "Blocked" || t.status === "To Do").length;
+      document.getElementById("kpi-tasks-total").textContent = `${state.tasks.length} tasks`;
+      document.getElementById("kpi-tasks-active").textContent = tActive;
+      document.getElementById("kpi-tasks-blocked").textContent = tBlocked;
+
+      // Tabs
+      document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === state.activeTab));
+      document.querySelectorAll("[data-phase]").forEach(b => b.classList.toggle("active", b.dataset.phase === state.phaseFilter));
+      document.getElementById("phase-filters").classList.toggle("hidden", state.activeTab !== "payroll");
+      document.getElementById("tab-modules").classList.toggle("hidden", state.activeTab !== "modules");
+      document.getElementById("tab-payroll").classList.toggle("hidden", state.activeTab !== "payroll");
+      document.getElementById("tab-tasks").classList.toggle("hidden", state.activeTab !== "tasks");
+      document.getElementById("tab-api").classList.toggle("hidden", state.activeTab !== "api");
+
+      // Modules Table
+      const mBody = document.getElementById("modules-tbody");
+      mBody.innerHTML = "";
+      const q = (state.modSearch || "").toLowerCase();
+      COMPLETED_MODULES.filter(m =>
+        (state.modCat === "ALL" || m.cat === state.modCat) &&
+        (!q || m.name.toLowerCase().includes(q) || m.backend.toLowerCase().includes(q) || m.route.toLowerCase().includes(q))
+      ).forEach(m => {
+        const tr = document.createElement("tr");
+        const stCls = m.status === "Completed" ? "st-done" : "st-qa";
+        tr.innerHTML = `
+          <td><span class="badge">${escapeHtml(m.cat)}</span></td>
+          <td style="font-weight:600;">${escapeHtml(m.name)}</td>
+          <td style="font-family:monospace; font-size:11px; color:var(--muted);">${escapeHtml(m.backend)}</td>
+          <td style="font-family:monospace; font-size:11px;">${escapeHtml(m.route)}</td>
+          <td><span class="status-pill ${stCls}">${escapeHtml(m.status)}</span></td>
+        `;
+        mBody.appendChild(tr);
+      });
+
+      // Payroll Checklist
+      const pWrap = document.getElementById("tab-payroll");
+      pWrap.innerHTML = "";
+      PAYROLL_STEPS.filter(s => state.phaseFilter === "ALL" || s.phase === state.phaseFilter).forEach(step => {
+        const isDone = Boolean(state.payrollDone[step.id]);
+        const row = document.createElement("div");
+        row.className = "step-row" + (isDone ? " done" : "");
+
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = isDone;
+        cb.style.marginTop = "3px";
+        cb.style.cursor = "pointer";
+        cb.addEventListener("change", () => {
+          state.payrollDone[step.id] = cb.checked;
+          save();
+          render();
+        });
+
+        const body = document.createElement("div");
+        body.style.flex = "1";
+        body.style.minWidth = "0";
+
+        const head = document.createElement("div");
+        head.style.display = "flex";
+        head.style.justifyContent = "space-between";
+        head.style.flexWrap = "wrap";
+        head.style.gap = "6px";
+
+        const title = document.createElement("span");
+        title.className = "step-title";
+        title.textContent = step.title;
+
+        const link = document.createElement("a");
+        link.className = "badge badge-link";
+        link.href = step.route;
+        link.target = "_blank";
+        link.textContent = "Open " + step.route;
+
+        head.appendChild(title);
+        head.appendChild(link);
+
+        const desc = document.createElement("div");
+        desc.className = "step-desc";
+        desc.textContent = step.desc;
+
+        const note = document.createElement("input");
+        note.className = "input";
+        note.type = "text";
+        note.placeholder = "Add note or blocker...";
+        note.value = state.payrollNotes[step.id] || "";
+        note.addEventListener("input", () => {
+          state.payrollNotes[step.id] = note.value;
+          save();
+        });
+
+        body.appendChild(head);
+        body.appendChild(desc);
+        body.appendChild(note);
+        row.appendChild(cb);
+        row.appendChild(body);
+        pWrap.appendChild(row);
+      });
+
+      // Sprint & QA Tasks Table
+      const tbody = document.getElementById("tasks-tbody");
+      tbody.innerHTML = "";
+      state.tasks.forEach(task => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td style="font-weight:600;">${escapeHtml(task.title)}</td>
+          <td>${escapeHtml(task.module || "General")}</td>
+          <td>${escapeHtml(task.priority)}</td>
+          <td></td>
+          <td></td>
+          <td style="text-align:right;"></td>
+        `;
+
+        const sel = document.createElement("select");
+        sel.className = "select";
+        ["To Do", "In Progress", "QA Review", "Done", "Blocked"].forEach(st => {
+          const opt = document.createElement("option");
+          opt.value = st;
+          opt.textContent = st;
+          if (st === task.status) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        sel.addEventListener("change", () => {
+          task.status = sel.value;
+          save();
+          render();
+        });
+        const pill = document.createElement("span");
+        pill.className = "status-pill " + statusClass(task.status);
+        pill.textContent = task.status;
+        pill.style.marginRight = "6px";
+        tr.children[3].appendChild(pill);
+        tr.children[3].appendChild(sel);
+
+        const noteIn = document.createElement("input");
+        noteIn.className = "input";
+        noteIn.value = task.notes || "";
+        noteIn.placeholder = "Notes...";
+        noteIn.addEventListener("input", () => {
+          task.notes = noteIn.value;
+          save();
+        });
+        tr.children[4].appendChild(noteIn);
+
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "btn";
+        del.textContent = "Delete";
+        del.addEventListener("click", () => {
+          state.tasks = state.tasks.filter(t => t.id !== task.id);
+          save();
+          render();
+        });
+        tr.children[5].appendChild(del);
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {
+      state.activeTab = b.dataset.tab;
+      save();
+      render();
+    }));
+
+    document.querySelectorAll("[data-phase]").forEach(b => b.addEventListener("click", () => {
+      state.phaseFilter = b.dataset.phase;
+      save();
+      render();
+    }));
+
+    document.getElementById("mod-search").addEventListener("input", e => {
+      state.modSearch = e.target.value;
+      render();
+    });
+
+    document.getElementById("mod-cat").addEventListener("change", e => {
+      state.modCat = e.target.value;
+      render();
+    });
+
+    document.getElementById("task-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const title = document.getElementById("t-title").value.trim();
+      if (!title) return;
+      state.tasks.unshift({
+        id: "t-" + Date.now(),
+        title,
+        module: document.getElementById("t-module").value.trim() || "General",
+        priority: document.getElementById("t-priority").value,
+        status: document.getElementById("t-status").value,
+        notes: ""
+      });
+      document.getElementById("t-title").value = "";
+      document.getElementById("t-module").value = "";
+      save();
+      render();
+    });
+
+    document.getElementById("export-btn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `work-tracker-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    });
+
+    document.getElementById("import-input").addEventListener("change", e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      file.text().then(txt => {
+        state = { ...state, ...JSON.parse(txt) };
+        save();
+        render();
+      }).catch(() => alert("Invalid JSON file."));
+    });
+
+    document.getElementById("reset-btn").addEventListener("click", () => {
+      if (!confirm("Reset checklist progress and notes?")) return;
+      state.payrollDone = {};
+      state.payrollNotes = {};
+      save();
+      render();
+    });
+
+    document.getElementById("check-api-btn").addEventListener("click", async () => {
+      const base = document.getElementById("api-base").value.replace(/\/$/, "");
+      const out = document.getElementById("api-results");
+      out.textContent = "Checking local API...";
+      try {
+        const res = await fetch(`${base}/api/PayrollSettings/readiness`, { credentials: "include" });
+        const json = await res.json().catch(() => ({}));
+        if (res.status === 401 || res.status === 403) {
+          out.innerHTML = `<span class="status-pill st-qa">Auth Required (HTTP ${res.status})</span> Sign in on <a href="/login" target="_blank">/login</a> first so your browser sends the session cookie.`;
+          return;
+        }
+        if (!res.ok) {
+          out.innerHTML = `<span class="status-pill st-blocked">HTTP ${res.status}</span> ${escapeHtml(json.message || "Error querying Payroll Settings readiness")}`;
+          return;
+        }
+        const d = json.data || json;
+        out.innerHTML = `
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <span class="status-pill ${d.isReady ? "st-done" : "st-blocked"}">${d.isReady ? "Payroll Settings READY" : "Payroll Settings NOT READY"}</span>
+            <span>Active Policy: <strong>${escapeHtml(d.activeSettingCode || d.settingCode || "None")}</strong></span>
+          </div>
+        `;
+      } catch (err) {
+        out.innerHTML = `<span class="status-pill st-blocked">API Unreachable</span> Could not reach ${escapeHtml(base)}. Ensure the backend is running.`;
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>

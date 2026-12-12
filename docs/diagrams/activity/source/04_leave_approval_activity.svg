@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1152" height="1254" viewBox="0 0 1152 1254" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+<defs>
+  <marker id="arrow-normal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/></marker>
+  <marker id="arrow-error" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/></marker>
+  <marker id="arrow-success" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/></marker>
+</defs>
+<rect width="1152" height="1254" fill="#FFFFFF"/>
+<text x="36" y="34" font-size="22" font-weight="700" fill="#000000">UML Activity Diagram: Leave Application &amp; Two-Tier Approval</text>
+<text x="36" y="58" font-size="13" fill="#333333">Manager and HR approval workflow</text>
+<rect x="36" y="84" width="270" height="1146" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="36" y="84" width="270" height="40" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="171.0" y="109" text-anchor="middle" font-size="13.5" font-weight="700" fill="#000000">Employee</text>
+<rect x="306" y="84" width="270" height="1146" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="306" y="84" width="270" height="40" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="441.0" y="109" text-anchor="middle" font-size="13.5" font-weight="700" fill="#000000">System</text>
+<rect x="576" y="84" width="270" height="1146" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="576" y="84" width="270" height="40" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="711.0" y="109" text-anchor="middle" font-size="13.5" font-weight="700" fill="#000000">Reporting Manager</text>
+<rect x="846" y="84" width="270" height="1146" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="846" y="84" width="270" height="40" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="981.0" y="109" text-anchor="middle" font-size="13.5" font-weight="700" fill="#000000">HR Approver</text>
+<path d="M 171.0,182.0 L 171.0,232.6" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<path d="M 281.0,261.6 L 441.0,261.6 L 441.0,326.2" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<path d="M 441.0,384.2 L 441.0,423.2" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<path d="M 358.5,459.2 L 276.0,459.2" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<rect x="320.2" y="452.2" width="30.0" height="15" fill="#FFFFFF"/>
+<text x="335.2" y="463.2" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">No</text>
+<path d="M 171.0,488.2 L 171.0,547.2" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<path d="M 441.0,495.2 L 441.0,534.2" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<rect x="444.0" y="507.7" width="30.0" height="15" fill="#FFFFFF"/>
+<text x="459.0" y="518.7" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">Yes</text>
+<path d="M 551.0,563.2 L 606.0,563.2" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<path d="M 711.0,592.2 L 711.0,641.6" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<path d="M 628.5,677.6 L 628.5,781.6 L 551.0,781.6" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<rect x="605.0" y="712.6" width="47.0" height="15" fill="#FFFFFF"/>
+<text x="628.5" y="723.6" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">Reject</text>
+<path d="M 441.0,810.6 L 441.0,874.8" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<path d="M 711.0,713.6 L 711.0,763.0" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<rect x="702.2" y="731.3" width="53.5" height="15" fill="#FFFFFF"/>
+<text x="729.0" y="742.3" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">Approve</text>
+<path d="M 816.0,792.0 L 876.0,792.0" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<path d="M 981.0,821.0 L 981.0,870.4" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<path d="M 898.5,906.4 L 898.5,781.6 L 551.0,781.6" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<rect x="875.0" y="827.0" width="47.0" height="15" fill="#FFFFFF"/>
+<text x="898.5" y="838.0" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">Reject</text>
+<path d="M 981.0,942.4 L 981.0,1010.4 L 551.0,1010.4" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<rect x="954.2" y="959.4" width="53.5" height="15" fill="#FFFFFF"/>
+<text x="981.0" y="970.4" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">Approve</text>
+<path d="M 441.0,1039.4 L 441.0,1088.0" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow-normal)"/>
+<circle cx="171.0" cy="168" r="14" fill="#000000"/>
+<rect x="61.0" y="232.60000000000002" width="220" height="58" rx="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+<text x="171.0" y="265.6" text-anchor="middle" font-size="12" font-weight="500" fill="#000000">Submit Leave Request</text>
+<rect x="331.0" y="326.20000000000005" width="220" height="58" rx="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+<text x="441.0" y="351.7" text-anchor="middle" font-size="12" font-weight="500" fill="#000000">Check Balance, Overlap</text>
+<text x="441.0" y="366.7" text-anchor="middle" font-size="11.5" font-weight="500" fill="#000000">&amp; Holiday Calendar</text>
+<polygon points="441.0,423.2 523.5,459.2 441.0,495.2 358.5,459.2" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+<text x="441.0" y="456.4" text-anchor="middle" font-size="11" font-weight="500" fill="#000000">Valid &amp;</text>
+<text x="441.0" y="469.9" text-anchor="middle" font-size="11" font-weight="500" fill="#000000">Sufficient?</text>
+<rect x="66.0" y="430.2" width="210" height="58" rx="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+<text x="171.0" y="455.7" text-anchor="middle" font-size="12" font-weight="500" fill="#000000">Show Balance /</text>
+<text x="171.0" y="470.7" text-anchor="middle" font-size="11.5" font-weight="500" fill="#000000">Overlap Error</text>
+<circle cx="171.0" cy="563.2" r="15" fill="#FFFFFF" stroke="#000000" stroke-width="2.2"/>
+<circle cx="171.0" cy="563.2" r="9.5" fill="#000000"/>
+<text x="171.0" y="593.2" text-anchor="middle" font-size="11" font-weight="600" fill="#000000">Validation Failed</text>
+<rect x="331.0" y="534.2" width="220" height="58" rx="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+<text x="441.0" y="559.7" text-anchor="middle" font-size="12" font-weight="500" fill="#000000">Reserve Pending Days</text>
+<text x="441.0" y="574.7" text-anchor="middle" font-size="11.5" font-weight="500" fill="#000000">&amp; Notify Manager</text>
+<rect x="606.0" y="534.2" width="210" height="58" rx="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+<text x="711.0" y="567.2" text-anchor="middle" font-size="12" font-weight="500" fill="#000000">Review Leave Request</text>
+<polygon points="711.0,641.6 793.5,677.6 711.0,713.6 628.5,677.6" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+<text x="711.0" y="674.9" text-anchor="middle" font-size="11" font-weight="500" fill="#000000">Manager</text>
+<text x="711.0" y="688.4" text-anchor="middle" font-size="11" font-weight="500" fill="#000000">Decision?</text>
+<rect x="331.0" y="752.6" width="220" height="58" rx="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+<text x="441.0" y="778.1" text-anchor="middle" font-size="12" font-weight="500" fill="#000000">Mark Rejected, Release</text>
+<text x="441.0" y="793.1" text-anchor="middle" font-size="11.5" font-weight="500" fill="#000000">Pending Days &amp; Notify</text>
+<rect x="606.0" y="763.0" width="210" height="58" rx="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+<text x="711.0" y="788.5" text-anchor="middle" font-size="12" font-weight="500" fill="#000000">Forward to HR</text>
+<text x="711.0" y="803.5" text-anchor="middle" font-size="11.5" font-weight="500" fill="#000000">&amp; Notify HR</text>
+<rect x="876.0" y="763.0" width="210" height="58" rx="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+<text x="981.0" y="796.0" text-anchor="middle" font-size="12" font-weight="500" fill="#000000">Review Leave Request</text>
+<polygon points="981.0,870.4 1063.5,906.4 981.0,942.4 898.5,906.4" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+<text x="981.0" y="903.6" text-anchor="middle" font-size="11" font-weight="500" fill="#000000">HR</text>
+<text x="981.0" y="917.1" text-anchor="middle" font-size="11" font-weight="500" fill="#000000">Decision?</text>
+<rect x="331.0" y="981.4" width="220" height="58" rx="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+<text x="441.0" y="1006.9" text-anchor="middle" font-size="12" font-weight="500" fill="#000000">Deduct Balance, Mark</text>
+<text x="441.0" y="1021.9" text-anchor="middle" font-size="11.5" font-weight="500" fill="#000000">ON_LEAVE &amp; Notify</text>
+<circle cx="441.0" cy="890.8000000000001" r="15" fill="#FFFFFF" stroke="#000000" stroke-width="2.2"/>
+<circle cx="441.0" cy="890.8000000000001" r="9.5" fill="#000000"/>
+<text x="441.0" y="920.8000000000001" text-anchor="middle" font-size="11" font-weight="600" fill="#000000">Rejected</text>
+<circle cx="441.0" cy="1104.0" r="15" fill="#FFFFFF" stroke="#000000" stroke-width="2.2"/>
+<circle cx="441.0" cy="1104.0" r="9.5" fill="#000000"/>
+<text x="441.0" y="1134.0" text-anchor="middle" font-size="11" font-weight="600" fill="#000000">Leave Approved</text>
+</svg>
