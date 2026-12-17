@@ -84,6 +84,13 @@ public class UpdateHolidayStatusRequest
     public bool IsActive { get; set; }
 }
 
+// Carries delete holiday request data between application layers.
+public class DeleteHolidayRequest
+{
+    [JsonPropertyName("holidayId")]
+    public int HolidayId { get; set; }
+}
+
 // Carries holiday response data between application layers.
 public class HolidayResponse
 {

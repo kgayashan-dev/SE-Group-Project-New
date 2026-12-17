@@ -744,7 +744,7 @@ export default function PayrollSettingsPage() {
       const evaluation = evaluateSetting(item);
       if (!evaluation.isValid) {
         toast.error(
-          `Cannot activate configuration '${item.settingCode}'. Blocking issues: ${evaluation.blockers.join("; ")}`
+          `Cannot activate configuration '${item.settingCode}'. Blocking issues: ${evaluation.blockers.join(" • ")}`
         );
         return;
       }
@@ -1299,7 +1299,7 @@ export default function PayrollSettingsPage() {
                   title={
                     evalRes.isValid
                       ? "Activate this policy (atomically deactivates current active policy)"
-                      : `Cannot activate: ${evalRes.blockers.join("; ")}`
+                      : `Cannot activate: ${evalRes.blockers.join(" • ")}`
                   }
                   aria-label={`Activate ${item.settingCode}`}
                 >
@@ -1715,7 +1715,7 @@ export default function PayrollSettingsPage() {
                   title={
                     formEvaluation.isValid
                       ? "Save and immediately activate this policy"
-                      : `Cannot activate: ${formEvaluation.blockers.join("; ")}`
+                      : `Cannot activate: ${formEvaluation.blockers.join(" • ")}`
                   }
                 >
                   <Power className="w-3.5 h-3.5 mr-1" />

@@ -150,8 +150,11 @@ export async function fetchWhoAmIWithStatus(): Promise<WhoAmIResult> {
     }
     return { profile: null, status: "ERROR", httpStatus: res.status };
   } catch (err) {
-    const isAbort = (err as Error)?.name === "AbortError";
-    if (process.env.NODE_ENV !== "production") {
+    const isAbort =
+      (err as Error)?.name === "AbortError" ||
+      err === "ACCOUNT_SWITCHED" ||
+      err === "PAGE_UNLOADING";
+    if (process.env.NODE_ENV !== "production" && !isAbort) {
       console.warn(`[Auth][${new Date().toISOString()}] Failed to fetch WhoAmI profile (${isAbort ? "aborted" : "offline"}):`, err);
     }
     return { profile: null, status: isAbort ? "ERROR" : "OFFLINE" };

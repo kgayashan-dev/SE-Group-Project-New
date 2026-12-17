@@ -2,10 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using backend.HelperClasses;
 using backend.Model;
+using ClosedXML.Excel;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 
@@ -786,6 +788,138 @@ public class PayrollProcessingController : ControllerBase
         {
             _logger.LogError(ex, "Unexpected error in PayrollProcessingController.GetEpfEtfReport");
             return StatusCode(500, new { success = false, message = "An unexpected error occurred while retrieving the EPF/ETF contribution report." });
+        }
+    }
+
+    [HttpGet("ExportEpfEtfExcel")]
+    // Exports the Sri Lankan EPF & ETF contribution reconciliation report as an Excel (.xlsx) workbook.
+    public IActionResult ExportEpfEtfExcel([FromQuery] int payrollPeriodId, [FromQuery] int? departmentId = null)
+    {
+        var authError = ValidateAccess(out _);
+        if (authError != null) return authError;
+
+        if (payrollPeriodId <= 0)
+            return BadRequest(new { success = false, message = "Valid positive payrollPeriodId is required." });
+
+        try
+        {
+            var pList = new SqlParameter[]
+            {
+                new SqlParameter("@PayrollPeriodID", payrollPeriodId),
+                new SqlParameter("@DepartmentID", (object?)departmentId ?? DBNull.Value)
+            };
+
+            var ds = _dba.GetDataSet("dbo.GetEpfEtfContributionReport", pList);
+            var summaryTable = ds?.Tables.Count > 0 ? ds.Tables[0] : null;
+            var rowsTable = ds?.Tables.Count > 1 ? ds.Tables[1] : null;
+
+            string periodCode = payrollPeriodId.ToString();
+            string periodName = $"Period {payrollPeriodId}";
+            if (summaryTable != null && summaryTable.Rows.Count > 0)
+            {
+                periodCode = summaryTable.Rows[0]["PeriodCode"]?.ToString() ?? periodCode;
+                periodName = summaryTable.Rows[0]["PeriodName"]?.ToString() ?? periodName;
+            }
+
+            using var wb = new XLWorkbook();
+            var ws = wb.Worksheets.Add("EPF_ETF_Reconciliation");
+
+            ws.Cell(1, 1).Value = $"EPF & ETF Contribution Reconciliation Report — {periodName} ({periodCode})";
+            ws.Cell(1, 1).Style.Font.Bold = true;
+            ws.Cell(1, 1).Style.Font.FontSize = 13;
+            ws.Range(1, 1, 1, 13).Merge();
+
+            var headers = new[]
+            {
+                "Employee No", "Employee Name", "EPF No", "ETF No", "Department",
+                "EPF Base (LKR)", "Employee EPF 8% (LKR)", "Employer EPF 12% (LKR)",
+                "Total EPF 20% (LKR)", "ETF Base (LKR)", "Employer ETF 3% (LKR)",
+                "Total Remittance (LKR)", "Status"
+            };
+
+            for (int c = 0; c < headers.Length; c++)
+            {
+                var cell = ws.Cell(3, c + 1);
+                cell.Value = headers[c];
+                cell.Style.Font.Bold = true;
+                cell.Style.Fill.BackgroundColor = XLColor.FromHtml("#F1F5F9");
+                cell.Style.Border.BottomBorder = XLBorderStyleValues.Thin;
+            }
+
+            int rowIdx = 4;
+            decimal sumEpfBase = 0m, sumEmpEpf = 0m, sumEmprEpf = 0m, sumTotEpf = 0m, sumEtfBase = 0m, sumEmprEtf = 0m, sumRemit = 0m;
+
+            if (rowsTable != null)
+            {
+                foreach (DataRow dr in rowsTable.Rows)
+                {
+                    decimal epfBase = dr["EpfQualifyingEarnings"] == DBNull.Value ? 0m : Convert.ToDecimal(dr["EpfQualifyingEarnings"]);
+                    decimal empEpf = dr["EmployeeEpfAmount"] == DBNull.Value ? 0m : Convert.ToDecimal(dr["EmployeeEpfAmount"]);
+                    decimal emprEpf = dr["EmployerEpfAmount"] == DBNull.Value ? 0m : Convert.ToDecimal(dr["EmployerEpfAmount"]);
+                    decimal totEpf = dr["TotalEpfAmount"] == DBNull.Value ? 0m : Convert.ToDecimal(dr["TotalEpfAmount"]);
+                    decimal etfBase = dr["EtfQualifyingEarnings"] == DBNull.Value ? 0m : Convert.ToDecimal(dr["EtfQualifyingEarnings"]);
+                    decimal emprEtf = dr["EmployerEtfAmount"] == DBNull.Value ? 0m : Convert.ToDecimal(dr["EmployerEtfAmount"]);
+                    decimal remit = dr["TotalStatutoryRemittance"] == DBNull.Value ? 0m : Convert.ToDecimal(dr["TotalStatutoryRemittance"]);
+
+                    sumEpfBase += epfBase;
+                    sumEmpEpf += empEpf;
+                    sumEmprEpf += emprEpf;
+                    sumTotEpf += totEpf;
+                    sumEtfBase += etfBase;
+                    sumEmprEtf += emprEtf;
+                    sumRemit += remit;
+
+                    ws.Cell(rowIdx, 1).Value = dr["EmployeeNumber"]?.ToString() ?? "";
+                    ws.Cell(rowIdx, 2).Value = dr["EmployeeName"]?.ToString() ?? "";
+                    ws.Cell(rowIdx, 3).Value = dr["EPFNumber"]?.ToString() ?? "";
+                    ws.Cell(rowIdx, 4).Value = dr["ETFNumber"]?.ToString() ?? "";
+                    ws.Cell(rowIdx, 5).Value = dr["DepartmentName"]?.ToString() ?? "";
+                    ws.Cell(rowIdx, 6).Value = epfBase;
+                    ws.Cell(rowIdx, 7).Value = empEpf;
+                    ws.Cell(rowIdx, 8).Value = emprEpf;
+                    ws.Cell(rowIdx, 9).Value = totEpf;
+                    ws.Cell(rowIdx, 10).Value = etfBase;
+                    ws.Cell(rowIdx, 11).Value = emprEtf;
+                    ws.Cell(rowIdx, 12).Value = remit;
+                    ws.Cell(rowIdx, 13).Value = dr["PayrollStatus"]?.ToString() ?? "";
+
+                    ws.Range(rowIdx, 6, rowIdx, 12).Style.NumberFormat.Format = "#,##0.00";
+                    rowIdx++;
+                }
+            }
+
+            // Totals Row
+            ws.Cell(rowIdx, 1).Value = "TOTAL";
+            ws.Cell(rowIdx, 6).Value = sumEpfBase;
+            ws.Cell(rowIdx, 7).Value = sumEmpEpf;
+            ws.Cell(rowIdx, 8).Value = sumEmprEpf;
+            ws.Cell(rowIdx, 9).Value = sumTotEpf;
+            ws.Cell(rowIdx, 10).Value = sumEtfBase;
+            ws.Cell(rowIdx, 11).Value = sumEmprEtf;
+            ws.Cell(rowIdx, 12).Value = sumRemit;
+            ws.Range(rowIdx, 1, rowIdx, 13).Style.Font.Bold = true;
+            ws.Range(rowIdx, 1, rowIdx, 13).Style.Fill.BackgroundColor = XLColor.FromHtml("#EFF6FF");
+            ws.Range(rowIdx, 6, rowIdx, 12).Style.NumberFormat.Format = "#,##0.00";
+
+            ws.Columns().AdjustToContents();
+
+            using var stream = new MemoryStream();
+            wb.SaveAs(stream);
+            var safeCode = FileNameSanitizer.Sanitize($"EPF_ETF_Reconciliation_{periodCode}.xlsx");
+            return File(
+                stream.ToArray(),
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                safeCode
+            );
+        }
+        catch (SqlException ex)
+        {
+            return HandleSqlException(ex, nameof(ExportEpfEtfExcel));
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Unexpected error in PayrollProcessingController.ExportEpfEtfExcel");
+            return StatusCode(500, new { success = false, message = "An unexpected error occurred while exporting the EPF/ETF Excel report." });
         }
     }
 

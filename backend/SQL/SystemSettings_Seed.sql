@@ -129,7 +129,7 @@ GO
 -- ============================================================================
 MERGE [dbo].[GP_IntegrationSettings] AS target
 USING (VALUES
-    ('BIOMETRIC_ATTENDANCE', 'Biometric Attendance Integration',    'ATTENDANCE_API',     1, 'http://biometric-hub.local/api/v1/logs', 15,   'CONFIGURED'),
+    ('BIOMETRIC_ATTENDANCE', 'Biometric Attendance Integration',    'LOCAL_DB_TABLE',     1, 'dbo.GP_BiometricLogs',                     15,   'CONFIGURED'),
     ('CBSL_HOLIDAYS',        'Central Bank Sri Lanka Holiday Sync', 'HOLIDAY_CALENDAR',   1, 'https://www.cbsl.gov.lk/holidays',        1440, 'CONFIGURED'),
     ('EMAIL_SERVICE',        'Corporate Transactional Mail Service','NOTIFICATION_EMAIL', 0, 'smtp://smtp.internal.local:587',         60,   'CONFIGURED'),
     ('REPORT_STORAGE',       'Enterprise Secure Document Vault',    'DOCUMENT_ARCHIVE',   1, 'vault://storage/reports/archive',         360,  'CONFIGURED')
@@ -139,6 +139,12 @@ WHEN MATCHED THEN
     UPDATE SET
         target.[IntegrationName]                = source.[IntegrationName],
         target.[IntegrationType]                = source.[IntegrationType],
+        target.[EndpointUrl]                    = CASE
+                                                    WHEN target.[IntegrationCode] = 'BIOMETRIC_ATTENDANCE'
+                                                         AND (target.[EndpointUrl] IS NULL OR target.[EndpointUrl] = 'http://biometric-hub.local/api/v1/logs')
+                                                    THEN source.[EndpointUrl]
+                                                    ELSE target.[EndpointUrl]
+                                                  END,
         target.[SynchronizationIntervalMinutes] = source.[SynchronizationIntervalMinutes]
 WHEN NOT MATCHED THEN
     INSERT ([IntegrationCode], [IntegrationName], [IntegrationType], [IsEnabled], [EndpointUrl], [SynchronizationIntervalMinutes], [ConfigurationStatus], [IsActive], [CreatedBy], [UpdatedBy])

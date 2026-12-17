@@ -104,14 +104,19 @@ public class AdminController : ControllerBase
                 new SqlParameter("@IPAddress", SqlDbType.VarChar, 50) { Value = (object?)ipAddress ?? DBNull.Value }
             };
 
-            await _dba.ExecuteCommandAsync(sp, parameters);
+            var dt = _dba.GetData(sp, parameters);
+            string? savedLoginId = request.LoginID;
+            if (dt != null && dt.Rows.Count > 0 && dt.Columns.Contains("LoginID") && dt.Rows[0]["LoginID"] != DBNull.Value)
+            {
+                savedLoginId = dt.Rows[0]["LoginID"].ToString();
+            }
 
             if (!string.IsNullOrWhiteSpace(request.LoginID))
             {
                 await _sessionManager.RevokeAllSessionsForUserAsync(request.LoginID.Trim(), sessionUserId, "AdminUserUpdate", rotateSecurityStamp: true);
             }
 
-            return Ok(new { message = "User saved successfully" });
+            return Ok(new { message = "User saved successfully", loginID = savedLoginId, userName = request.UserName.Trim() });
         }
         catch (SqlException ex)
         {
@@ -171,11 +176,35 @@ public class AdminController : ControllerBase
                 new SqlParameter("@UserName", SqlDbType.NVarChar, 100)
                     { Value = string.IsNullOrWhiteSpace(request?.UserName) ? DBNull.Value : (object)request.UserName },
                 new SqlParameter("@IsLockedOut", SqlDbType.Bit)
-                    { Value = request?.IsLockedOut.HasValue == true ? (object)request.IsLockedOut.Value : DBNull.Value }
+                    { Value = request?.IsLockedOut.HasValue == true ? (object)request.IsLockedOut.Value : DBNull.Value },
+                new SqlParameter("@SearchTerm", SqlDbType.NVarChar, 150)
+                    { Value = string.IsNullOrWhiteSpace(request?.SearchTerm) ? DBNull.Value : (object)request.SearchTerm.Trim() },
+                new SqlParameter("@PageNumber", SqlDbType.Int)
+                    { Value = request?.PageNumber.HasValue == true ? (object)request.PageNumber.Value : DBNull.Value },
+                new SqlParameter("@PageSize", SqlDbType.Int)
+                    { Value = request?.PageSize.HasValue == true ? (object)request.PageSize.Value : DBNull.Value }
             };
 
             var dt = _dba.GetData(sp, parameters);
-            return Ok(APIHelper.ConvertAnonymousType(dt));
+            var items = APIHelper.ConvertAnonymousType(dt);
+
+            if (request?.PageNumber.HasValue == true && request?.PageSize.HasValue == true)
+            {
+                int totalCount = 0;
+                if (dt != null && dt.Rows.Count > 0 && dt.Columns.Contains("TotalCount") && dt.Rows[0]["TotalCount"] != DBNull.Value)
+                {
+                    totalCount = Convert.ToInt32(dt.Rows[0]["TotalCount"]);
+                }
+                return Ok(new
+                {
+                    items,
+                    totalCount,
+                    pageNumber = request.PageNumber.Value,
+                    pageSize = request.PageSize.Value
+                });
+            }
+
+            return Ok(items);
         }
         catch (SqlException ex)
         {

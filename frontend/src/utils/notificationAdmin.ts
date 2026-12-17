@@ -108,7 +108,7 @@ async function safeAdminFetch<T = unknown>(
     if (res.status === 401) {
       return {
         success: false,
-        message: "Authentication session expired or required. Please log in again.",
+        message: "Your session has expired. Please sign in again.",
       };
     }
 
@@ -117,28 +117,28 @@ async function safeAdminFetch<T = unknown>(
         success: false,
         message: (json && typeof json.message === "string")
           ? json.message
-          : "Access Denied: You do not have permission to manage notification settings.",
+          : "You do not have permission to change these settings.",
       };
     }
 
     if (res.status === 404) {
       return {
         success: false,
-        message: "Notification Administration endpoint not found on backend (HTTP 404). Please ensure the latest backend service is running.",
+        message: "This feature is currently unavailable. Please try again later.",
       };
     }
 
     const msg =
       (json && (typeof json.message === "string" ? json.message : typeof json.error === "string" ? json.error : null)) ||
-      `Request failed with HTTP status ${res.status}.`;
+      "Something went wrong. Please try again.";
 
     return { success: false, message: msg };
   } catch (err: unknown) {
     const msg = err instanceof TypeError
-      ? `Cannot connect to backend API server at ${getApiBaseUrl()}. Please verify the backend service is running.`
+      ? "Unable to reach the server. Please try again."
       : err instanceof Error
       ? err.message
-      : "Network error communicating with notification settings service.";
+      : "Connection error. Please try again.";
     return { success: false, message: msg };
   }
 }
@@ -171,6 +171,16 @@ export async function updateNotificationTypeStatus(
   return safeAdminFetch(`${getApiBaseUrl()}/api/NotificationAdmin/UpdateNotificationTypeStatus`, {
     method: "POST",
     body: JSON.stringify({ notificationTypeId, isActive }),
+  });
+}
+
+export async function updateNotificationTypePriority(
+  notificationTypeId: number,
+  defaultPriority: "LOW" | "NORMAL" | "HIGH" | "CRITICAL"
+): Promise<{ success: boolean; message?: string }> {
+  return safeAdminFetch(`${getApiBaseUrl()}/api/NotificationAdmin/UpdateNotificationTypePriority`, {
+    method: "POST",
+    body: JSON.stringify({ notificationTypeId, defaultPriority }),
   });
 }
 

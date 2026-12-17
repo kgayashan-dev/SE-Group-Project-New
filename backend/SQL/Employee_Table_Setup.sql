@@ -295,6 +295,20 @@ BEGIN
 END
 GO
 
+IF COL_LENGTH(N'[dbo].[GP_Employees]', N'EPFNumber') IS NOT NULL
+   AND NOT EXISTS (
+       SELECT 1 FROM sys.indexes
+       WHERE name = N'UX_GP_Employees_EPFNumber'
+         AND object_id = OBJECT_ID(N'[dbo].[GP_Employees]')
+   )
+BEGIN
+    CREATE UNIQUE NONCLUSTERED INDEX [UX_GP_Employees_EPFNumber]
+        ON [dbo].[GP_Employees] ([EPFNumber])
+        WHERE [EPFNumber] IS NOT NULL;
+    PRINT 'Created filtered unique index [UX_GP_Employees_EPFNumber] on dbo.GP_Employees.';
+END
+GO
+
 IF COL_LENGTH(N'[dbo].[GP_Employees]', N'ETFNumber') IS NULL
 BEGIN
     ALTER TABLE [dbo].[GP_Employees] ADD [ETFNumber] NVARCHAR(50) NULL;

@@ -25,6 +25,7 @@ import {
   ArrowRight,
   AlertTriangle,
   Sparkles,
+  Trash2,
 } from "lucide-react";
 
 export interface Holiday {
@@ -80,6 +81,7 @@ export interface HolidayCalendarProps {
   onViewHoliday: (holiday: Holiday) => void;
   onEditHoliday: (holiday: Holiday) => void;
   onToggleStatus?: (holiday: Holiday) => void;
+  onDeleteHoliday?: (holiday: Holiday) => void;
   onLocatePreviewItem?: (dateStr: string) => void;
   weeklyHolidayIndices?: number[];
   canManage?: boolean;
@@ -187,6 +189,7 @@ export default function HolidayCalendar({
   onViewHoliday,
   onEditHoliday,
   onToggleStatus,
+  onDeleteHoliday,
   onLocatePreviewItem,
   canManage = true,
   filterYear = "ALL",
@@ -1017,6 +1020,16 @@ export default function HolidayCalendar({
                                 title={h.isActive ? "Deactivate holiday" : "Activate holiday"}
                               >
                                 <Power className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                            {onDeleteHoliday && (
+                              <button
+                                type="button"
+                                onClick={() => onDeleteHoliday(h)}
+                                className="p-1 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded transition-colors"
+                                title="Delete holiday"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
                               </button>
                             )}
                           </>

@@ -20,6 +20,7 @@ import {
   Filter,
   Eye,
   FileText,
+  FileSpreadsheet,
   Clock,
   Sliders,
 } from "lucide-react";
@@ -40,7 +41,7 @@ import { FormDialog } from "@/components/dialogs/FormDialog";
 import FormField from "@/components/forms/FormField";
 import TextInput from "@/components/forms/TextInput";
 import TextArea from "@/components/forms/TextArea";
-import { PrimaryButton, SecondaryButton, buttonVariants } from "@/components/ui/button";
+import { PrimaryButton, SecondaryButton, OutlineButton, buttonVariants } from "@/components/ui/button";
 import { EmployeeLookupField, EmployeeLookupItem } from "@/components/lookup";
 import { SmartSelect, SearchableSelectOption } from "@/components/select";
 import { normalizeApiError } from "@/utils/error";
@@ -251,6 +252,8 @@ export default function PayrollProcessingPage() {
   // EPF / ETF Reconciliation Report Modal
   const [showEpfEtfReportModal, setShowEpfEtfReportModal] = useState<boolean>(false);
   const [loadingEpfEtfReport, setLoadingEpfEtfReport] = useState<boolean>(false);
+  const [exportingEpfEtfExcel, setExportingEpfEtfExcel] = useState<boolean>(false);
+  const [epfEtfReportError, setEpfEtfReportError] = useState<string | null>(null);
   const [epfEtfReportData, setEpfEtfReportData] = useState<{
     summary: Record<string, unknown> | null;
     rows: Record<string, unknown>[];
@@ -277,6 +280,7 @@ export default function PayrollProcessingPage() {
     if (!selectedPeriodId) return;
     setShowEpfEtfReportModal(true);
     setLoadingEpfEtfReport(true);
+    setEpfEtfReportError(null);
     try {
       const baseUrl = await getApiBaseUrl();
       const res = await fetch(
@@ -285,7 +289,9 @@ export default function PayrollProcessingPage() {
       );
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json?.success) {
-        toast.error(json?.message || "Failed to load EPF & ETF reconciliation report.");
+        const msg = json?.message || `Failed to load EPF & ETF reconciliation report (HTTP ${res.status}).`;
+        setEpfEtfReportError(msg);
+        toast.error(msg);
         setEpfEtfReportData(null);
         return;
       }
@@ -294,7 +300,9 @@ export default function PayrollProcessingPage() {
         rows: Array.isArray(json.data?.rows) ? json.data.rows : [],
       });
     } catch {
-      toast.error("Failed to load EPF & ETF reconciliation report.");
+      const msg = "Failed to load EPF & ETF reconciliation report.";
+      setEpfEtfReportError(msg);
+      toast.error(msg);
       setEpfEtfReportData(null);
     } finally {
       setLoadingEpfEtfReport(false);
@@ -355,6 +363,35 @@ export default function PayrollProcessingPage() {
     link.click();
     URL.revokeObjectURL(url);
   }, [epfEtfReportData, periods, selectedPeriodId]);
+
+  const handleDownloadEpfEtfExcel = useCallback(async () => {
+    if (!selectedPeriodId) return;
+    setExportingEpfEtfExcel(true);
+    try {
+      const baseUrl = await getApiBaseUrl();
+      const res = await fetch(
+        `${baseUrl}/api/PayrollProcessing/ExportEpfEtfExcel?payrollPeriodId=${selectedPeriodId}`,
+        { credentials: "include" }
+      );
+      if (!res.ok) {
+        const json = await res.json().catch(() => ({}));
+        toast.error(json?.message || `Failed to export EPF & ETF Excel report (HTTP ${res.status}).`);
+        return;
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      const periodCode = periods.find((p) => p.payrollPeriodID === selectedPeriodId)?.periodCode;
+      link.download = `EPF_ETF_Reconciliation_${periodCode || selectedPeriodId}.xlsx`;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      toast.error("Failed to export EPF & ETF Excel report.");
+    } finally {
+      setExportingEpfEtfExcel(false);
+    }
+  }, [periods, selectedPeriodId, toast]);
 
   // Load Record Details
   const handleOpenDetails = useCallback(async (recordId: number) => {
@@ -2206,6 +2243,16 @@ export default function PayrollProcessingPage() {
               <RefreshCw className="w-4 h-4 animate-spin text-blue-600" />
               <span>Loading EPF &amp; ETF reconciliation report...</span>
             </div>
+          ) : epfEtfReportError ? (
+            <div className="py-6 space-y-3">
+              <AppAlert variant="error" title="Unable to Load EPF & ETF Report" message={epfEtfReportError} />
+              <div className="flex justify-center">
+                <SecondaryButton size="sm" onClick={handleOpenEpfEtfReport}>
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  Retry
+                </SecondaryButton>
+              </div>
+            </div>
           ) : !epfEtfReportData || epfEtfReportData.rows.length === 0 ? (
             <div className="py-10 text-center text-xs text-slate-500">
               No calculated payroll records found for this period.
@@ -2284,17 +2331,24 @@ export default function PayrollProcessingPage() {
               Employee EPF (8%) is deducted from net pay; Employer EPF (12%) &amp; ETF (3%) are employer costs only.
             </span>
             <div className="flex items-center gap-2">
-              <SecondaryButton
+              <OutlineButton
+                size="sm"
+                onClick={handleDownloadEpfEtfExcel}
+                loading={exportingEpfEtfExcel}
+                disabled={!epfEtfReportData || epfEtfReportData.rows.length === 0 || exportingEpfEtfExcel}
+                className="border-emerald-200 bg-emerald-50/70 text-emerald-700 hover:bg-emerald-100 hover:text-emerald-800"
+              >
+                {!exportingEpfEtfExcel && <FileSpreadsheet className="w-3.5 h-3.5" />}
+                <span>Excel</span>
+              </OutlineButton>
+              <OutlineButton
                 size="sm"
                 onClick={handleDownloadEpfEtfCsv}
                 disabled={!epfEtfReportData || epfEtfReportData.rows.length === 0}
               >
                 <FileText className="w-3.5 h-3.5" />
-                Export CSV
-              </SecondaryButton>
-              <PrimaryButton size="sm" onClick={() => setShowEpfEtfReportModal(false)}>
-                Close
-              </PrimaryButton>
+                <span>CSV</span>
+              </OutlineButton>
             </div>
           </div>
         </DetailsDialog>

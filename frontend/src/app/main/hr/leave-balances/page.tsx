@@ -11,6 +11,7 @@ import {
   Check,
   Zap,
   AlertCircle,
+  Search,
 } from "lucide-react";
 import { getApiBaseUrl } from "@/app/login/action";
 import AuthGuardAccess from "@/components/AuthGuardAccess";
@@ -21,6 +22,8 @@ import AppCard from "@/components/layout/AppCard";
 import PageToolbar from "@/components/layout/PageToolbar";
 import DataTable, { ColumnDef } from "@/components/data/DataTable";
 import FormDialog from "@/components/dialogs/FormDialog";
+import RecordSearchDialog, { rankSearchMatches } from "@/components/dialogs/RecordSearchDialog";
+import { PrimaryButton } from "@/components/ui/button";
 import FormField from "@/components/forms/FormField";
 import NumberInput from "@/components/forms/NumberInput";
 import TextArea from "@/components/forms/TextArea";
@@ -161,6 +164,7 @@ export default function LeaveBalanceManagementPage() {
   const toast = useAppToast();
   const [loading, setLoading] = useState<boolean>(true);
   const [searchTerm, setSearchTerm] = useState<string>("");
+  const [searchModalOpen, setSearchModalOpen] = useState<boolean>(false);
   const [selectedDept, setSelectedDept] = useState<string>("ALL");
   const [selectedLeaveType, setSelectedLeaveType] = useState<string>("ALL");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
@@ -942,11 +946,20 @@ export default function LeaveBalanceManagementPage() {
         <PageToolbar
           searchValue={searchTerm}
           onSearchChange={setSearchTerm}
+          onSearchSubmit={() => setSearchModalOpen(true)}
           searchPlaceholder="Search employee, ID, leave type..."
           count={filteredBalances.length}
           countLabel="balances"
           filters={
             <>
+              <PrimaryButton
+                type="button"
+                size="sm"
+                onClick={() => setSearchModalOpen(true)}
+              >
+                <Search className="w-3.5 h-3.5 mr-1" />
+                <span>Search</span>
+              </PrimaryButton>
               {/* Year Selector */}
               <div className="flex items-center gap-1">
                 <span className="text-[11px] font-medium text-slate-500 uppercase tracking-wider">
@@ -1320,6 +1333,49 @@ export default function LeaveBalanceManagementPage() {
             </div>
           </div>
         </FormDialog>
+        <RecordSearchDialog<EmployeeLeaveBalance>
+          open={searchModalOpen}
+          onOpenChange={setSearchModalOpen}
+          title="Employee Leave Balance Search"
+          subtitle="Search and select an employee leave balance record"
+          placeholder="Search by employee ID, name, email, department, or leave type..."
+          readyDescription="Enter an employee ID, name, email, or leave type to start searching."
+          itemLabel="balances"
+          initialQuery={searchTerm.trim()}
+          onSearch={async (q) =>
+            rankSearchMatches(
+              balances,
+              q,
+              (b) => [
+                b.employeeCode,
+                b.employeeName,
+                b.employeeEmail,
+                b.departmentName,
+                b.leaveTypeName,
+                b.leaveTypeCode,
+              ],
+              10
+            )
+          }
+          getKey={(b, idx) => `bal-search-${b.leaveBalanceID}-${idx}`}
+          getTitle={(b) => b.employeeName}
+          getCode={(b) => `${b.employeeCode} · ${b.leaveTypeName}`}
+          getSubtitle={(b) =>
+            `${b.departmentName || "No dept"} • Remaining: ${formatDays(b.remainingDays)} / ${formatQuantity(b.totalEntitlement)}`
+          }
+          getStatus={(b) => ({
+            status: b.isActive ? "success" : "neutral",
+            label: b.isActive ? "Active" : "Inactive",
+          })}
+          onSelect={(b) => {
+            setSearchTerm(b.employeeCode || b.employeeName);
+          }}
+          secondaryActionLabel="Adjust"
+          onSecondaryAction={(b) => {
+            setSearchTerm(b.employeeCode || b.employeeName);
+            handleOpenAdjustModal(b);
+          }}
+        />
       </PageShell>
     </AuthGuardAccess>
   );

@@ -50,7 +50,7 @@ export const PermissionProvider: React.FC<{ children: React.ReactNode }> = ({ ch
           // console.log("[PermissionContext] Synced permissions with server:", result.data.map(x => x.FunctionID));
         }
       } else {
-        if (typeof window !== "undefined") {
+        if (typeof window !== "undefined" && result.error !== "Request cancelled") {
           console.warn("[PermissionContext] loadAccessData failed or returned no data:", result.error);
         }
       }

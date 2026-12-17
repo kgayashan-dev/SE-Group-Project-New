@@ -265,6 +265,44 @@ PRINT '  + Created procedure: [dbo].[usp_UpdateNotificationTypeStatus]';
 GO
 
 -- ============================================================================
+-- 4b. [dbo].[usp_UpdateNotificationTypePriority]
+-- Updates the default priority (LOW, NORMAL, HIGH, CRITICAL) for a notification type.
+-- ============================================================================
+CREATE OR ALTER PROCEDURE [dbo].[usp_UpdateNotificationTypePriority]
+(
+    @NotificationTypeID INT,
+    @DefaultPriority    NVARCHAR(20),
+    @RequestedBy        NVARCHAR(100)
+)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF @NotificationTypeID IS NULL OR @NotificationTypeID <= 0
+        THROW 59010, 'Valid NotificationTypeID is required.', 1;
+
+    SET @DefaultPriority = UPPER(LTRIM(RTRIM(ISNULL(@DefaultPriority, N''))));
+    IF @DefaultPriority NOT IN (N'LOW', N'NORMAL', N'HIGH', N'CRITICAL')
+        THROW 59014, 'Invalid priority. Allowed values: LOW, NORMAL, HIGH, CRITICAL.', 1;
+
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[GP_NotificationTypes] WHERE [NotificationTypeID] = @NotificationTypeID)
+        THROW 59011, 'Notification type not found.', 1;
+
+    SET @RequestedBy = ISNULL(NULLIF(LTRIM(RTRIM(@RequestedBy)), N''), N'System');
+
+    UPDATE [dbo].[GP_NotificationTypes]
+    SET [DefaultPriority] = @DefaultPriority,
+        [UpdatedDate]     = SYSUTCDATETIME(),
+        [UpdatedBy]       = @RequestedBy
+    WHERE [NotificationTypeID] = @NotificationTypeID;
+
+    SELECT @NotificationTypeID AS [NotificationTypeID], @DefaultPriority AS [DefaultPriority];
+END
+GO
+PRINT '  + Created procedure: [dbo].[usp_UpdateNotificationTypePriority]';
+GO
+
+-- ============================================================================
 -- 5. [dbo].[usp_UpdateNotificationTypeChannels]
 -- Configures channel enablement for a notification type. Enforces mandatory in-app protection.
 -- ============================================================================

@@ -29,12 +29,17 @@ import {
   Globe,
   ArrowRight,
   ExternalLink,
+  Trash2,
 } from "lucide-react";
 import { getApiBaseUrl } from "@/app/login/action";
 import AuthGuardAccess from "@/components/AuthGuardAccess";
 import { ACCESS_ID } from "@/utils/access";
 import DarkPageHeader from "@/components/DarkPageHeader";
 import PageShell from "@/components/layout/PageShell";
+import AppCard from "@/components/layout/AppCard";
+import DataTable, { ColumnDef } from "@/components/data/DataTable";
+import StatusBadge from "@/components/feedback/StatusBadge";
+import { PrimaryButton, SecondaryButton } from "@/components/ui/button";
 import { useAppToast } from "@/Contexts/ToastContext";
 import HolidayCalendar, { CalendarPreviewCandidate } from "@/components/HolidayCalendar";
 import WeeklyWorkingPatternSummary, {
@@ -340,14 +345,14 @@ function HolidaysPageContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
 
-  // Tab State: "custom" | "cbsl"
+  // Tab State: "weekly" | "custom" | "cbsl"
   const urlTab = searchParams.get("tab");
-  const [activeTab, setActiveTab] = useState<"custom" | "cbsl">(
-    urlTab === "cbsl" ? "cbsl" : "custom"
+  const [activeTab, setActiveTab] = useState<"weekly" | "custom" | "cbsl">(
+    urlTab === "cbsl" ? "cbsl" : urlTab === "weekly" ? "weekly" : "custom"
   );
 
   // Handles the tab change workflow.
-  const handleTabChange = (newTab: "custom" | "cbsl") => {
+  const handleTabChange = (newTab: "weekly" | "custom" | "cbsl") => {
     setActiveTab(newTab);
     const params = new URLSearchParams(window.location.search);
     params.set("tab", newTab);
@@ -386,6 +391,11 @@ function HolidaysPageContent() {
   const [statusModalOpen, setStatusModalOpen] = useState(false);
   const [targetHoliday, setTargetHoliday] = useState<Holiday | null>(null);
   const [statusSubmitting, setStatusSubmitting] = useState(false);
+
+  // Delete Confirmation Modal
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<Holiday | null>(null);
+  const [deleteSubmitting, setDeleteSubmitting] = useState(false);
 
   // Detail Modal
   const [detailModalOpen, setDetailModalOpen] = useState(false);
@@ -701,6 +711,44 @@ function HolidaysPageContent() {
       setStatusModalOpen(false);
     } finally {
       setStatusSubmitting(false);
+    }
+  };
+
+  // Opens delete confirmation modal
+  const handleOpenDelete = (h: Holiday) => {
+    setDeleteTarget(h);
+    setDeleteModalOpen(true);
+  };
+
+  // Confirms permanent holiday deletion
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleteSubmitting(true);
+    try {
+      const baseUrl = await getApiBaseUrl();
+      const res = await fetch(`${baseUrl}/api/Holiday/DeleteHoliday`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ holidayId: deleteTarget.holidayID }),
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || "Failed to delete holiday.");
+      }
+
+      setSuccessMessage("Holiday deleted successfully.");
+      setTimeout(() => setSuccessMessage(null), 4000);
+      setDeleteModalOpen(false);
+      setDeleteTarget(null);
+      setLoadTrigger((prev) => prev + 1);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Error deleting holiday.";
+      setApiError(msg);
+      setDeleteModalOpen(false);
+    } finally {
+      setDeleteSubmitting(false);
     }
   };
 
@@ -1180,184 +1228,243 @@ function HolidaysPageContent() {
     };
   }, [weeklyHolidayIndices]);
 
+  const historyColumns: ColumnDef<HolidayImportBatchSummary>[] = [
+    {
+      key: "batchCode",
+      header: "Batch Code",
+      render: (b) => <span className="font-mono font-semibold text-slate-800">{b.batchCode}</span>,
+    },
+    {
+      key: "sourceYear",
+      header: "Year",
+      render: (b) => <span className="font-bold text-slate-900">{b.sourceYear}</span>,
+    },
+    {
+      key: "sourceMode",
+      header: "Source",
+      render: (b) => (
+        <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+          {b.sourceMode}
+        </span>
+      ),
+    },
+    {
+      key: "status",
+      header: "Status",
+      render: (b) => (
+        <StatusBadge
+          status={b.status === "CONFIRMED" ? "success" : b.status === "PREVIEWED" ? "info" : "neutral"}
+          label={b.status}
+        />
+      ),
+    },
+    {
+      key: "summary",
+      header: "Summary",
+      render: (b) => (
+        <span className="text-xs text-slate-600">
+          {b.status === "CONFIRMED" ? (
+            <>
+              Inserted: <strong>{b.insertedCount}</strong>, Updated: <strong>{b.updatedCount}</strong>, Merged:{" "}
+              <strong>{b.mergedCount}</strong>, Skipped: <strong>{b.skippedCount}</strong>
+            </>
+          ) : (
+            <>
+              Total: <strong>{b.totalCount}</strong>, New: <strong>{b.newCount}</strong>, Exact:{" "}
+              <strong>{b.exactMatchCount}</strong>
+            </>
+          )}
+        </span>
+      ),
+    },
+    {
+      key: "executedBy",
+      header: "Executed By & Date",
+      render: (b) => (
+        <div className="whitespace-nowrap text-xs">
+          <div className="font-medium text-slate-800">{b.confirmedBy || b.createdBy}</div>
+          <div className="text-[11px] text-slate-400">
+            {formatDisplayDateTime(b.confirmedDate || b.createdDate)}
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: "actions",
+      header: "Details",
+      align: "right",
+      render: (b) => (
+        <SecondaryButton size="sm" onClick={() => handleViewHistoryDetails(b)}>
+          <Eye className="w-3.5 h-3.5 mr-1" />
+          View Items
+        </SecondaryButton>
+      ),
+    },
+  ];
+
   return (
     <AuthGuardAccess requiredPermission={ACCESS_ID.HOLIDAYS}>
       <PageShell>
         <DarkPageHeader
           icon={<CalendarDays className="w-4 h-4 text-blue-400" />}
-          breadcrumbs={["HR Management", "Holiday Management"]}
+          breadcrumbs={["HR Management", "Holiday Management"]} // >hhhh>jjjj
           pageTitle="Holiday Management"
-          description="Manage organizational custom holidays and synchronize official Central Bank of Sri Lanka (CBSL) holidays."
+          description="Configure weekly off-days, organizational holidays, and CBSL holiday synchronization."
           onRefresh={handleRefresh}
           isRefreshing={refreshing}
         />
 
-        <div className="w-full max-w-none mt-2">
-          {/* ================================================================ */}
-          {/* COMPACT TOP SUMMARY / METRICS BAR                                */}
-          {/* ================================================================ */}
-          <div className="bg-white rounded-xl border border-slate-200 p-2 sm:p-2.5 shadow-2xs mb-2.5 flex flex-col md:flex-row items-center justify-between gap-2.5">
-            {/* Left: Today & Working Pattern */}
-            <div className="flex items-center gap-2.5 w-full md:w-auto">
+        <div className="w-full max-w-none mt-1 space-y-1">
+          {/* Compact Top Summary Strip */}
+          <div className="bg-white rounded-xl border border-slate-200 px-2 py-1 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2.5 flex-wrap">
               <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600 shrink-0 border border-blue-100">
                 <CalendarDays className="w-4 h-4" />
               </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-slate-900">
-                    {new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" })}
-                  </span>
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
-                    {workingDaysCount} Working {workingDaysCount === 1 ? "Day" : "Days"} / Wk
-                  </span>
-                </div>
-                <p className="text-[10.5px] text-slate-500 mt-0.5">
-                  Operational calendar reflects saved organizational & imported Sri Lankan gazetted holidays.
-                </p>
-              </div>
+              <span className="text-xs font-bold text-slate-900">
+                {new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" })}
+              </span>
+              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                {workingDaysCount} Working {workingDaysCount === 1 ? "Day" : "Days"} / Wk
+              </span>
+              {latestSyncTimestamp && (
+                <span className="hidden md:inline-flex items-center gap-1 text-[11px] text-slate-500 ml-1">
+                  <Clock className="w-3 h-3 text-slate-400" />
+                  Last Sync: <strong className="text-slate-700">{latestSyncTimestamp}</strong>
+                </span>
+              )}
             </div>
 
-            {/* Center/Right: Key Metrics Chips & Actions */}
-            <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-end w-full md:w-auto">
+            <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
               <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-xs">
-                <span className="text-slate-500 font-medium">Total:</span>
+                <span className="text-slate-500">Total:</span>
                 <strong className="text-slate-900">{metrics.total}</strong>
               </div>
-
               <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50/70 border border-emerald-200 text-xs text-emerald-800">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                <span className="font-medium">Active:</span>
+                <span>Active:</span>
                 <strong className="text-emerald-700">{metrics.active}</strong>
               </div>
-
               <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-50/70 border border-purple-200 text-xs text-purple-800">
-                <span className="font-medium">Full-Day:</span>
+                <span>Full-Day:</span>
                 <strong className="text-purple-700">{metrics.fullDay}</strong>
               </div>
-
               <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50/70 border border-amber-200 text-xs text-amber-800">
-                <span className="font-medium">Half-Day:</span>
+                <span>Half-Day:</span>
                 <strong className="text-amber-700">{metrics.halfDay}</strong>
               </div>
-
-              {latestSyncTimestamp && (
-                <div className="hidden lg:flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-50 border border-slate-200 text-[10.5px] text-slate-500">
-                  <Clock className="w-3 h-3 text-slate-400" />
-                  <span>Sync: <strong>{latestSyncTimestamp}</strong></span>
-                </div>
-              )}
-
-              <button
-                type="button"
-                onClick={handleRefresh}
-                disabled={refreshing}
-                className="flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors disabled:opacity-50"
-                title="Refresh holiday data"
-              >
-                <RefreshCw className={`w-3 h-3 ${refreshing ? "animate-spin text-blue-600" : "text-slate-600"}`} />
-                <span>Refresh</span>
-              </button>
             </div>
           </div>
 
-          {/* ================================================================ */}
-          {/* UNIFIED 12-COLUMN WORKSPACE: PERSISTENT LEFT RAIL + RIGHT TABS   */}
-          {/* ================================================================ */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5 lg:gap-3 items-start">
-            {/* Common Left Rail: Sticky, Persistent across Custom & CBSL Tabs */}
-            <div className="lg:col-span-4 xl:col-span-3 space-y-2 lg:sticky lg:top-2 self-start">
-              <WeeklyWorkingPatternSummary
-                schedule={weeklySchedule}
-                onChange={(updated) => setWeeklySchedule(updated)}
-                canManage={true}
-              />
+          {/* Consistent HR Section Tabs */}
+          <div className="bg-white rounded-xl border border-slate-200 p-1.5 shadow-2xs flex flex-wrap items-center gap-1">
+            <button
+              type="button"
+              onClick={() => handleTabChange("weekly")}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
+                activeTab === "weekly"
+                  ? "bg-blue-600 text-white shadow-xs"
+                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+              }`}
+            >
+              <Clock className="w-4 h-4" />
+              <span>Weekly Holidays</span>
+              <span
+                className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
+                  activeTab === "weekly"
+                    ? "bg-white/20 text-white"
+                    : "bg-slate-100 text-slate-600 border border-slate-200"
+                }`}
+              >
+                {7 - workingDaysCount}d
+              </span>
+            </button>
 
-              <HolidayCalendar
-                holidays={holidays}
-                previewCandidates={previewCandidates}
-                activeTab={activeTab}
-                weeklyHolidayIndices={weeklyHolidayIndices}
-                loading={loading}
-                apiError={null}
-                onRefresh={handleRefresh}
-                selectedDate={selectedCalendarDate}
-                onSelectDate={setSelectedCalendarDate}
-                onAddHoliday={handleOpenAddOnDate}
-                onViewHoliday={handleOpenDetail}
-                onEditHoliday={handleOpenEdit}
-                onToggleStatus={handleOpenStatusToggle}
-                onLocatePreviewItem={handleLocatePreviewItem}
-                canManage={true}
-                filterYear={selectedYear}
-                onYearChange={(newYear) => setSelectedYear(String(newYear))}
-                filterStatus={selectedStatus}
-                filterType={selectedType}
-                searchQuery={searchQuery}
-              />
-            </div>
+            <button
+              type="button"
+              onClick={() => handleTabChange("custom")}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
+                activeTab === "custom"
+                  ? "bg-blue-600 text-white shadow-xs"
+                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+              }`}
+            >
+              <CalendarDays className="w-4 h-4" />
+              <span>Custom Holidays</span>
+              <span
+                className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
+                  activeTab === "custom"
+                    ? "bg-white/20 text-white"
+                    : "bg-slate-100 text-slate-600 border border-slate-200"
+                }`}
+              >
+                {metrics.total}
+              </span>
+            </button>
 
-            {/* Main Right Rail: Primary Tabs & Active Tab Workspace */}
-            <div className="lg:col-span-8 xl:col-span-9 min-w-0 space-y-2.5">
-              {/* Primary Tabs */}
-              <div className="bg-white rounded-xl border border-slate-200 p-1 shadow-2xs flex flex-col sm:flex-row items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 w-full sm:w-auto">
-                  <button
-                    type="button"
-                    onClick={() => handleTabChange("custom")}
-                    className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
-                      activeTab === "custom"
-                        ? "bg-blue-600 text-white shadow-xs shadow-blue-500/20"
-                        : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/80"
-                    }`}
-                  >
-                    <CalendarDays className="w-4 h-4" />
-                    <span>Custom Holidays</span>
-                    <span
-                      className={`text-xs px-2 py-0.5 rounded-full font-bold ${
-                        activeTab === "custom"
-                          ? "bg-white/20 text-white"
-                          : "bg-slate-100 text-slate-600 border border-slate-200"
-                      }`}
-                    >
-                      {metrics.total}
-                    </span>
-                  </button>
+            <button
+              type="button"
+              onClick={() => handleTabChange("cbsl")}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
+                activeTab === "cbsl"
+                  ? "bg-blue-600 text-white shadow-xs"
+                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+              }`}
+            >
+              <DownloadCloud className="w-4 h-4" />
+              <span>CBSL Holidays</span>
+              {previewBatch ? (
+                <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-amber-400 text-slate-900">
+                  Preview Ready
+                </span>
+              ) : previewCandidates.length > 0 ? (
+                <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-blue-100 text-blue-800">
+                  {previewCandidates.length}
+                </span>
+              ) : null}
+            </button>
+          </div>
 
-                  <button
-                    type="button"
-                    onClick={() => handleTabChange("cbsl")}
-                    className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
-                      activeTab === "cbsl"
-                        ? "bg-blue-600 text-white shadow-xs shadow-blue-500/20"
-                        : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/80"
-                    }`}
-                  >
-                    <DownloadCloud className="w-4 h-4" />
-                    <span>CBSL Holidays</span>
-                    {previewBatch ? (
-                      <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-amber-400 text-slate-900 animate-pulse">
-                        Preview Ready
-                      </span>
-                    ) : previewCandidates.length > 0 ? (
-                      <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-blue-100 text-blue-800">
-                        {previewCandidates.length} Candidates
-                      </span>
-                    ) : null}
-                  </button>
-                </div>
-
-                <div className="hidden sm:flex items-center gap-2 text-xs text-slate-500 pr-2">
-                  {activeTab === "custom" ? (
-                    <span>Managing {displayedHolidays.length} visible operational holiday records</span>
-                  ) : (
-                    <span>Official CBSL & Gazetted Holiday synchronization engine</span>
-                  )}
-                </div>
+          {/* TAB 1: WEEKLY HOLIDAYS & CALENDAR (Generous Full-Width Split) */}
+          {activeTab === "weekly" && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start animate-fade-in">
+              <div className="lg:col-span-5">
+                <WeeklyWorkingPatternSummary
+                  schedule={weeklySchedule}
+                  onChange={(updated) => setWeeklySchedule(updated)}
+                  canManage={true}
+                />
               </div>
+              <div className="lg:col-span-7">
+                <HolidayCalendar
+                  holidays={holidays}
+                  previewCandidates={previewCandidates}
+                  activeTab="custom"
+                  weeklyHolidayIndices={weeklyHolidayIndices}
+                  loading={loading}
+                  apiError={null}
+                  selectedDate={selectedCalendarDate}
+                  onSelectDate={setSelectedCalendarDate}
+                  onAddHoliday={handleOpenAddOnDate}
+                  onViewHoliday={handleOpenDetail}
+                  onEditHoliday={handleOpenEdit}
+                  onToggleStatus={handleOpenStatusToggle}
+                  onDeleteHoliday={handleOpenDelete}
+                  onLocatePreviewItem={handleLocatePreviewItem}
+                  canManage={true}
+                  filterYear={selectedYear}
+                  onYearChange={(newYear) => setSelectedYear(String(newYear))}
+                  filterStatus={selectedStatus}
+                  filterType={selectedType}
+                  searchQuery={searchQuery}
+                />
+              </div>
+            </div>
+          )}
 
-              {/* TAB 1: CUSTOM HOLIDAYS WORKSPACE */}
+          {/* TAB 2: CUSTOM HOLIDAYS WORKSPACE */}
               {activeTab === "custom" && (
-                <div className="space-y-4 animate-fade-in">
+                <div className="space-y-1 animate-fade-in">
                   {/* Filters & Action Bar */}
                   <div className="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs flex flex-col md:flex-row items-center justify-between gap-3">
                     <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
@@ -1687,6 +1794,14 @@ function HolidaysPageContent() {
                                     >
                                       <Power className="w-4 h-4" />
                                     </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleOpenDelete(h)}
+                                      className="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
+                                      title="Delete holiday"
+                                    >
+                                      <Trash2 className="w-4 h-4" />
+                                    </button>
                                   </div>
                                 </td>
                               </tr>
@@ -1700,61 +1815,51 @@ function HolidaysPageContent() {
               )}
 
           {/* ================================================================ */}
-          {/* TAB 2: CBSL / LIVE SRI LANKAN HOLIDAYS IMPORT                    */}
+          {/* TAB 3: CBSL / LIVE SRI LANKAN HOLIDAYS IMPORT                    */}
           {/* ================================================================ */}
           {activeTab === "cbsl" && (
-            <div className="space-y-6 animate-fade-in">
-              {/* Top Card: Import Controls matching Reference UI */}
-              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-                <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
-                  <div>
-                    <h3 className="text-base font-bold text-slate-900">Sri Lankan Official Holiday & Poya Day Retrieval</h3>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      Retrieve gazetted bank, public, mercantile holidays and all 12 Full Moon Poya Days from official online sources or local file.
-                    </p>
-                  </div>
-
-                  {/* Year Stepper */}
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-slate-500 mr-1">Calendar Year:</span>
-                    <div className="flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200">
+            <div className="space-y-1 animate-fade-in">
+              <AppCard
+                title="Sri Lankan Official Holiday & Poya Day Retrieval"
+                subtitle="Fetch gazetted bank, public, mercantile, and Poya holidays from official online sources or a local file."
+              >
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+                  {/* Calendar Year */}
+                  <div className="lg:col-span-2">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">Calendar Year</label>
+                    <div className="flex items-center justify-between h-9 bg-slate-50 rounded-lg px-1 border border-slate-200">
                       <button
                         type="button"
                         onClick={() => setImportYear((y) => Math.max(2000, y - 1))}
-                        className="p-1.5 text-slate-600 hover:text-slate-900 hover:bg-white rounded-lg transition-colors shadow-sm"
+                        className="p-1 text-slate-600 hover:text-slate-900 hover:bg-white rounded-md transition-colors"
                         title="Previous year"
                       >
                         <ChevronLeft className="w-4 h-4" />
                       </button>
-                      <span className="px-4 text-sm font-bold text-slate-900 tracking-wide">
-                        {importYear}
-                      </span>
+                      <span className="text-xs font-bold text-slate-900 tabular-nums">{importYear}</span>
                       <button
                         type="button"
                         onClick={() => setImportYear((y) => Math.min(2100, y + 1))}
-                        className="p-1.5 text-slate-600 hover:text-slate-900 hover:bg-white rounded-lg transition-colors shadow-sm"
+                        className="p-1 text-slate-600 hover:text-slate-900 hover:bg-white rounded-md transition-colors"
                         title="Next year"
                       >
                         <ChevronRight className="w-4 h-4" />
                       </button>
                     </div>
                   </div>
-                </div>
 
-                {/* Import Selectors & Action Controls */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
-                  {/* Holiday Type Segmented Selector */}
-                  <div>
+                  {/* Holiday Type */}
+                  <div className="lg:col-span-4">
                     <label className="block text-xs font-semibold text-slate-700 mb-1.5">Holiday Type</label>
-                    <div className="grid grid-cols-4 gap-1 p-1 bg-slate-100 rounded-xl border border-slate-200 text-xs font-semibold">
+                    <div className="grid grid-cols-4 gap-1 h-9 p-1 bg-slate-100 rounded-lg border border-slate-200 text-xs font-semibold">
                       {(["ALL", "BANK", "PUBLIC", "MERCANTILE"] as const).map((t) => (
                         <button
                           key={t}
                           type="button"
                           onClick={() => setImportType(t)}
-                          className={`py-1.5 text-center rounded-lg transition-all capitalize ${
+                          className={`flex items-center justify-center rounded-md transition-all capitalize ${
                             importType === t
-                              ? "bg-white text-blue-600 shadow-sm font-bold"
+                              ? "bg-white text-blue-600 shadow-2xs font-bold"
                               : "text-slate-600 hover:text-slate-900"
                           }`}
                         >
@@ -1764,55 +1869,54 @@ function HolidaysPageContent() {
                     </div>
                   </div>
 
-                  {/* Source Mode Toggle */}
-                  <div>
+                  {/* Source */}
+                  <div className="lg:col-span-3">
                     <label className="block text-xs font-semibold text-slate-700 mb-1.5">Source</label>
-                    <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl border border-slate-200 text-xs font-semibold">
+                    <div className="grid grid-cols-2 gap-1 h-9 p-1 bg-slate-100 rounded-lg border border-slate-200 text-xs font-semibold">
                       <button
                         type="button"
                         onClick={() => setImportSource("ONLINE")}
-                        className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg transition-all ${
+                        className={`flex items-center justify-center gap-1.5 rounded-md transition-all ${
                           importSource === "ONLINE"
-                            ? "bg-white text-blue-600 shadow-sm font-bold"
+                            ? "bg-white text-blue-600 shadow-2xs font-bold"
                             : "text-slate-600 hover:text-slate-900"
                         }`}
                       >
                         <Globe className="w-3.5 h-3.5" />
                         <span>Online</span>
                       </button>
-
                       <button
                         type="button"
                         onClick={() => setImportSource("FILE")}
-                        className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg transition-all ${
+                        className={`flex items-center justify-center gap-1.5 rounded-md transition-all ${
                           importSource === "FILE"
-                            ? "bg-white text-blue-600 shadow-sm font-bold"
+                            ? "bg-white text-blue-600 shadow-2xs font-bold"
                             : "text-slate-600 hover:text-slate-900"
                         }`}
                       >
                         <FileUp className="w-3.5 h-3.5" />
-                        <span>CSV/JSON file</span>
+                        <span>CSV/JSON</span>
                       </button>
                     </div>
                   </div>
 
-                  {/* Action Button: Show Holidays */}
-                  <div className="flex items-end justify-end pt-1">
-                    <button
+                  {/* Show Holidays Action */}
+                  <div className="lg:col-span-3">
+                    <PrimaryButton
                       type="button"
                       onClick={handleShowHolidays}
                       disabled={showLoading || previewLoading || confirmingImport}
-                      className="w-full flex items-center justify-center gap-2 px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md shadow-blue-500/20 transition-all disabled:opacity-50"
+                      className="w-full h-9 justify-center"
                     >
-                      <DownloadCloud className={`w-4 h-4 ${showLoading ? "animate-bounce" : ""}`} />
-                      <span>{showLoading ? "Retrieving..." : `Show Sri Lankan Holidays (${importYear})`}</span>
-                    </button>
+                      <DownloadCloud className={`w-4 h-4 mr-1.5 ${showLoading ? "animate-bounce" : ""}`} />
+                      <span>{showLoading ? "Retrieving..." : `Show Holidays (${importYear})`}</span>
+                    </PrimaryButton>
                   </div>
                 </div>
 
                 {/* File Upload Auxiliary Inputs (when FILE mode is active) */}
                 {importSource === "FILE" && (
-                  <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-50/50 p-3 rounded-xl border border-slate-200">
+                  <div className="mt-3 pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-50/70 p-3 rounded-lg border border-slate-200">
                     <div className="flex items-center gap-3 w-full sm:w-auto">
                       <input
                         ref={fileInputRef}
@@ -1827,26 +1931,18 @@ function HolidaysPageContent() {
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={handleDownloadSampleCsv}
-                        className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg border border-slate-200 transition-colors"
-                      >
-                        <FileSpreadsheet className="w-3.5 h-3.5" />
-                        <span>Sample CSV</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleDownloadSampleJson}
-                        className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg border border-slate-200 transition-colors"
-                      >
-                        <FileCode className="w-3.5 h-3.5" />
-                        <span>Sample JSON</span>
-                      </button>
+                      <SecondaryButton size="sm" onClick={handleDownloadSampleCsv}>
+                        <FileSpreadsheet className="w-3.5 h-3.5 mr-1.5" />
+                        Sample CSV
+                      </SecondaryButton>
+                      <SecondaryButton size="sm" onClick={handleDownloadSampleJson}>
+                        <FileCode className="w-3.5 h-3.5 mr-1.5" />
+                        Sample JSON
+                      </SecondaryButton>
                     </div>
                   </div>
                 )}
-              </div>
+              </AppCard>
 
               {/* Error Alert Banner */}
               {importError && (
@@ -1868,7 +1964,7 @@ function HolidaysPageContent() {
 
               {/* Source Information & Metadata Banner */}
               {sourceMeta && (
-                <div className="space-y-3">
+                <div className="space-y-1">
                   {/* Induwara Fallback Warning Alert */}
                   {sourceMeta.isFallback && (
                     <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-start gap-3 shadow-sm animate-fade-in">
@@ -2174,7 +2270,7 @@ function HolidaysPageContent() {
               {/* STAGED PREVIEW SECTION & CONFIRMATION                        */}
               {/* ============================================================ */}
               {previewBatch && previewItems.length > 0 && (
-                <div className="space-y-6 animate-fade-in">
+                <div className="space-y-3 animate-fade-in">
                   {/* Summary Metric Cards for Batch */}
                   <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                     <div className="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
@@ -2430,110 +2526,24 @@ function HolidaysPageContent() {
                 </div>
               )}
 
-              {/* ============================================================ */}
-              {/* IMPORT HISTORY & SYNCHRONIZATION BATCHES SECTION             */}
-              {/* ============================================================ */}
-              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <div className="p-4 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <History className="w-4 h-4 text-slate-600" />
-                    <h3 className="text-sm font-bold text-slate-900">Synchronization & Import History</h3>
-                  </div>
-                  <span className="text-xs text-slate-500">Last 50 batch executions</span>
-                </div>
-
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs text-slate-600">
-                    <thead className="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200">
-                      <tr>
-                        <th className="py-3 px-4">Batch Code</th>
-                        <th className="py-3 px-4">Year</th>
-                        <th className="py-3 px-4">Source</th>
-                        <th className="py-3 px-4">Status</th>
-                        <th className="py-3 px-4">Summary</th>
-                        <th className="py-3 px-4">Executed By & Date</th>
-                        <th className="py-3 px-4 text-right">Details</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {historyLoading ? (
-                        <tr>
-                          <td colSpan={7} className="py-8 text-center text-slate-400">
-                            <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-1 text-blue-500" />
-                            Loading past synchronization batches...
-                          </td>
-                        </tr>
-                      ) : historyBatches.length === 0 ? (
-                        <tr>
-                          <td colSpan={7} className="py-8 text-center text-slate-400">
-                            No synchronization batches have been executed yet.
-                          </td>
-                        </tr>
-                      ) : (
-                        historyBatches.map((b) => (
-                          <tr key={b.batchId} className="hover:bg-slate-50/70 transition-colors">
-                            <td className="py-3 px-4 font-mono font-semibold text-slate-800">
-                              {b.batchCode}
-                            </td>
-                            <td className="py-3 px-4 font-bold text-slate-900">{b.sourceYear}</td>
-                            <td className="py-3 px-4">
-                              <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
-                                {b.sourceMode}
-                              </span>
-                            </td>
-                            <td className="py-3 px-4">
-                              <span
-                                className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                                  b.status === "CONFIRMED"
-                                    ? "bg-emerald-100 text-emerald-800"
-                                    : b.status === "PREVIEWED"
-                                    ? "bg-blue-100 text-blue-800"
-                                    : "bg-slate-100 text-slate-700"
-                                }`}
-                              >
-                                {b.status}
-                              </span>
-                            </td>
-                            <td className="py-3 px-4 text-[11px]">
-                              {b.status === "CONFIRMED" ? (
-                                <span>
-                                  Inserted: <strong>{b.insertedCount}</strong>, Updated:{" "}
-                                  <strong>{b.updatedCount}</strong>, Merged: <strong>{b.mergedCount}</strong>,
-                                  Skipped: <strong>{b.skippedCount}</strong>
-                                </span>
-                              ) : (
-                                <span>
-                                  Total: <strong>{b.totalCount}</strong>, New: <strong>{b.newCount}</strong>,
-                                  Exact: <strong>{b.exactMatchCount}</strong>
-                                </span>
-                              )}
-                            </td>
-                            <td className="py-3 px-4 whitespace-nowrap text-[11px]">
-                              <div>{b.confirmedBy || b.createdBy}</div>
-                              <div className="text-slate-400">
-                                {formatDisplayDateTime(b.confirmedDate || b.createdDate)}
-                              </div>
-                            </td>
-                            <td className="py-3 px-4 text-right">
-                              <button
-                                type="button"
-                                onClick={() => handleViewHistoryDetails(b)}
-                                className="px-3 py-1 text-xs font-semibold text-blue-600 hover:bg-blue-50 border border-blue-200 rounded-lg transition-colors"
-                              >
-                                View Items
-                              </button>
-                            </td>
-                          </tr>
-                        ))
-                      )}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
+              {/* IMPORT HISTORY & SYNCHRONIZATION BATCHES SECTION */}
+              <AppCard
+                title="Synchronization & Import History"
+                actions={<span className="text-xs text-slate-500">Last 50 batch executions</span>}
+                bodyClassName="p-0"
+              >
+                <DataTable
+                  columns={historyColumns}
+                  data={historyBatches}
+                  rowKey={(b) => b.batchId}
+                  isLoading={historyLoading}
+                  dense
+                  emptyTitle="No synchronization batches yet"
+                  emptyDescription="Retrieve official Sri Lankan holidays above to review and import a batch."
+                />
+              </AppCard>
             </div>
           )}
-            </div>
-          </div>
         </div>
 
         {/* ================================================================ */}
@@ -2702,7 +2712,7 @@ function HolidaysPageContent() {
                 </div>
 
                 {/* Duration & Period */}
-                <div className="space-y-2 p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                <div className="space-y-1 p-3 bg-slate-50 border border-slate-200 rounded-xl">
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-xs font-semibold text-slate-800">Half-Day Holiday</p>
@@ -2964,6 +2974,42 @@ function HolidaysPageContent() {
                   }`}
                 >
                   {statusSubmitting ? "Updating..." : targetHoliday.isActive ? "Deactivate" : "Activate"}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ================================================================ */}
+        {/* MODAL: DELETE HOLIDAY CONFIRMATION                               */}
+        {/* ================================================================ */}
+        {deleteModalOpen && deleteTarget && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-fade-in">
+            <div className="bg-white rounded-2xl max-w-sm w-full shadow-2xl border border-slate-200 p-6 text-center">
+              <div className="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center mb-3 bg-rose-50 text-rose-600">
+                <Trash2 className="w-6 h-6" />
+              </div>
+              <h3 className="text-base font-bold text-slate-900">Delete Holiday?</h3>
+              <p className="text-xs text-slate-500 mt-1">
+                Are you sure you want to permanently delete{" "}
+                <strong>{deleteTarget.holidayName}</strong> on {formatDateDisplay(deleteTarget.holidayDate)}? This cannot be undone.
+              </p>
+
+              <div className="flex items-center gap-2 mt-6">
+                <button
+                  type="button"
+                  onClick={() => setDeleteModalOpen(false)}
+                  className="flex-1 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={deleteSubmitting}
+                  onClick={handleConfirmDelete}
+                  className="flex-1 py-2 text-xs font-bold text-white rounded-xl shadow-md transition-all bg-rose-600 hover:bg-rose-700 shadow-rose-500/20 disabled:opacity-50"
+                >
+                  {deleteSubmitting ? "Deleting..." : "Delete"}
                 </button>
               </div>
             </div>

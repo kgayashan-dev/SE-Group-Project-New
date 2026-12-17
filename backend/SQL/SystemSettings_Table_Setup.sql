@@ -223,6 +223,8 @@ BEGIN
         [PasswordHistoryCount]        INT               NOT NULL CONSTRAINT [DF_GP_SecuritySettings_HistoryCount] DEFAULT (5),
         [TemporaryLockoutMinutes]     INT               NOT NULL CONSTRAINT [DF_GP_SecuritySettings_LockoutMinutes] DEFAULT (15),
         [AllowPermanentLockout]       BIT               NOT NULL CONSTRAINT [DF_GP_SecuritySettings_AllowPermanent] DEFAULT (0),
+        [RequireRecentAuthForSensitiveOps] BIT            NOT NULL CONSTRAINT [DF_GP_SecuritySettings_ReqRecentAuth] DEFAULT (1),
+        [RecentAuthWindowMinutes]     INT               NOT NULL CONSTRAINT [DF_GP_SecuritySettings_RecentAuthMin] DEFAULT (15),
         [IsActive]                    BIT               NOT NULL CONSTRAINT [DF_GP_SecuritySettings_IsActive] DEFAULT (1),
         [CreatedDate]                 DATETIME2(7)      NOT NULL CONSTRAINT [DF_GP_SecuritySettings_CreatedDate] DEFAULT (SYSUTCDATETIME()),
         [CreatedBy]                   VARCHAR(100)      NOT NULL CONSTRAINT [DF_GP_SecuritySettings_CreatedBy] DEFAULT ('System'),
@@ -234,9 +236,30 @@ BEGIN
         CONSTRAINT [CK_GP_SecuritySettings_Reminder] CHECK ([PasswordChangeReminderDays] >= 0 AND ([PasswordExpiryDays] = 0 OR [PasswordChangeReminderDays] < [PasswordExpiryDays])),
         CONSTRAINT [CK_GP_SecuritySettings_Length] CHECK ([MinimumPasswordLength] BETWEEN 6 AND 64),
         CONSTRAINT [CK_GP_SecuritySettings_History] CHECK ([PasswordHistoryCount] BETWEEN 0 AND 24),
-        CONSTRAINT [CK_GP_SecuritySettings_LockoutMin] CHECK ([TemporaryLockoutMinutes] BETWEEN 1 AND 1440)
+        CONSTRAINT [CK_GP_SecuritySettings_LockoutMin] CHECK ([TemporaryLockoutMinutes] BETWEEN 1 AND 1440),
+        CONSTRAINT [CK_GP_SecuritySettings_RecentAuthMin] CHECK ([RecentAuthWindowMinutes] BETWEEN 1 AND 1440)
     );
     PRINT '  + Created table [dbo].[GP_SecuritySettings]';
+END
+GO
+
+IF OBJECT_ID(N'[dbo].[GP_SecuritySettings]', N'U') IS NOT NULL
+BEGIN
+    IF COL_LENGTH(N'[dbo].[GP_SecuritySettings]', N'RequireRecentAuthForSensitiveOps') IS NULL
+    BEGIN
+        ALTER TABLE [dbo].[GP_SecuritySettings]
+            ADD [RequireRecentAuthForSensitiveOps] BIT NOT NULL CONSTRAINT [DF_GP_SecuritySettings_ReqRecentAuth] DEFAULT (1);
+        PRINT '  + Added [RequireRecentAuthForSensitiveOps] to [dbo].[GP_SecuritySettings]';
+    END
+
+    IF COL_LENGTH(N'[dbo].[GP_SecuritySettings]', N'RecentAuthWindowMinutes') IS NULL
+    BEGIN
+        ALTER TABLE [dbo].[GP_SecuritySettings]
+            ADD [RecentAuthWindowMinutes] INT NOT NULL
+                CONSTRAINT [DF_GP_SecuritySettings_RecentAuthMin] DEFAULT (15)
+                CONSTRAINT [CK_GP_SecuritySettings_RecentAuthMin] CHECK ([RecentAuthWindowMinutes] BETWEEN 1 AND 1440);
+        PRINT '  + Added [RecentAuthWindowMinutes] to [dbo].[GP_SecuritySettings]';
+    END
 END
 GO
 

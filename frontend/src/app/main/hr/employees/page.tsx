@@ -18,6 +18,7 @@ import {
   Archive,
   Loader2,
   Eye,
+  Search,
 } from "lucide-react";
 import { getApiBaseUrl } from "@/app/login/action";
 import { getAuthHeaders } from "@/utils/auth";
@@ -33,6 +34,8 @@ import DataTable, { ColumnDef } from "@/components/data/DataTable";
 import FormDialog from "@/components/dialogs/FormDialog";
 import ConfirmDialog from "@/components/dialogs/ConfirmDialog";
 import DetailsDialog from "@/components/dialogs/DetailsDialog";
+import RecordSearchDialog, { rankSearchMatches } from "@/components/dialogs/RecordSearchDialog";
+import { PrimaryButton, SecondaryButton } from "@/components/ui/button";
 import FormField from "@/components/forms/FormField";
 import TextInput from "@/components/forms/TextInput";
 import { normalizeApiError } from "@/utils/error";
@@ -419,6 +422,7 @@ export default function EmployeeManagementPage() {
   const toast = useAppToast();
   const [loading, setLoading] = useState<boolean>(true);
   const [searchTerm, setSearchTerm] = useState<string>("");
+  const [searchModalOpen, setSearchModalOpen] = useState<boolean>(false);
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [departmentFilter, setDepartmentFilter] = useState<string>("ALL");
 
@@ -1237,6 +1241,14 @@ export default function EmployeeManagementPage() {
     void fetchEmployeeDocuments(emp.EmployeeID);
   };
 
+  // Distinguishes EPF-style usernames (e.g. 0011, EPF-00123) from system/service accounts (e.g. admin, adm_user_dee311)
+  const isLikelyEpfIdentifier = (val?: string | null): boolean => {
+    const s = (val || "").trim();
+    if (!s || s.length < 2 || s.length > 30) return false;
+    if (/^(admin|system|adm_|test_|sec_|payroll_|hrapprover_|manager_|employee_|notif_)/i.test(s)) return false;
+    return /^[A-Za-z0-9/-]+$/.test(s) && /\d/.test(s);
+  };
+
   // Handles the select user workflow.
   const handleSelectUser = (loginId: string) => {
     if (!loginId) {
@@ -1251,21 +1263,31 @@ export default function EmployeeManagementPage() {
         .split(" ");
       const firstName = nameParts[0] || matched.UserName;
       const lastName = nameParts.slice(1).join(" ") || "";
+      const epfFromUsername = isLikelyEpfIdentifier(matched.UserName)
+        ? matched.UserName.trim().toUpperCase()
+        : "";
 
-      setFormData((prev) => ({
-        ...prev,
-        loginId: matched.LoginID,
-        firstName: prev.firstName || firstName,
-        lastName: prev.lastName || lastName,
-        displayName:
-          prev.displayName ||
-          matched.DisplayName ||
-          matched.FullName ||
-          matched.UserName,
-        email: prev.email || matched.Email || "",
-        contactNumber: prev.contactNumber || matched.ContactNumber || "",
-        nic: prev.nic || matched.NIC || "",
-      }));
+      setFormData((prev) => {
+        const nextNic = prev.nic || matched.NIC || "";
+        const parsedNic = parseSriLankanNic(nextNic);
+        return {
+          ...prev,
+          loginId: matched.LoginID,
+          firstName: prev.firstName || firstName,
+          lastName: prev.lastName || lastName,
+          displayName:
+            prev.displayName ||
+            matched.DisplayName ||
+            matched.FullName ||
+            matched.UserName,
+          email: prev.email || matched.Email || "",
+          epfNumber: prev.epfNumber?.trim() ? prev.epfNumber : epfFromUsername,
+          contactNumber: prev.contactNumber || matched.ContactNumber || "",
+          nic: nextNic,
+          dateOfBirth: prev.dateOfBirth || (parsedNic.valid ? parsedNic.dateOfBirth || "" : ""),
+          gender: prev.gender || (parsedNic.valid ? parsedNic.gender || "" : ""),
+        };
+      });
     } else {
       setFormData((prev) => ({ ...prev, loginId }));
     }
@@ -1308,8 +1330,16 @@ export default function EmployeeManagementPage() {
 
   // Handles the submit workflow.
   const handleSubmit = async () => {
-    if (!formData.employeeNumber.trim()) {
+    if (formData.action === "U" && !formData.employeeNumber.trim()) {
       setMessage({ text: "Employee Number is required.", type: "error" });
+      return;
+    }
+    const trimmedEpf = formData.epfNumber?.trim().toUpperCase() || "";
+    if (trimmedEpf && !/^[A-Z0-9/-]{2,30}$/.test(trimmedEpf)) {
+      setMessage({
+        text: "EPF Number must be 2 to 30 alphanumeric characters (letters, numbers, hyphen, or slash).",
+        type: "error",
+      });
       return;
     }
     if (!formData.firstName.trim()) {
@@ -1328,7 +1358,10 @@ export default function EmployeeManagementPage() {
           body: JSON.stringify({
             action: formData.action,
             employeeId: formData.employeeId,
-            employeeNumber: formData.employeeNumber.trim().toUpperCase(),
+            employeeNumber:
+              formData.action === "I"
+                ? null
+                : formData.employeeNumber.trim().toUpperCase(),
             loginId: formData.loginId || null,
             firstName: formData.firstName.trim(),
             lastName: formData.lastName?.trim() || null,
@@ -1650,11 +1683,29 @@ export default function EmployeeManagementPage() {
         <PageToolbar
           searchValue={searchTerm}
           onSearchChange={setSearchTerm}
-          searchPlaceholder="Search by Employee #, Name, User, or Department..."
+          onSearchSubmit={() => setSearchModalOpen(true)}
+          searchPlaceholder="Search by Employee #, EPF #, Name, User, or Department..."
           count={{ current: filteredEmployees.length, total: employees.length }}
           countLabel="employees"
           filters={
             <div className="flex items-center gap-2 flex-wrap">
+              <PrimaryButton
+                type="button"
+                size="sm"
+                onClick={() => setSearchModalOpen(true)}
+              >
+                <Search className="w-3.5 h-3.5 mr-1" />
+                <span>Search</span>
+              </PrimaryButton>
+              {searchTerm.trim() && (
+                <SecondaryButton
+                  type="button"
+                  size="sm"
+                  onClick={() => setSearchTerm("")}
+                >
+                  Clear
+                </SecondaryButton>
+              )}
               <div className="min-w-[170px]">
                 <SmartSelect
                   mode="auto"
@@ -1695,6 +1746,56 @@ export default function EmployeeManagementPage() {
               ? "Try adjusting your search criteria."
               : "Click 'Register Employee' to create the first employee profile."
           }
+        />
+
+        <RecordSearchDialog<Employee>
+          open={searchModalOpen}
+          onOpenChange={setSearchModalOpen}
+          title="Employee Search"
+          subtitle="Search and select an employee for inquiry or edit"
+          placeholder="Search by employee #, EPF #, name, username, NIC, email, or department..."
+          readyDescription="Enter an employee number, EPF number, name, NIC, or email to start searching."
+          itemLabel="employees"
+          initialQuery={searchTerm.trim()}
+          onSearch={async (q) =>
+            rankSearchMatches(
+              employees,
+              q,
+              (emp) => [
+                emp.EmployeeNumber,
+                emp.EPFNumber,
+                emp.UserName,
+                emp.DisplayName,
+                emp.FullName,
+                `${emp.FirstName} ${emp.LastName || ""}`,
+                emp.NIC,
+                emp.Email,
+                emp.ContactNumber,
+                emp.DepartmentName,
+              ],
+              10
+            )
+          }
+          getKey={(emp, idx) => (emp.EmployeeID != null ? `emp-search-${emp.EmployeeID}` : `emp-search-${idx}`)}
+          getTitle={(emp) => emp.DisplayName || emp.FullName || `${emp.FirstName} ${emp.LastName || ""}`.trim()}
+          getCode={(emp) => [emp.EmployeeNumber, emp.EPFNumber ? `EPF ${emp.EPFNumber}` : null].filter(Boolean).join(" · ")}
+          getSubtitle={(emp) =>
+            [emp.DesignationName, emp.DepartmentName, emp.Email || emp.ContactNumber].filter(Boolean).join(" • ") ||
+            "No department or contact"
+          }
+          getStatus={(emp) => ({
+            status: Boolean(emp.IsActive) ? "success" : "danger",
+            label: Boolean(emp.IsActive) ? "Active" : "Inactive",
+          })}
+          onSelect={(emp) => {
+            setSearchTerm(emp.EmployeeNumber || "");
+            handleOpenEmployeeInquiry(emp);
+          }}
+          secondaryActionLabel="Edit"
+          onSecondaryAction={(emp) => {
+            setSearchTerm(emp.EmployeeNumber || "");
+            handleOpenEdit(emp);
+          }}
         />
 
         {/* Shows employee profile information and documents without entering edit mode. */}
@@ -1969,26 +2070,58 @@ export default function EmployeeManagementPage() {
                   ariaLabel="Existing system user"
                 />
                 <p className="text-[10px] text-blue-700">
-                  Selecting an active user pre-fills their details and links
-                  their credentials to this employee profile.
+                  <strong>With system access:</strong> Select an active user to link their login and prefill EPF Number if their username is EPF-based.{" "}
+                  <strong>Without system access:</strong> Leave unselected and enter EPF Number directly below (no login account will be created).
                 </p>
               </div>
             )}
 
+            {(() => {
+              const linkedUser =
+                formData.action === "I"
+                  ? availableUsers.find((u) => u.LoginID === formData.loginId)
+                  : employees.find((e) => e.EmployeeID === formData.employeeId);
+              const linkedUsername =
+                formData.action === "I"
+                  ? (linkedUser as AvailableUser | undefined)?.UserName
+                  : (linkedUser as Employee | undefined)?.UserName;
+              const currentEpf = (formData.epfNumber || "").trim().toUpperCase();
+              if (
+                linkedUsername &&
+                currentEpf &&
+                isLikelyEpfIdentifier(linkedUsername) &&
+                linkedUsername.trim().toUpperCase() !== currentEpf
+              ) {
+                return (
+                  <div className="p-2.5 bg-amber-50 border border-amber-200 rounded-lg text-[11px] text-amber-800">
+                    <strong>EPF / Username Mismatch:</strong> Linked login username is{" "}
+                    <code className="font-mono font-semibold">{linkedUsername}</code>, while Employee EPF Number is{" "}
+                    <code className="font-mono font-semibold">{currentEpf}</code>. Saving updates only the audited employee EPF Number and preserves the existing login username.
+                  </div>
+                );
+              }
+              return null;
+            })()}
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <FormField label="Employee Number" required>
+              <FormField
+                label="Employee Number (Internal ID)"
+                description={
+                  formData.action === "I"
+                    ? "Auto-generated automatically when saved. Distinct from EPF Number and Login Username."
+                    : "Permanent internal HR & payroll ID (preserved across EPF and account changes)."
+                }
+              >
                 <TextInput
-                  required
-                  maxLength={50}
-                  placeholder="e.g. EMP0001"
-                  value={formData.employeeNumber}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      employeeNumber: e.target.value.toUpperCase(),
-                    })
+                  readOnly
+                  disabled
+                  placeholder="Auto-generated on save (e.g. EMP00015)"
+                  value={
+                    formData.action === "I"
+                      ? ""
+                      : formData.employeeNumber
                   }
-                  className="uppercase font-mono"
+                  className="uppercase font-mono bg-slate-100 text-slate-600 cursor-not-allowed"
                 />
               </FormField>
 
@@ -2255,22 +2388,32 @@ export default function EmployeeManagementPage() {
                 Statutory EPF / ETF Membership
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <FormField label="EPF Member No.">
+                <FormField
+                  label="EPF Number (Statutory / Default Login)"
+                  description="Unique EPF identifier. Used as the default login username when creating a user account (existing logins are never renamed automatically)."
+                >
                   <TextInput
-                    placeholder="e.g. EPF-00123"
+                    maxLength={30}
+                    placeholder="e.g. EPF-00123 or 0011"
                     value={formData.epfNumber || ""}
                     onChange={(e) =>
-                      setFormData({ ...formData, epfNumber: e.target.value })
+                      setFormData({ ...formData, epfNumber: e.target.value.toUpperCase() })
                     }
+                    className="uppercase font-mono"
                   />
                 </FormField>
-                <FormField label="ETF Member No.">
+                <FormField
+                  label="ETF Number"
+                  description="Optional statutory ETF member number."
+                >
                   <TextInput
+                    maxLength={30}
                     placeholder="e.g. ETF-00123"
                     value={formData.etfNumber || ""}
                     onChange={(e) =>
-                      setFormData({ ...formData, etfNumber: e.target.value })
+                      setFormData({ ...formData, etfNumber: e.target.value.toUpperCase() })
                     }
+                    className="uppercase font-mono"
                   />
                 </FormField>
               </div>
@@ -2368,7 +2511,7 @@ export default function EmployeeManagementPage() {
 
                   <FormField
                     label="Document Notes"
-                    description="Optional; maximum 500 characters"
+                    description="Optional (up to 500 characters)"
                   >
                     <TextInput
                       maxLength={500}

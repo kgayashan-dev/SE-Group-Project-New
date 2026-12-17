@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1140" viewBox="0 0 1920 1140" font-family="Inter, Arial, sans-serif">
+<rect x="0" y="0" width="1920" height="1140" rx="0" fill="#F1F5F9" stroke="none" stroke-width="1" />
+<text x="60" y="44" font-size="22" font-weight="700" fill="#475569">❖  08. Reports Portal, Audit Trail &amp; System Settings   •   /main/reports &amp; /main/audit &amp; /main/settings   •   1440 × 900</text>
+<rect x="60" y="62" width="1800" height="1044" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" />
+<rect x="60" y="62" width="250" height="1044" rx="14" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+<rect x="296" y="62" width="14" height="1044" rx="0" fill="#F8FAFC" stroke="none" stroke-width="1" />
+<line x1="310" y1="62" x2="310" y2="1106" stroke="#E2E8F0" stroke-width="2" />
+<rect x="82" y="84" width="34" height="34" rx="8" fill="#2563EB" stroke="none" stroke-width="1" />
+<text x="126" y="111" font-size="22" font-weight="700" fill="#0F172A">GroupProject HR</text>
+<rect x="80" y="136" width="210" height="56" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<rect x="92" y="148" width="32" height="32" rx="16" fill="#2563EB" stroke="none" stroke-width="1" />
+<text x="134" y="165" font-size="19" font-weight="500" fill="#0F172A">N. Perera</text>
+<text x="134" y="184" font-size="16" font-weight="500" fill="#64748B">System Admin</text>
+<text x="92" y="245" font-size="19" font-weight="500" fill="#64748B">Dashboard</text>
+<text x="92" y="295" font-size="19" font-weight="500" fill="#64748B">Users &amp; Roles</text>
+<text x="92" y="345" font-size="19" font-weight="500" fill="#64748B">Employees</text>
+<text x="92" y="395" font-size="19" font-weight="500" fill="#64748B">Holidays</text>
+<text x="92" y="445" font-size="19" font-weight="500" fill="#64748B">Leave</text>
+<text x="92" y="495" font-size="19" font-weight="500" fill="#64748B">Attendance</text>
+<text x="92" y="545" font-size="19" font-weight="500" fill="#64748B">Payroll</text>
+<rect x="76" y="566" width="218" height="42" rx="8" fill="#DBEAFE" stroke="none" stroke-width="1" />
+<text x="92" y="595" font-size="19" font-weight="500" fill="#2563EB">Reports &amp; Audit</text>
+<text x="92" y="645" font-size="19" font-weight="500" fill="#64748B">System Settings</text>
+<rect x="334" y="82" width="1502" height="84" rx="12" fill="#0F172A" stroke="none" stroke-width="1" />
+<text x="358" y="112" font-size="16" font-weight="500" fill="#94A3B8">Security &amp; Operations</text>
+<text x="358" y="144" font-size="24" font-weight="700" fill="#FFFFFF">Reports, Canonical Audit Trail &amp; Settings</text>
+<rect x="1692" y="104" width="120" height="40" rx="8" fill="#1E293B" stroke="#334155" stroke-width="1" />
+<text x="1708" y="129" font-size="16" font-weight="500" fill="#FFFFFF">PDF</text>
+<rect x="1560" y="104" width="120" height="40" rx="8" fill="#1E293B" stroke="#334155" stroke-width="1" />
+<text x="1576" y="129" font-size="16" font-weight="500" fill="#FFFFFF">Excel</text>
+<rect x="1428" y="104" width="120" height="40" rx="8" fill="#2563EB" stroke="#2563EB" stroke-width="1" />
+<text x="1444" y="129" font-size="16" font-weight="500" fill="#FFFFFF">CSV</text>
+<rect x="334" y="186" width="740" height="370" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2" />
+<text x="354" y="224" font-size="22" font-weight="700" fill="#0F172A">Enterprise Reports Portal (/main/reports)</text>
+<line x1="334" y1="240" x2="1074" y2="240" stroke="#E2E8F0" stroke-width="1" />
+<rect x="354" y="260" width="330" height="76" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+<text x="370" y="293" font-size="19" font-weight="500" fill="#0F172A">My Reports</text>
+<text x="370" y="320" font-size="16" font-weight="500" fill="#64748B">Scoped preview + PDF/Excel/CSV export</text>
+<rect x="704" y="260" width="330" height="76" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+<text x="720" y="293" font-size="19" font-weight="500" fill="#0F172A">Team Reports</text>
+<text x="720" y="320" font-size="16" font-weight="500" fill="#64748B">Scoped preview + PDF/Excel/CSV export</text>
+<rect x="354" y="352" width="330" height="76" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+<text x="370" y="385" font-size="19" font-weight="500" fill="#0F172A">HR Reports</text>
+<text x="370" y="412" font-size="16" font-weight="500" fill="#64748B">Scoped preview + PDF/Excel/CSV export</text>
+<rect x="704" y="352" width="330" height="76" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+<text x="720" y="385" font-size="19" font-weight="500" fill="#0F172A">Leave Reports</text>
+<text x="720" y="412" font-size="16" font-weight="500" fill="#64748B">Scoped preview + PDF/Excel/CSV export</text>
+<rect x="354" y="444" width="330" height="76" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+<text x="370" y="477" font-size="19" font-weight="500" fill="#0F172A">Attendance Reports</text>
+<text x="370" y="504" font-size="16" font-weight="500" fill="#64748B">Scoped preview + PDF/Excel/CSV export</text>
+<rect x="704" y="444" width="330" height="76" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+<text x="720" y="477" font-size="19" font-weight="500" fill="#0F172A">Payroll Reports</text>
+<text x="720" y="504" font-size="16" font-weight="500" fill="#64748B">Scoped preview + PDF/Excel/CSV export</text>
+<rect x="1098" y="186" width="738" height="370" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2" />
+<text x="1118" y="224" font-size="22" font-weight="700" fill="#0F172A">System Settings (/main/settings)</text>
+<line x1="1098" y1="240" x2="1836" y2="240" stroke="#E2E8F0" stroke-width="1" />
+<text x="1118" y="278" font-size="16" font-weight="500" fill="#0F172A">• Biometric Integration: LOCAL_DB_TABLE (dbo.GP_BiometricLogs)</text>
+<text x="1118" y="318" font-size="16" font-weight="500" fill="#0F172A">• Notification Priorities: Editable LOW / NORMAL / HIGH / CRITICAL</text>
+<text x="1118" y="358" font-size="16" font-weight="500" fill="#0F172A">• Overview Audit: Resolved Display Names (No Raw UUIDs)</text>
+<rect x="1118" y="396" width="462" height="28" rx="14" fill="#DCFCE7" stroke="none" stroke-width="1" />
+<text x="1129" y="417" font-size="16" font-weight="500" fill="#166534">Select boxes: Clean dropdowns without X icon</text>
+<rect x="334" y="578" width="1502" height="412" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2" />
+<text x="354" y="616" font-size="22" font-weight="700" fill="#0F172A">Canonical Audit Trail (/main/audit)  •  Redirect from /reports/audit</text>
+<line x1="334" y1="632" x2="1836" y2="632" stroke="#E2E8F0" stroke-width="1" />
+<rect x="354" y="652" width="1462" height="316" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<rect x="355" y="653" width="1460" height="42" rx="10" fill="#F8FAFC" stroke="none" stroke-width="1" />
+<line x1="354" y1="695" x2="1816" y2="695" stroke="#E2E8F0" stroke-width="1" />
+<text x="370" y="680" font-size="16" font-weight="500" fill="#64748B">TIMESTAMP (IST)</text>
+<text x="613" y="680" font-size="16" font-weight="500" fill="#64748B">CATEGORY</text>
+<text x="856" y="680" font-size="16" font-weight="500" fill="#64748B">MODULE</text>
+<text x="1099" y="680" font-size="16" font-weight="500" fill="#64748B">ACTION</text>
+<text x="1342" y="680" font-size="16" font-weight="500" fill="#64748B">ACTOR</text>
+<text x="1585" y="680" font-size="16" font-weight="500" fill="#64748B">RESULT</text>
+<text x="370" y="724" font-size="16" font-weight="500" fill="#0F172A">12 Dec 2026, 2:29:37 PM</text>
+<text x="613" y="724" font-size="16" font-weight="500" fill="#0F172A">Security</text>
+<text x="856" y="724" font-size="16" font-weight="500" fill="#0F172A">Auth</text>
+<text x="1099" y="724" font-size="16" font-weight="500" fill="#0F172A">SESSION_CREATE</text>
+<text x="1342" y="724" font-size="16" font-weight="500" fill="#0F172A">N. Perera</text>
+<rect x="1585" y="704" width="92" height="28" rx="14" fill="#DCFCE7" stroke="none" stroke-width="1" />
+<text x="1596" y="725" font-size="16" font-weight="500" fill="#166534">SUCCESS</text>
+<line x1="366" y1="746" x2="1804" y2="746" stroke="#F1F5F9" stroke-width="1" />
+<text x="370" y="774" font-size="16" font-weight="500" fill="#0F172A">12 Dec 2026, 1:15:10 PM</text>
+<text x="613" y="774" font-size="16" font-weight="500" fill="#0F172A">Business</text>
+<text x="856" y="774" font-size="16" font-weight="500" fill="#0F172A">Payroll</text>
+<text x="1099" y="774" font-size="16" font-weight="500" fill="#0F172A">CALCULATE_DRAFT</text>
+<text x="1342" y="774" font-size="16" font-weight="500" fill="#0F172A">K. Silva</text>
+<rect x="1585" y="754" width="92" height="28" rx="14" fill="#DCFCE7" stroke="none" stroke-width="1" />
+<text x="1596" y="775" font-size="16" font-weight="500" fill="#166534">SUCCESS</text>
+<line x1="366" y1="796" x2="1804" y2="796" stroke="#F1F5F9" stroke-width="1" />
+</svg>

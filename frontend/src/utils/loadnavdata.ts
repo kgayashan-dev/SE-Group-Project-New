@@ -55,12 +55,21 @@ export const fetchMenuData = async (
     }
     return { success: true, data: items };
   } catch (error) {
-    if (typeof window !== "undefined") {
+    const isAbort =
+      (error as Error)?.name === "AbortError" ||
+      error === "ACCOUNT_SWITCHED" ||
+      error === "PAGE_UNLOADING" ||
+      (error instanceof TypeError && error.message === "Failed to fetch");
+    if (typeof window !== "undefined" && !isAbort) {
       console.error("[loadnavdata] Error fetching menu data:", error);
     }
     return {
       success: false,
-      error: error instanceof Error ? error.message : "Unknown error loading access permissions",
+      error: isAbort
+        ? "Request cancelled"
+        : error instanceof Error
+          ? error.message
+          : "Unknown error loading access permissions",
     };
   }
 };

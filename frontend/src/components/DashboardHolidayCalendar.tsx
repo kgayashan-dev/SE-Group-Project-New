@@ -355,10 +355,16 @@ export default function DashboardHolidayCalendar({
 
         {/* Days of week */}
         <div className="grid grid-cols-7 text-center">
-          {WEEKDAYS.map((day) => (
+          {WEEKDAYS.map((day, idx) => (
             <div
               key={day}
-              className="pb-1.5 text-[10px] font-bold text-slate-400"
+              className={`pb-1.5 text-[10px] font-bold ${
+                idx === 0
+                  ? "text-rose-500"
+                  : idx === 6
+                  ? "text-indigo-500"
+                  : "text-slate-400"
+              }`}
             >
               {day}
             </div>
@@ -367,6 +373,9 @@ export default function DashboardHolidayCalendar({
           {/* Month Days */}
           {cells.map((day, index) => {
             if (!day) return <div key={`empty-${index}`} className="h-8" />;
+            const dayOfWeek = index % 7;
+            const isSunday = dayOfWeek === 0;
+            const isSaturday = dayOfWeek === 6;
             const key = dateKey(year, month, day);
             const dayEvents = eventsByDate.get(key) ?? [];
             const dayLeaves = dayEvents.filter(
@@ -409,6 +418,10 @@ export default function DashboardHolidayCalendar({
                     ? "bg-slate-900 text-white shadow-xs"
                     : isToday
                     ? "bg-blue-50 text-blue-700 ring-1 ring-blue-300 font-bold"
+                    : isSunday
+                    ? "bg-rose-50/80 text-rose-600 hover:bg-rose-100/80"
+                    : isSaturday
+                    ? "bg-indigo-50/70 text-indigo-600 hover:bg-indigo-100/80"
                     : "text-slate-700 hover:bg-slate-100"
                 }`}
                 title={tooltipParts.join(" • ") || undefined}
@@ -594,6 +607,12 @@ export default function DashboardHolidayCalendar({
               <span className="h-2 w-2 rounded-full bg-amber-500" />
             </span>{" "}
             Overlap
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="h-2.5 w-2.5 rounded bg-indigo-100 border border-indigo-300" /> Sat
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="h-2.5 w-2.5 rounded bg-rose-100 border border-rose-300" /> Sun
           </span>
         </div>
       </div>

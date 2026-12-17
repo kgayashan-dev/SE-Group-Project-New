@@ -25,13 +25,16 @@ import { useAppToast } from "@/Contexts/ToastContext";
 import StatusBadge from "@/components/feedback/StatusBadge";
 import DataTable, { ColumnDef } from "@/components/data/DataTable";
 import { Pagination } from "@/components/data/Pagination";
-import { FormDialog } from "@/components/dialogs/FormDialog";
+import { DetailsDialog } from "@/components/dialogs/DetailsDialog";
 import TextInput from "@/components/forms/TextInput";
 import { StandardSelect } from "@/components/select";
 import { SecondaryButton, OutlineButton, GhostButton } from "@/components/ui/button";
 import { normalizeApiError } from "@/utils/error";
 import { cn } from "@/lib/utils";
 import { formatDisplayDateTime } from "@/utils/datetime";
+
+const isUuid = (val?: string | null): boolean =>
+  Boolean(val && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val.trim()));
 
 // ============================================================================
 // TypeScript Interfaces
@@ -558,16 +561,16 @@ export default function AuditTrailPage() {
       header: "User",
       sortable: true,
       render: (row: AuditTrailItem) => {
-        const display = row.actorDisplayName || row.performedByLoginID || row.userId || "System";
-        const rawId = row.performedByLoginID || row.userId;
-        const tooltip = rawId && rawId !== display ? `${display} (${rawId})` : display;
+        const rawFallback = row.performedByLoginID || row.userId;
+        const safeFallback = rawFallback && !isUuid(rawFallback) ? rawFallback : "System User";
+        const display = row.actorDisplayName || (rawFallback ? safeFallback : "System");
         return (
           <span
             className={cn(
               "block text-[11px] font-semibold truncate max-w-[155px]",
               display === "System" || display === "Unknown user" ? "text-slate-400 font-medium" : "text-slate-800"
             )}
-            title={tooltip}
+            title={display}
           >
             {display}
           </span>
@@ -611,7 +614,7 @@ export default function AuditTrailPage() {
           <span className="text-slate-800 font-medium truncate" title={row.tableName}>
             {row.tableName}
           </span>
-          {row.recordId && (
+          {row.recordId && !isUuid(row.recordId) && (
             <span className="text-slate-400 font-mono text-[10px] truncate" title={row.recordId}>
               {row.recordId}
             </span>
@@ -736,8 +739,8 @@ export default function AuditTrailPage() {
       header: "User / IP",
       render: (row: ErrorLogItem) => (
         <div className="flex flex-col text-[11px] leading-tight max-w-[150px]">
-          <span className="text-slate-800 font-medium truncate" title={row.userId || undefined}>
-            {row.actorDisplayName || row.userId || "System"}
+          <span className="text-slate-800 font-medium truncate">
+            {row.actorDisplayName || (row.userId && !isUuid(row.userId) ? row.userId : row.userId ? "System User" : "System")}
           </span>
           <span className="text-slate-400 font-mono text-[10px] tabular-nums">{row.ipAddress || "—"}</span>
         </div>
@@ -1110,21 +1113,20 @@ export default function AuditTrailPage() {
       {/* ==================================================================== */}
       {/* Detail Diff Modal */}
       {/* ==================================================================== */}
-      <FormDialog
+      <DetailsDialog
         open={selectedAuditId !== null}
         onOpenChange={(open) => {
           if (!open) setSelectedAuditId(null);
         }}
         title={
           auditDetail
-            ? `${auditDetail.actionType} — ${auditDetail.tableName} (${auditDetail.recordId})`
+            ? `${auditDetail.actionType} — ${auditDetail.tableName}${
+                auditDetail.recordId && !isUuid(auditDetail.recordId)
+                  ? ` (${auditDetail.recordId})`
+                  : ""
+              }`
             : "Audit Event Details"
         }
-        submitLabel="Close"
-        onSubmit={(e) => {
-          e.preventDefault();
-          setSelectedAuditId(null);
-        }}
         maxWidth="max-w-4xl"
       >
         {detailLoading ? (
@@ -1148,11 +1150,15 @@ export default function AuditTrailPage() {
               </div>
               <div>
                 <span className="text-slate-400 block font-medium">Performed By</span>
-                <span
-                  className="font-semibold text-slate-800"
-                  title={auditDetail.performedByLoginID || auditDetail.userId || undefined}
-                >
-                  {auditDetail.actorDisplayName || auditDetail.performedByLoginID || auditDetail.userId || "System"}
+                <span className="font-semibold text-slate-800">
+                  {auditDetail.actorDisplayName ||
+                    (auditDetail.performedByLoginID && !isUuid(auditDetail.performedByLoginID)
+                      ? auditDetail.performedByLoginID
+                      : auditDetail.userId && !isUuid(auditDetail.userId)
+                      ? auditDetail.userId
+                      : auditDetail.performedByLoginID || auditDetail.userId
+                      ? "System User"
+                      : "System")}
                 </span>
               </div>
               <div>
@@ -1302,22 +1308,17 @@ export default function AuditTrailPage() {
             </div>
           </div>
         ) : null}
-      </FormDialog>
+      </DetailsDialog>
 
       {/* ==================================================================== */}
       {/* Error Log Stack Trace Modal */}
       {/* ==================================================================== */}
-      <FormDialog
+      <DetailsDialog
         open={selectedError !== null}
         onOpenChange={(open) => {
           if (!open) setSelectedError(null);
         }}
         title="Technical Error Diagnostic Trace"
-        submitLabel="Close"
-        onSubmit={(e) => {
-          e.preventDefault();
-          setSelectedError(null);
-        }}
         maxWidth="max-w-4xl"
       >
         {selectedError && (
@@ -1366,7 +1367,7 @@ export default function AuditTrailPage() {
             </div>
           </div>
         )}
-      </FormDialog>
+      </DetailsDialog>
     </PageShell>
   );
 }

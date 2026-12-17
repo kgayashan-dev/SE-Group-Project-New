@@ -2,7 +2,7 @@
 "use client";
 // Renders the users page and coordinates its data-loading and user actions.
 
-import { useEffect, useState, useMemo, useCallback } from "react";
+import { useEffect, useState, useCallback } from "react";
 import {
   Users,
   UserPlus,
@@ -11,6 +11,7 @@ import {
   Edit2,
   Eye,
   EyeOff,
+  Search,
 } from "lucide-react";
 import { getInitials } from "@/utils/auth";
 import { getApiBaseUrl } from "@/app/login/action";
@@ -25,12 +26,13 @@ import DataTable, { ColumnDef } from "@/components/data/DataTable";
 import FormDialog from "@/components/dialogs/FormDialog";
 import ConfirmDialog from "@/components/dialogs/ConfirmDialog";
 import DetailsDialog from "@/components/dialogs/DetailsDialog";
+import RecordSearchDialog from "@/components/dialogs/RecordSearchDialog";
 import FormField from "@/components/forms/FormField";
 import TextInput from "@/components/forms/TextInput";
 import { normalizeApiError } from "@/utils/error";
 import { parseSriLankanNic } from "@/utils/sriLankanNic";
 import { formatDisplayDate, formatDisplayDateTime } from "@/utils/datetime";
-import { PrimaryButton } from "@/components/ui/button";
+import { PrimaryButton, SecondaryButton } from "@/components/ui/button";
 
 interface UserItem {
   LoginID: string;
@@ -62,7 +64,11 @@ export default function UsersPage() {
   const [titles, setTitles] = useState<TitleItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [totalCount, setTotalCount] = useState(0);
   const toast = useAppToast();
   const setMessage = useCallback((val: { text: string; type: "success" | "error" } | null) => {
     if (val) {
@@ -84,6 +90,36 @@ export default function UsersPage() {
   const [lockTarget, setLockTarget] = useState<UserItem | null>(null);
   const [isLocking, setIsLocking] = useState(false);
   const [inquiryUser, setInquiryUser] = useState<UserItem | null>(null);
+  const [searchModalOpen, setSearchModalOpen] = useState(false);
+  const [unlinkedEmployees, setUnlinkedEmployees] = useState<
+    Array<{
+      EmployeeID: number;
+      EmployeeNumber: string;
+      EPFNumber?: string | null;
+      DisplayName: string;
+      FirstName?: string;
+      LastName?: string | null;
+      NIC?: string | null;
+      DateOfBirth?: string | null;
+      Gender?: string | null;
+      Email?: string | null;
+      ContactNumber?: string | null;
+      Address?: string | null;
+      DepartmentID?: number | null;
+      DesignationID?: number | null;
+      ManagerEmployeeID?: number | null;
+      EmploymentType?: string | null;
+      HireDate?: string | null;
+      EmploymentStatus?: string | null;
+      IsActive?: boolean | number;
+      ETFNumber?: string | null;
+      IsEpfApplicable?: boolean | number;
+      IsEtfApplicable?: boolean | number;
+    }>
+  >([]);
+  const [selectedEmployeeId, setSelectedEmployeeId] = useState<string>("");
+  const [createEmployeeProfile, setCreateEmployeeProfile] = useState<boolean>(true);
+  const [newEmployeeEpf, setNewEmployeeEpf] = useState<string>("");
 
   // Form state
   const [form, setForm] = useState({
@@ -100,36 +136,56 @@ export default function UsersPage() {
     isLockedPermanently: false,
   });
 
-  // Loads the data needed for fetch users.
-  const fetchUsers = async () => {
-    setLoading(true);
-    try {
-      const res = await fetch(`${getApiBaseUrl()}/api/Admin/getUserList`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({
-          loginID: null,
-          userName: null,
-          isLockedOut: null,
-        }),
-      });
+  // Loads the data needed for fetch users (server-side top 10 + search + pagination).
+  const fetchUsers = useCallback(
+    async (
+      targetPage = page,
+      targetPageSize = pageSize,
+      targetSearch = debouncedSearch,
+      targetStatus = statusFilter
+    ) => {
+      setLoading(true);
+      try {
+        const isLockedOut =
+          targetStatus === "LOCKED" ? true : targetStatus === "ACTIVE" ? false : null;
+        const res = await fetch(`${getApiBaseUrl()}/api/Admin/getUserList`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({
+            loginID: null,
+            userName: null,
+            isLockedOut,
+            searchTerm: targetSearch.trim() || null,
+            pageNumber: targetPage,
+            pageSize: targetPageSize,
+          }),
+        });
 
-      if (res.ok) {
-        const data = await res.json();
-        const rawList: UserItem[] = Array.isArray(data) ? data : [];
-        const unique = Array.from(new Map(rawList.map((item) => [item.LoginID, item])).values());
-        setUsers(unique);
-      } else {
-        const err = await res.json();
-        setMessage({ text: normalizeApiError(err, "Failed to load users."), type: "error" });
+        if (res.ok) {
+          const data = await res.json();
+          const rawList: UserItem[] = Array.isArray(data)
+            ? data
+            : Array.isArray(data?.items)
+            ? data.items
+            : [];
+          const unique = Array.from(new Map(rawList.map((item) => [item.LoginID, item])).values());
+          setUsers(unique);
+          setTotalCount(
+            typeof data?.totalCount === "number" ? data.totalCount : unique.length
+          );
+        } else {
+          const err = await res.json();
+          setMessage({ text: normalizeApiError(err, "Failed to load users."), type: "error" });
+        }
+      } catch (err) {
+        setMessage({ text: normalizeApiError(err, "Failed to connect to backend API."), type: "error" });
+      } finally {
+        setLoading(false);
       }
-    } catch (err) {
-      setMessage({ text: normalizeApiError(err, "Failed to connect to backend API."), type: "error" });
-    } finally {
-      setLoading(false);
-    }
-  };
+    },
+    [page, pageSize, debouncedSearch, statusFilter, setMessage]
+  );
 
   // Loads the data needed for fetch titles.
   const fetchTitles = async () => {
@@ -157,35 +213,34 @@ export default function UsersPage() {
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      void fetchUsers();
+      setDebouncedSearch(searchTerm);
+      setPage(1);
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [searchTerm]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void fetchUsers(page, pageSize, debouncedSearch, statusFilter);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [page, pageSize, debouncedSearch, statusFilter, fetchUsers]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
       void fetchTitles();
     }, 0);
     return () => window.clearTimeout(timer);
   }, []);
 
-  // Filtered users
-  const filteredUsers = useMemo(() => {
-    return users.filter((u) => {
-      const term = searchTerm.toLowerCase();
-      const matchesSearch =
-        !term ||
-        u.UserName?.toLowerCase().includes(term) ||
-        u.FullName?.toLowerCase().includes(term) ||
-        u.Email?.toLowerCase().includes(term) ||
-        u.NIC?.toLowerCase().includes(term);
-
-      const matchesStatus =
-        statusFilter === "ALL" ||
-        (statusFilter === "LOCKED" && (u.IsLockedOut || u.IsLockedPermanently)) ||
-        (statusFilter === "ACTIVE" && !u.IsLockedOut && !u.IsLockedPermanently);
-
-      return matchesSearch && matchesStatus;
-    });
-  }, [users, searchTerm, statusFilter]);
+  const filteredUsers = users;
 
   // Opens the create modal and prepares its data.
-  const openCreateModal = () => {
+  const openCreateModal = async () => {
     setModalMode("I");
+    setSelectedEmployeeId("");
+    setCreateEmployeeProfile(true);
+    setNewEmployeeEpf("");
     setForm({
       loginID: "",
       userName: "",
@@ -201,6 +256,18 @@ export default function UsersPage() {
     });
     setShowPassword(false);
     setIsModalOpen(true);
+    try {
+      const res = await fetch(`${getApiBaseUrl()}/api/Employee/GetEmployeeList?isActive=true`, {
+        credentials: "include",
+      });
+      if (res.ok) {
+        const json = await res.json();
+        const rows = Array.isArray(json.data) ? json.data : [];
+        setUnlinkedEmployees(rows.filter((e: any) => !e.LoginID && !e.loginId));
+      }
+    } catch {
+      // Non-fatal: manual user creation remains available
+    }
   };
 
   // Opens the edit modal and prepares its data.
@@ -253,7 +320,84 @@ export default function UsersPage() {
 
       const data = await res.json();
       if (res.ok) {
-        setMessage({ text: data.message || "User saved successfully!", type: "success" });
+        const createdLoginId: string | null = data.loginID || data.LoginID || null;
+        let linkNote = "";
+
+        if (modalMode === "I" && createdLoginId) {
+          const selectedEmp = unlinkedEmployees.find((e) => String(e.EmployeeID) === selectedEmployeeId);
+          if (selectedEmp) {
+            const empRes = await fetch(`${getApiBaseUrl()}/api/Employee/InsertOrUpdateEmployee`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              credentials: "include",
+              body: JSON.stringify({
+                action: "U",
+                employeeId: selectedEmp.EmployeeID,
+                employeeNumber: selectedEmp.EmployeeNumber,
+                loginId: createdLoginId,
+                firstName: selectedEmp.FirstName || selectedEmp.DisplayName,
+                lastName: selectedEmp.LastName || null,
+                displayName: selectedEmp.DisplayName,
+                nic: selectedEmp.NIC || null,
+                dateOfBirth: selectedEmp.DateOfBirth || null,
+                gender: selectedEmp.Gender || null,
+                email: selectedEmp.Email || null,
+                contactNumber: selectedEmp.ContactNumber || null,
+                address: selectedEmp.Address || null,
+                departmentId: selectedEmp.DepartmentID || null,
+                designationId: selectedEmp.DesignationID || null,
+                managerEmployeeId: selectedEmp.ManagerEmployeeID || null,
+                employmentType: selectedEmp.EmploymentType || "Full-Time",
+                hireDate: selectedEmp.HireDate || null,
+                employmentStatus: selectedEmp.EmploymentStatus || "Active",
+                isActive: selectedEmp.IsActive !== false && selectedEmp.IsActive !== 0,
+                epfNumber: selectedEmp.EPFNumber || null,
+                etfNumber: selectedEmp.ETFNumber || null,
+                isEpfApplicable: selectedEmp.IsEpfApplicable !== false && selectedEmp.IsEpfApplicable !== 0,
+                isEtfApplicable: selectedEmp.IsEtfApplicable !== false && selectedEmp.IsEtfApplicable !== 0,
+              }),
+            });
+            linkNote = empRes.ok
+              ? ` Linked to employee ${selectedEmp.EmployeeNumber}.`
+              : " User created, but employee linking failed — link manually in HR → Employees.";
+          } else if (createEmployeeProfile) {
+            const nameParts = (form.fullName || form.userName).trim().split(/\s+/);
+            const firstName = nameParts[0] || form.userName.trim();
+            const lastName = nameParts.slice(1).join(" ") || null;
+            const epfToSet = newEmployeeEpf.trim().toUpperCase() || null;
+            const parsedNic = parseSriLankanNic(form.nic);
+            const empRes = await fetch(`${getApiBaseUrl()}/api/Employee/InsertOrUpdateEmployee`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              credentials: "include",
+              body: JSON.stringify({
+                action: "I",
+                employeeNumber: null,
+                loginId: createdLoginId,
+                firstName,
+                lastName,
+                displayName: form.fullName.trim() || form.userName.trim(),
+                nic: form.nic.trim() || null,
+                dateOfBirth: parsedNic.valid ? parsedNic.dateOfBirth || null : null,
+                gender: parsedNic.valid ? parsedNic.gender || null : null,
+                email: form.email.trim() || null,
+                contactNumber: form.contactNumber.trim() || null,
+                epfNumber: epfToSet,
+                employmentType: "Full-Time",
+                isEpfApplicable: true,
+                isEtfApplicable: true,
+                employmentStatus: "Active",
+                isActive: true,
+              }),
+            });
+            const empJson = await empRes.json().catch(() => ({}));
+            linkNote = empRes.ok
+              ? ` Created employee profile ${empJson.data?.EmployeeNumber || ""}.`
+              : ` User created, but employee profile creation failed: ${empJson.message || "check HR → Employees"}.`;
+          }
+        }
+
+        setMessage({ text: (data.message || "User saved successfully!") + linkNote, type: "success" });
         setIsModalOpen(false);
         fetchUsers();
       } else {
@@ -420,7 +564,7 @@ export default function UsersPage() {
           breadcrumbs={["Users & Access", "Users"]}
           pageTitle="User Management"
           description="Create and maintain user accounts, credentials, and lockout statuses"
-          onRefresh={fetchUsers}
+          onRefresh={() => void fetchUsers(page, pageSize, debouncedSearch, statusFilter)}
           isRefreshing={loading}
           actions={
             <PrimaryButton size="xs" onClick={openCreateModal}>
@@ -435,19 +579,52 @@ export default function UsersPage() {
         <PageToolbar
           searchValue={searchTerm}
           onSearchChange={setSearchTerm}
-          searchPlaceholder="Search by username, full name, email, NIC..."
-          count={{ current: filteredUsers.length, total: users.length }}
+          onSearchSubmit={() => {
+            setPage(1);
+            setDebouncedSearch(searchTerm.trim());
+            void fetchUsers(1, pageSize, searchTerm.trim(), statusFilter);
+          }}
+          searchPlaceholder="Search by ID, username, name, email, NIC..."
+          count={{ current: filteredUsers.length, total: totalCount }}
           countLabel="users"
           filters={
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="h-8 px-2 text-xs bg-white text-slate-700 border border-slate-200 rounded-md outline-none focus:border-blue-500 cursor-pointer"
-            >
-              <option value="ALL">All Status</option>
-              <option value="ACTIVE">Active</option>
-              <option value="LOCKED">Locked</option>
-            </select>
+            <>
+              <PrimaryButton
+                type="button"
+                size="sm"
+                onClick={() => setSearchModalOpen(true)}
+              >
+                <Search className="w-3.5 h-3.5 mr-1" />
+                <span>Search</span>
+              </PrimaryButton>
+              {(searchTerm.trim() || debouncedSearch.trim()) && (
+                <SecondaryButton
+                  type="button"
+                  size="sm"
+                  onClick={() => {
+                    setSearchTerm("");
+                    setDebouncedSearch("");
+                    setPage(1);
+                    void fetchUsers(1, pageSize, "", statusFilter);
+                  }}
+                  disabled={loading}
+                >
+                  Clear
+                </SecondaryButton>
+              )}
+              <select
+                value={statusFilter}
+                onChange={(e) => {
+                  setStatusFilter(e.target.value);
+                  setPage(1);
+                }}
+                className="h-8 px-2 text-xs bg-white text-slate-700 border border-slate-200 rounded-md outline-none focus:border-blue-500 cursor-pointer"
+              >
+                <option value="ALL">All Status</option>
+                <option value="ACTIVE">Active</option>
+                <option value="LOCKED">Locked</option>
+              </select>
+            </>
           }
         />
 
@@ -461,7 +638,68 @@ export default function UsersPage() {
           emptyDescription="Try adjusting your search query or status filter."
         />
 
-        {/* Shows account, identity, contact, password, and lock details in read-only form. */}
+        {/* {!loading && totalCount > pageSize && (
+          <p className="text-[11px] text-slate-500 px-1">
+            Showing top {pageSize} matching users. Use search to find others.
+          </p>
+        )} */}
+
+        <RecordSearchDialog<UserItem>
+          open={searchModalOpen}
+          onOpenChange={setSearchModalOpen}
+          title="User Search"
+          subtitle="Search and select a user by ID, username, name, NIC, or email"
+          placeholder="Search by username, employee ID, name, NIC, email, or contact..."
+          readyDescription="Enter a username, employee ID, name, NIC, or email to start searching."
+          itemLabel="users"
+          initialQuery={searchTerm.trim()}
+          onSearch={async (q) => {
+            const baseUrl = await getApiBaseUrl();
+            const res = await fetch(`${baseUrl}/api/Admin/getUserList`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              credentials: "include",
+              body: JSON.stringify({
+                searchTerm: q,
+                pageNumber: 1,
+                pageSize: 10,
+              }),
+            });
+            const data = await res.json();
+            if (res.ok && data && Array.isArray(data.items)) {
+              return {
+                items: data.items,
+                totalCount: typeof data.totalCount === "number" ? data.totalCount : data.items.length,
+              };
+            }
+            if (res.ok && Array.isArray(data)) {
+              return { items: data.slice(0, 10), totalCount: data.length };
+            }
+            return { items: [], totalCount: 0 };
+          }}
+          getKey={(u, idx) => u.LoginID || u.UserName || `user-search-${idx}`}
+          getTitle={(u) => u.DisplayName || u.FullName || u.UserName}
+          getCode={(u) => `@${u.UserName}`}
+          getSubtitle={(u) => [u.Email, u.NIC, u.ContactNumber].filter(Boolean).join(" • ") || "No contact details"}
+          getStatus={(u) => {
+            const isLocked = Boolean(u.IsLockedOut) || Boolean(u.IsLockedPermanently);
+            return { status: isLocked ? "danger" : "success", label: isLocked ? "Locked" : "Active" };
+          }}
+          onSelect={(u) => {
+            setSearchTerm(u.UserName || "");
+            setDebouncedSearch(u.UserName || "");
+            setPage(1);
+            setInquiryUser(u);
+          }}
+          secondaryActionLabel="Edit"
+          onSecondaryAction={(u) => {
+            setSearchTerm(u.UserName || "");
+            setDebouncedSearch(u.UserName || "");
+            setPage(1);
+            openEditModal(u);
+          }}
+        />
+
         <DetailsDialog
           open={Boolean(inquiryUser)}
           onOpenChange={(open) => !open && setInquiryUser(null)}
@@ -543,6 +781,85 @@ export default function UsersPage() {
           submitLabel={modalMode === "I" ? "Create User" : "Update User"}
         >
           <div className="space-y-3">
+            {modalMode === "I" && (
+              <FormField
+                label="Employee Profile (Optional)"
+                description="Selecting an unlinked employee pre-fills their Login Username from their EPF Number when available. For employees without an EPF Number, enter a fallback username (e.g. Employee Number or email)."
+              >
+                <select
+                  value={selectedEmployeeId}
+                  onChange={(e) => {
+                    const idStr = e.target.value;
+                    setSelectedEmployeeId(idStr);
+                    const emp = unlinkedEmployees.find((x) => String(x.EmployeeID) === idStr);
+                    if (emp) {
+                      setCreateEmployeeProfile(false);
+                      setForm((prev) => ({
+                        ...prev,
+                        userName: emp.EPFNumber ? String(emp.EPFNumber).trim() : prev.userName,
+                        fullName: prev.fullName || emp.DisplayName || "",
+                        displayName: prev.displayName || emp.DisplayName || "",
+                        nic: prev.nic || emp.NIC || "",
+                        email: prev.email || emp.Email || "",
+                        contactNumber: prev.contactNumber || emp.ContactNumber || "",
+                      }));
+                    }
+                  }}
+                  className="w-full h-8 px-2 text-xs bg-white text-slate-800 border border-slate-300 rounded-md outline-none focus:border-blue-500"
+                >
+                  <option value="">-- Independent user or create new employee below --</option>
+                  {unlinkedEmployees.map((emp) => (
+                    <option key={emp.EmployeeID} value={String(emp.EmployeeID)}>
+                      {emp.EmployeeNumber} — {emp.DisplayName}{emp.EPFNumber ? ` (EPF: ${emp.EPFNumber})` : " (No EPF yet)"}
+                    </option>
+                  ))}
+                </select>
+                {selectedEmployeeId && (() => {
+                  const sel = unlinkedEmployees.find((x) => String(x.EmployeeID) === selectedEmployeeId);
+                  if (sel?.EPFNumber && form.userName.trim() && sel.EPFNumber.trim().toUpperCase() !== form.userName.trim().toUpperCase()) {
+                    return (
+                      <p className="mt-1 text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded px-2 py-1">
+                        Notice: Employee {sel.EmployeeNumber} has EPF Number <strong>{sel.EPFNumber}</strong>, which differs from username <strong>{form.userName}</strong>. Neither value will be silently overwritten.
+                      </p>
+                    );
+                  }
+                  return null;
+                })()}
+                {!selectedEmployeeId && (
+                  <div className="mt-2 p-2.5 bg-slate-50 border border-slate-200 rounded-md space-y-2">
+                    <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-slate-700">
+                      <input
+                        type="checkbox"
+                        checked={createEmployeeProfile}
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          setCreateEmployeeProfile(checked);
+                          if (checked && !newEmployeeEpf && /^\d/.test(form.userName.trim())) {
+                            setNewEmployeeEpf(form.userName.trim().toUpperCase());
+                          }
+                        }}
+                        className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                      />
+                      <span>Also create a new Employee Profile (auto-generates Employee Number)</span>
+                    </label>
+                    {createEmployeeProfile && (
+                      <FormField
+                        label="EPF Number for New Employee (Optional)"
+                        description="Prefilled from Login Username if EPF-style, leave blank if not yet assigned."
+                      >
+                        <TextInput
+                          placeholder="e.g. EPF-00123 or 0011"
+                          value={newEmployeeEpf}
+                          onChange={(e) => setNewEmployeeEpf(e.target.value.toUpperCase())}
+                          className="uppercase font-mono"
+                        />
+                      </FormField>
+                    )}
+                  </div>
+                )}
+              </FormField>
+            )}
+
             <div className="grid grid-cols-3 gap-2.5">
               <FormField label="Title">
                 <select
@@ -559,11 +876,19 @@ export default function UsersPage() {
               </FormField>
 
               <div className="col-span-2">
-                <FormField label="Username / EPF" required>
+                <FormField
+                  label="Login Username (Default: EPF Number)"
+                  description={
+                    modalMode === "U"
+                      ? "Existing login usernames are locked to preserve account security and audit history."
+                      : "Defaults to the employee's EPF Number when assigned, or use their Employee Number or email if none exists yet."
+                  }
+                  required
+                >
                   <TextInput
                     required
                     disabled={modalMode === "U"}
-                    placeholder="e.g. 0011"
+                    placeholder="e.g. EPF-00123 or 0011"
                     value={form.userName}
                     onChange={(e) => setForm({ ...form, userName: e.target.value })}
                   />

@@ -29,7 +29,7 @@ export function SearchableSelect({
   emptyMessage = "No matching options found.",
   disabled = false,
   loading = false,
-  clearable = true,
+  clearable = false,
   required = false,
   className = "",
   contentClassName = "",

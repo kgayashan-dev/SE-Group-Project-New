@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1140" viewBox="0 0 1920 1140" font-family="Inter, Arial, sans-serif">
+<rect x="0" y="0" width="1920" height="1140" rx="0" fill="#F1F5F9" stroke="none" stroke-width="1" />
+<text x="60" y="44" font-size="22" font-weight="700" fill="#475569">❖  03. Employee Registry (EMP# &amp; EPF# Separation)   •   /main/hr/employees   •   1440 × 900</text>
+<rect x="60" y="62" width="1800" height="1044" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" />
+<rect x="60" y="62" width="250" height="1044" rx="14" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+<rect x="296" y="62" width="14" height="1044" rx="0" fill="#F8FAFC" stroke="none" stroke-width="1" />
+<line x1="310" y1="62" x2="310" y2="1106" stroke="#E2E8F0" stroke-width="2" />
+<rect x="82" y="84" width="34" height="34" rx="8" fill="#2563EB" stroke="none" stroke-width="1" />
+<text x="126" y="111" font-size="22" font-weight="700" fill="#0F172A">GroupProject HR</text>
+<rect x="80" y="136" width="210" height="56" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<rect x="92" y="148" width="32" height="32" rx="16" fill="#2563EB" stroke="none" stroke-width="1" />
+<text x="134" y="165" font-size="19" font-weight="500" fill="#0F172A">N. Perera</text>
+<text x="134" y="184" font-size="16" font-weight="500" fill="#64748B">System Admin</text>
+<text x="92" y="245" font-size="19" font-weight="500" fill="#64748B">Dashboard</text>
+<text x="92" y="295" font-size="19" font-weight="500" fill="#64748B">Users &amp; Roles</text>
+<rect x="76" y="316" width="218" height="42" rx="8" fill="#DBEAFE" stroke="none" stroke-width="1" />
+<text x="92" y="345" font-size="19" font-weight="500" fill="#2563EB">Employees</text>
+<text x="92" y="395" font-size="19" font-weight="500" fill="#64748B">Holidays</text>
+<text x="92" y="445" font-size="19" font-weight="500" fill="#64748B">Leave</text>
+<text x="92" y="495" font-size="19" font-weight="500" fill="#64748B">Attendance</text>
+<text x="92" y="545" font-size="19" font-weight="500" fill="#64748B">Payroll</text>
+<text x="92" y="595" font-size="19" font-weight="500" fill="#64748B">Reports &amp; Audit</text>
+<text x="92" y="645" font-size="19" font-weight="500" fill="#64748B">System Settings</text>
+<rect x="334" y="82" width="1502" height="84" rx="12" fill="#0F172A" stroke="none" stroke-width="1" />
+<text x="358" y="112" font-size="16" font-weight="500" fill="#94A3B8">Human Resources / Employees</text>
+<text x="358" y="144" font-size="24" font-weight="700" fill="#FFFFFF">Employee Registry</text>
+<rect x="1552" y="104" width="260" height="40" rx="8" fill="#1E293B" stroke="#334155" stroke-width="1" />
+<text x="1568" y="129" font-size="16" font-weight="500" fill="#FFFFFF">+ Register Employee</text>
+<rect x="1420" y="104" width="120" height="40" rx="8" fill="#2563EB" stroke="#2563EB" stroke-width="1" />
+<text x="1436" y="129" font-size="16" font-weight="500" fill="#FFFFFF">Export</text>
+<rect x="334" y="186" width="920" height="480" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<rect x="335" y="187" width="918" height="42" rx="10" fill="#F8FAFC" stroke="none" stroke-width="1" />
+<line x1="334" y1="229" x2="1254" y2="229" stroke="#E2E8F0" stroke-width="1" />
+<text x="350" y="214" font-size="16" font-weight="500" fill="#64748B">EMP NO</text>
+<text x="534" y="214" font-size="16" font-weight="500" fill="#64748B">EPF NO</text>
+<text x="718" y="214" font-size="16" font-weight="500" fill="#64748B">EMPLOYEE NAME</text>
+<text x="902" y="214" font-size="16" font-weight="500" fill="#64748B">DEPARTMENT</text>
+<text x="1086" y="214" font-size="16" font-weight="500" fill="#64748B">STATUS</text>
+<text x="350" y="258" font-size="16" font-weight="500" fill="#0F172A">EMP00002</text>
+<text x="534" y="258" font-size="16" font-weight="500" fill="#0F172A">0001</text>
+<text x="718" y="258" font-size="16" font-weight="500" fill="#0F172A">N. Perera</text>
+<text x="902" y="258" font-size="16" font-weight="500" fill="#0F172A">IT</text>
+<rect x="1086" y="238" width="82" height="28" rx="14" fill="#DCFCE7" stroke="none" stroke-width="1" />
+<text x="1097" y="259" font-size="16" font-weight="500" fill="#166534">Active</text>
+<line x1="346" y1="280" x2="1242" y2="280" stroke="#F1F5F9" stroke-width="1" />
+<text x="350" y="308" font-size="16" font-weight="500" fill="#0F172A">EMP00003</text>
+<text x="534" y="308" font-size="16" font-weight="500" fill="#0F172A">0002</text>
+<text x="718" y="308" font-size="16" font-weight="500" fill="#0F172A">A. Jayawardena</text>
+<text x="902" y="308" font-size="16" font-weight="500" fill="#0F172A">Finance</text>
+<rect x="1086" y="288" width="82" height="28" rx="14" fill="#DCFCE7" stroke="none" stroke-width="1" />
+<text x="1097" y="309" font-size="16" font-weight="500" fill="#166534">Active</text>
+<line x1="346" y1="330" x2="1242" y2="330" stroke="#F1F5F9" stroke-width="1" />
+<text x="350" y="358" font-size="16" font-weight="500" fill="#0F172A">EMP00008</text>
+<text x="534" y="358" font-size="16" font-weight="500" fill="#0F172A">0088</text>
+<text x="718" y="358" font-size="16" font-weight="500" fill="#0F172A">K. Silva</text>
+<text x="902" y="358" font-size="16" font-weight="500" fill="#0F172A">HR</text>
+<rect x="1086" y="338" width="82" height="28" rx="14" fill="#DCFCE7" stroke="none" stroke-width="1" />
+<text x="1097" y="359" font-size="16" font-weight="500" fill="#166534">Active</text>
+<line x1="346" y1="380" x2="1242" y2="380" stroke="#F1F5F9" stroke-width="1" />
+<text x="350" y="408" font-size="16" font-weight="500" fill="#0F172A">EMP00009</text>
+<text x="534" y="408" font-size="16" font-weight="500" fill="#0F172A">—</text>
+<text x="718" y="408" font-size="16" font-weight="500" fill="#0F172A">Gayashan</text>
+<text x="902" y="408" font-size="16" font-weight="500" fill="#0F172A">Operations</text>
+<rect x="1086" y="388" width="102" height="28" rx="14" fill="#FEF3C7" stroke="none" stroke-width="1" />
+<text x="1097" y="409" font-size="16" font-weight="500" fill="#92400E">No Login</text>
+<line x1="346" y1="430" x2="1242" y2="430" stroke="#F1F5F9" stroke-width="1" />
+<rect x="1278" y="186" width="558" height="800" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2" />
+<text x="1298" y="224" font-size="22" font-weight="700" fill="#0F172A">Register / Edit Employee Modal</text>
+<line x1="1278" y1="240" x2="1836" y2="240" stroke="#E2E8F0" stroke-width="1" />
+<text x="1298" y="278" font-size="16" font-weight="500" fill="#64748B">Employee Number (Auto-generated)</text>
+<rect x="1298" y="288" width="518" height="42" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+<text x="1312" y="316" font-size="16" font-weight="500" fill="#0F172A">EMP00015 (Read-Only)</text>
+<text x="1298" y="374" font-size="16" font-weight="500" fill="#64748B">EPF Number (Statutory ID)</text>
+<rect x="1298" y="384" width="518" height="42" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+<text x="1312" y="412" font-size="16" font-weight="500" fill="#0F172A">00123 (Unique)</text>
+<text x="1298" y="470" font-size="16" font-weight="500" fill="#64748B">Access Mode</text>
+<rect x="1298" y="480" width="518" height="42" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+<text x="1312" y="508" font-size="16" font-weight="500" fill="#0F172A">With System Access / Without Login</text>
+<text x="1298" y="566" font-size="16" font-weight="500" fill="#64748B">NIC / DOB / Gender</text>
+<rect x="1298" y="576" width="518" height="42" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+<text x="1312" y="604" font-size="16" font-weight="500" fill="#0F172A">199912345678  •  Auto-parsed</text>
+<text x="1298" y="662" font-size="16" font-weight="500" fill="#64748B">Department &amp; Designation</text>
+<rect x="1298" y="672" width="518" height="42" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+<text x="1312" y="700" font-size="16" font-weight="500" fill="#0F172A">Information Technology / IT Admin</text>
+<text x="1298" y="758" font-size="16" font-weight="500" fill="#64748B">Reporting Manager</text>
+<rect x="1298" y="768" width="518" height="42" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+<text x="1312" y="796" font-size="16" font-weight="500" fill="#0F172A">Searchable Lookup</text>
+<rect x="1656" y="916" width="160" height="44" rx="8" fill="#2563EB" stroke="none" stroke-width="1" />
+<text x="1686" y="947" font-size="19" font-weight="500" fill="#FFFFFF">Save Employee</text>
+</svg>

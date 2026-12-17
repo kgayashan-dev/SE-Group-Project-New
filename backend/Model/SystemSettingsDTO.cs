@@ -196,6 +196,8 @@ public class SecuritySettingsDTO
     public int PasswordHistoryCount { get; set; } = 5;
     public int TemporaryLockoutMinutes { get; set; } = 15;
     public bool AllowPermanentLockout { get; set; } = false;
+    public bool RequireRecentAuthForSensitiveOps { get; set; } = true;
+    public int RecentAuthWindowMinutes { get; set; } = 15;
     public bool IsActive { get; set; } = true;
     public DateTime? UpdatedDate { get; set; }
     public string? UpdatedBy { get; set; }
@@ -233,6 +235,11 @@ public class SaveSecuritySettingsRequest
     public int TemporaryLockoutMinutes { get; set; } = 15;
 
     public bool AllowPermanentLockout { get; set; } = false;
+    public bool RequireRecentAuthForSensitiveOps { get; set; } = true;
+
+    [Range(1, 1440)]
+    public int RecentAuthWindowMinutes { get; set; } = 15;
+
     public bool IsActive { get; set; } = true;
 }
 

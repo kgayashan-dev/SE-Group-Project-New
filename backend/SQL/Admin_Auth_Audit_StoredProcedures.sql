@@ -1074,11 +1074,102 @@ CREATE OR ALTER PROCEDURE [dbo].[getUserList]
 (
     @LoginID     NVARCHAR(50)  = NULL,
     @UserName    NVARCHAR(100) = NULL,
-    @IsLockedOut BIT           = NULL
+    @IsLockedOut BIT           = NULL,
+    @SearchTerm  NVARCHAR(150) = NULL,
+    @PageNumber  INT           = NULL,
+    @PageSize    INT           = NULL
 )
 AS
 BEGIN
     SET NOCOUNT ON;
+
+    SET @SearchTerm = NULLIF(LTRIM(RTRIM(ISNULL(@SearchTerm, N''))), N'');
+
+    IF @PageNumber IS NOT NULL AND @PageSize IS NOT NULL
+    BEGIN
+        IF @PageNumber < 1 SET @PageNumber = 1;
+        IF @PageSize < 1 SET @PageSize = 10;
+        IF @PageSize > 200 SET @PageSize = 200;
+        DECLARE @Offset INT = (@PageNumber - 1) * @PageSize;
+
+        ;WITH FilteredUsers AS (
+            SELECT
+                u.[LoginID],
+                e.[EmployeeID],
+                e.[EmployeeNumber],
+                u.[UserName],
+                u.[FullName],
+                u.[DisplayName],
+                u.[UserTitle],
+                t.[TitleDescription]                                    AS [TitleName],
+                t.[TitleDescription]                                    AS [TitleDescription],
+                u.[NIC],
+                u.[ContactNumber],
+                u.[Email],
+                r.[RoleName] AS [UserRole],
+                r.[RoleID],
+                r.[RoleName],
+                u.[IsLockedOut],
+                ISNULL(u.[IsLockedPermanently], 0)                      AS [IsLockedPermanently],
+                ISNULL(u.[FailedLoginAttemptCount], 0)                  AS [FailedLoginAttemptCount],
+                ISNULL(u.[FailedLoginAttemptCount], 0)                  AS [FailedLoginAttempts],
+                u.[IsActive],
+                CONVERT(VARCHAR(20), u.[LastLoginDate], 120)            AS [LastLoginDate],
+                CONVERT(VARCHAR(20), u.[LastPasswordChangedDate], 120)  AS [LastPasswordChangedDate],
+                u.[isPwdChanged],
+                CONVERT(VARCHAR(20), u.[CreatedAt], 120)                AS [CreatedDate],
+                CONVERT(VARCHAR(20), u.[CreatedAt], 120)                AS [CreatedAt],
+                u.[CreatedBy],
+                CASE
+                    WHEN @SearchTerm IS NULL THEN 0
+                    WHEN u.[UserName] = @SearchTerm
+                      OR e.[EmployeeNumber] = @SearchTerm
+                      OR e.[EPFNumber] = @SearchTerm
+                      OR u.[NIC] = @SearchTerm THEN 0
+                    WHEN u.[UserName] LIKE @SearchTerm + '%'
+                      OR u.[DisplayName] LIKE @SearchTerm + '%'
+                      OR u.[FullName] LIKE @SearchTerm + '%'
+                      OR e.[EmployeeNumber] LIKE @SearchTerm + '%'
+                      OR e.[EPFNumber] LIKE @SearchTerm + '%' THEN 1
+                    ELSE 2
+                END AS [SearchRank]
+            FROM [dbo].[GP_Users] u
+            LEFT JOIN [dbo].[ClientTitle]      t  ON u.[UserTitle] = t.[TitleID]
+            LEFT JOIN [dbo].[GP_Employees]    e  ON u.[LoginID] = e.[LoginID]
+            OUTER APPLY (
+                SELECT TOP 1
+                    ru.[RoleID],
+                    r.[RoleName]
+                FROM [dbo].[GP_RoleWiseUsers] ru
+                JOIN [dbo].[GP_UserRoles]     r  ON ru.[RoleID] = r.[RoleID] AND r.[IsActive] = 1
+                WHERE ru.[UserID] = u.[LoginID] AND ru.[IsActive] = 1
+                ORDER BY ru.[RoleID]
+            ) r
+            WHERE (@LoginID IS NULL OR u.[LoginID] = @LoginID)
+              AND (@UserName IS NULL OR u.[UserName] LIKE '%' + @UserName + '%')
+              AND (@IsLockedOut IS NULL OR (
+                  (@IsLockedOut = 1 AND (u.[IsLockedOut] = 1 OR ISNULL(u.[IsLockedPermanently], 0) = 1))
+                  OR (@IsLockedOut = 0 AND u.[IsLockedOut] = 0 AND ISNULL(u.[IsLockedPermanently], 0) = 0)
+              ))
+              AND (@SearchTerm IS NULL OR (
+                  u.[UserName] LIKE '%' + @SearchTerm + '%'
+                  OR u.[FullName] LIKE '%' + @SearchTerm + '%'
+                  OR u.[DisplayName] LIKE '%' + @SearchTerm + '%'
+                  OR u.[Email] LIKE '%' + @SearchTerm + '%'
+                  OR u.[NIC] LIKE '%' + @SearchTerm + '%'
+                  OR u.[ContactNumber] LIKE '%' + @SearchTerm + '%'
+                  OR e.[EmployeeNumber] LIKE '%' + @SearchTerm + '%'
+                  OR e.[EPFNumber] LIKE '%' + @SearchTerm + '%'
+              ))
+        )
+        SELECT
+            COUNT(1) OVER() AS [TotalCount],
+            *
+        FROM FilteredUsers
+        ORDER BY [SearchRank], [UserName]
+        OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY;
+        RETURN;
+    END
 
     SELECT
         u.[LoginID],
@@ -1122,6 +1213,14 @@ BEGIN
     WHERE (@LoginID IS NULL OR u.[LoginID] = @LoginID)
       AND (@UserName IS NULL OR u.[UserName] LIKE '%' + @UserName + '%')
       AND (@IsLockedOut IS NULL OR u.[IsLockedOut] = @IsLockedOut)
+      AND (@SearchTerm IS NULL OR (
+          u.[UserName] LIKE '%' + @SearchTerm + '%'
+          OR u.[FullName] LIKE '%' + @SearchTerm + '%'
+          OR u.[DisplayName] LIKE '%' + @SearchTerm + '%'
+          OR u.[Email] LIKE '%' + @SearchTerm + '%'
+          OR u.[NIC] LIKE '%' + @SearchTerm + '%'
+          OR e.[EmployeeNumber] LIKE '%' + @SearchTerm + '%'
+      ))
     ORDER BY u.[UserName];
 END
 GO
@@ -1308,6 +1407,18 @@ CREATE OR ALTER PROCEDURE [dbo].[InsertOrUpdateRoleWiseUsers]
 AS
 BEGIN
     SET NOCOUNT ON;
+
+    -- Enforce single active role per user: when assigning/activating a role, deactivate other roles for this user
+    IF @IsActive = 1
+    BEGIN
+        UPDATE [dbo].[GP_RoleWiseUsers]
+        SET [IsActive]    = 0,
+            [UpdatedBy]   = @AddedBy,
+            [UpdatedDate] = GETDATE()
+        WHERE [UserID] = @UserID
+          AND [RoleID] <> @RoleID
+          AND [IsActive] = 1;
+    END
 
     IF EXISTS (SELECT 1 FROM [dbo].[GP_RoleWiseUsers] WHERE [RoleID] = @RoleID AND [UserID] = @UserID)
     BEGIN
@@ -1544,9 +1655,17 @@ BEGIN
 
     IF @Action = 'D'
     BEGIN
-        UPDATE [dbo].[GP_UserSpecificAccess]
-        SET [IsActive] = 0
-        WHERE [LoginID] = @LoginID AND [AccessID] = @AccessID;
+        IF EXISTS (SELECT 1 FROM [dbo].[GP_UserSpecificAccess] WHERE [LoginID] = @LoginID AND [AccessID] = @AccessID)
+        BEGIN
+            UPDATE [dbo].[GP_UserSpecificAccess]
+            SET [IsActive] = 0, [AddedBy] = @BSPUserID, [AddedDate] = GETDATE()
+            WHERE [LoginID] = @LoginID AND [AccessID] = @AccessID;
+        END
+        ELSE
+        BEGIN
+            INSERT INTO [dbo].[GP_UserSpecificAccess] ([LoginID], [AccessID], [IsActive], [AddedBy], [AddedDate])
+            VALUES (@LoginID, @AccessID, 0, @BSPUserID, GETDATE());
+        END
 
         DECLARE @RevokeAccessNarration NVARCHAR(500) = 'Revoked specific access ' + CAST(@AccessID AS VARCHAR(10)) + ' from user ' + @LoginID;
         EXEC [dbo].[usp_InsertAuditTrail]

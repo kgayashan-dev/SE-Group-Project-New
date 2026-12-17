@@ -425,4 +425,62 @@ public class HolidayController : ControllerBase
             return HandleGenericException(ex, nameof(UpdateHolidayStatus));
         }
     }
+
+    /// <summary>
+    /// POST api/Holiday/DeleteHoliday
+    /// Permanently deletes a holiday from dbo.GP_Holidays if it is not within a finalized payroll period.
+    /// AccessID: 4005 (Holiday Management)
+    /// </summary>
+    [HttpPost("DeleteHoliday")]
+    public IActionResult DeleteHoliday([FromBody] DeleteHolidayRequest request)
+    {
+        var accessList = new[] { 4005 };
+        if (!APIHelper.TryGetAuthenticatedUserId(_httpContextAccessor.HttpContext ?? HttpContext, out _))
+            return Unauthorized(new { success = false, message = "Authentication required. Please log in." });
+        if (!_apiHelper.AccessValidate(accessList, _httpContextAccessor.HttpContext ?? HttpContext))
+            return StatusCode(StatusCodes.Status403Forbidden, new { message = "Access denied. Insufficient permissions for Holiday Management." });
+        if (request == null || request.HolidayId <= 0)
+            return BadRequest(new { message = "Valid positive holidayId is required." });
+
+        try
+        {
+            var httpCtx = _httpContextAccessor.HttpContext ?? HttpContext;
+            var ipAddress = httpCtx.Connection.RemoteIpAddress?.ToString();
+            var sessionUserId = APIHelper.GetActingUserId(httpCtx);
+
+            var parameters = new[]
+            {
+                new SqlParameter("@HolidayID", SqlDbType.Int) { Value = request.HolidayId },
+                new SqlParameter("@BSPUserID", SqlDbType.NVarChar, 100) { Value = sessionUserId },
+                new SqlParameter("@IPAddress", SqlDbType.VarChar, 50)
+                    { Value = string.IsNullOrWhiteSpace(ipAddress) ? DBNull.Value : (object)ipAddress }
+            };
+
+            var dt = _dba.GetData("[dbo].[DeleteHoliday]", parameters);
+            var result = APIHelper.ConvertAnonymousType(dt);
+
+            return Ok(new
+            {
+                success = true,
+                message = "Holiday deleted successfully.",
+                data = result
+            });
+        }
+        catch (SqlException ex) when (ex.Number == 54014)
+        {
+            return NotFound(new { success = false, message = ex.Message });
+        }
+        catch (SqlException ex) when (ex.Number == 54037)
+        {
+            return Conflict(new { success = false, message = ex.Message });
+        }
+        catch (SqlException ex)
+        {
+            return HandleSqlException(ex, nameof(DeleteHoliday));
+        }
+        catch (Exception ex)
+        {
+            return HandleGenericException(ex, nameof(DeleteHoliday));
+        }
+    }
 }

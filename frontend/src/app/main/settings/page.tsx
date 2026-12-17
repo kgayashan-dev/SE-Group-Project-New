@@ -119,6 +119,8 @@ interface SecuritySettings {
   passwordHistoryCount: number;
   temporaryLockoutMinutes: number;
   allowPermanentLockout: boolean;
+  requireRecentAuthForSensitiveOps: boolean;
+  recentAuthWindowMinutes: number;
   isActive: boolean;
 }
 
@@ -172,6 +174,14 @@ interface AuditRecord {
   changedDate: string;
   ipAddress: string | null;
 }
+
+const isUuid = (val?: string | null): boolean =>
+  !!val && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val.trim());
+
+const formatActorName = (val?: string | null): string => {
+  if (!val || !val.trim()) return "System";
+  return isUuid(val) ? "System User" : val;
+};
 
 type TabKey =
   | "overview"
@@ -853,7 +863,7 @@ export default function SystemSettingsPage() {
     {
       key: "changedBy",
       header: "Changed By",
-      render: (row) => <span className="font-medium text-slate-800 text-xs">{row.changedBy}</span>,
+      render: (row) => <span className="font-medium text-slate-800 text-xs">{formatActorName(row.changedBy)}</span>,
     },
     {
       key: "ipAddress",
@@ -968,7 +978,7 @@ export default function SystemSettingsPage() {
                       <StatusBadge status="neutral" label={overview?.lastSettingsChangeSection || "SYSTEM"} />
                     </div>
                     <div className="text-xs font-medium text-slate-900 truncate">
-                      By {overview?.lastSettingsChangeBy || "System"}
+                      By {formatActorName(overview?.lastSettingsChangeBy)}
                     </div>
                     <p className="text-[11px] text-slate-500 font-mono">
                       {overview?.lastSettingsChangeDate ? formatDisplayDate(overview.lastSettingsChangeDate) : "Initial Setup"}
@@ -1514,6 +1524,54 @@ export default function SystemSettingsPage() {
                     </label>
                   </div>
                 </div>
+
+                <div className="pt-4 border-t border-slate-200 space-y-3">
+                  <div>
+                    <h4 className="text-xs font-semibold text-slate-800">Step-Up Re-authentication (Sensitive Operations)</h4>
+                    <p className="text-[11px] text-slate-500 mt-0.5">
+                      Controls when administrators must re-enter their password before creating/editing users, changing roles, finalizing payroll, or modifying security policies. Updating this setting always requires password confirmation.
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                    <label className="flex items-start gap-2.5 p-3 bg-slate-50 border border-slate-200 rounded-lg cursor-pointer hover:bg-slate-100 transition-colors">
+                      <input
+                        type="checkbox"
+                        checked={security.requireRecentAuthForSensitiveOps ?? true}
+                        onChange={(e) => {
+                          setSecurity({ ...security, requireRecentAuthForSensitiveOps: e.target.checked });
+                          markDirty("security");
+                        }}
+                        className="mt-0.5 rounded text-blue-600 focus:ring-blue-500"
+                      />
+                      <div>
+                        <span className="block text-xs font-medium text-slate-800">
+                          Require Recent Password Confirmation
+                        </span>
+                        <span className="block text-[11px] text-slate-500 mt-0.5">
+                          {(security.requireRecentAuthForSensitiveOps ?? true)
+                            ? "Enabled — prompts for password once the window expires."
+                            : "Temporarily disabled — bulk admin/HR insertions will not prompt for password."}
+                        </span>
+                      </div>
+                    </label>
+
+                    <FormField
+                      label="Re-authentication Window (Minutes)"
+                      description="How long a password confirmation stays valid (1 - 1440)"
+                    >
+                      <NumberInput
+                        value={security.recentAuthWindowMinutes ?? 15}
+                        onChange={(e) => {
+                          setSecurity({ ...security, recentAuthWindowMinutes: parseInt(e.target.value, 10) || 15 });
+                          markDirty("security");
+                        }}
+                        min={1}
+                        max={1440}
+                        disabled={!(security.requireRecentAuthForSensitiveOps ?? true)}
+                      />
+                    </FormField>
+                  </div>
+                </div>
               </div>
             </AppCard>
           )}
@@ -1543,7 +1601,11 @@ export default function SystemSettingsPage() {
 
                       <div className="text-xs text-slate-600 space-y-1">
                         <p>
-                          <span className="text-slate-400">Endpoint:</span>{" "}
+                          <span className="text-slate-400">
+                            {item.integrationCode === "BIOMETRIC_ATTENDANCE" || item.integrationType === "LOCAL_DB_TABLE"
+                              ? "Source Table:"
+                              : "Endpoint:"}
+                          </span>{" "}
                           <span className="font-mono text-[11px] text-slate-700">{item.endpointUrl || "Not Configured"}</span>
                         </p>
                         <p>
@@ -1838,11 +1900,29 @@ export default function SystemSettingsPage() {
                 />
               </FormField>
 
-              <FormField label="Endpoint URL" description="Target API endpoint or service URL">
+              <FormField
+                label={
+                  selectedIntegration.integrationCode === "BIOMETRIC_ATTENDANCE" ||
+                  selectedIntegration.integrationType === "LOCAL_DB_TABLE"
+                    ? "Local / Datacenter Table Name"
+                    : "Endpoint URL"
+                }
+                description={
+                  selectedIntegration.integrationCode === "BIOMETRIC_ATTENDANCE" ||
+                  selectedIntegration.integrationType === "LOCAL_DB_TABLE"
+                    ? "Local or same-datacenter SQL table used to read biometric punch logs (e.g. dbo.GP_BiometricLogs)"
+                    : "Target API endpoint or service URL"
+                }
+              >
                 <TextInput
                   value={selectedIntegration.endpointUrl || ""}
                   onChange={(e) => setSelectedIntegration({ ...selectedIntegration, endpointUrl: e.target.value })}
-                  placeholder="https://service.internal.local/api"
+                  placeholder={
+                    selectedIntegration.integrationCode === "BIOMETRIC_ATTENDANCE" ||
+                    selectedIntegration.integrationType === "LOCAL_DB_TABLE"
+                      ? "dbo.GP_BiometricLogs"
+                      : "https://service.internal.local/api"
+                  }
                 />
               </FormField>
 

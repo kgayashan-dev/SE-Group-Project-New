@@ -396,6 +396,84 @@ public class NotificationAdminController : ControllerBase
         }
     }
 
+    // ------------------------------------------------------------------------
+    // 4b. Update Notification Type Priority
+    // ------------------------------------------------------------------------
+    [HttpPost("UpdateNotificationTypePriority")]
+    [HttpPost("types/priority")]
+    public async Task<IActionResult> UpdateNotificationTypePriority([FromBody] UpdateNotificationTypePriorityRequestDTO req)
+    {
+        var authCheck = ValidateAccess(out var userId);
+        if (authCheck != null) return authCheck;
+
+        if (!APIHelper.ValidateRecentAuthentication(HttpContext, 15, out var reauthErr))
+        {
+            return StatusCode(StatusCodes.Status401Unauthorized, new {
+                success = false,
+                code = "REAUTHENTICATION_REQUIRED",
+                message = reauthErr,
+                reauthRequired = true
+            });
+        }
+
+        if (req == null || req.NotificationTypeID <= 0)
+        {
+            return BadRequest(new { success = false, message = "Valid NotificationTypeID is required." });
+        }
+
+        var normalizedPriority = (req.DefaultPriority ?? string.Empty).Trim().ToUpperInvariant();
+        if (normalizedPriority is not ("LOW" or "NORMAL" or "HIGH" or "CRITICAL"))
+        {
+            return BadRequest(new { success = false, message = "Invalid priority. Allowed values: LOW, NORMAL, HIGH, CRITICAL." });
+        }
+
+        try
+        {
+            using var con = new SqlConnection(_connectionString);
+            await con.OpenAsync();
+
+            using var cmd = new SqlCommand("[dbo].[usp_UpdateNotificationTypePriority]", con)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@NotificationTypeID", req.NotificationTypeID);
+            cmd.Parameters.AddWithValue("@DefaultPriority", normalizedPriority);
+            cmd.Parameters.AddWithValue("@RequestedBy", userId);
+
+            await cmd.ExecuteNonQueryAsync();
+
+            try
+            {
+                await _auditTrailService.RecordSecurityEventAsync(
+                    "UPDATE_NOTIFICATION_TYPE_PRIORITY",
+                    $"User '{userId}' changed priority of NotificationType {req.NotificationTypeID} to {normalizedPriority}.",
+                    $"NOTIFICATION_TYPE:{req.NotificationTypeID}",
+                    userId);
+            }
+            catch (Exception auditEx)
+            {
+                _logger.LogWarning(auditEx, "Audit logging failed for UpdateNotificationTypePriority.");
+            }
+
+            return Ok(new
+            {
+                success = true,
+                notificationTypeId = req.NotificationTypeID,
+                defaultPriority = normalizedPriority,
+                message = "Notification type priority updated successfully."
+            });
+        }
+        catch (SqlException ex)
+        {
+            return HandleSqlException(ex, "Failed to update notification type priority.");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to update notification type priority.");
+            return StatusCode(StatusCodes.Status500InternalServerError, new { success = false, message = "Failed to update notification type priority." });
+        }
+    }
+
     [HttpPost("UpdateNotificationChannels")]
     [HttpPost("types/channels")]
     public async Task<IActionResult> UpdateNotificationChannels([FromBody] UpdateNotificationTypeChannelsRequestDTO req)

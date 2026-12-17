@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1140" viewBox="0 0 1920 1140" font-family="Inter, Arial, sans-serif">
+<rect x="0" y="0" width="1920" height="1140" rx="0" fill="#F1F5F9" stroke="none" stroke-width="1" />
+<text x="60" y="44" font-size="22" font-weight="700" fill="#475569">❖  02. User Directory (Top 10 + Search) &amp; Role Access   •   /main/users   •   1440 × 900</text>
+<rect x="60" y="62" width="1800" height="1044" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" />
+<rect x="60" y="62" width="250" height="1044" rx="14" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+<rect x="296" y="62" width="14" height="1044" rx="0" fill="#F8FAFC" stroke="none" stroke-width="1" />
+<line x1="310" y1="62" x2="310" y2="1106" stroke="#E2E8F0" stroke-width="2" />
+<rect x="82" y="84" width="34" height="34" rx="8" fill="#2563EB" stroke="none" stroke-width="1" />
+<text x="126" y="111" font-size="22" font-weight="700" fill="#0F172A">GroupProject HR</text>
+<rect x="80" y="136" width="210" height="56" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<rect x="92" y="148" width="32" height="32" rx="16" fill="#2563EB" stroke="none" stroke-width="1" />
+<text x="134" y="165" font-size="19" font-weight="500" fill="#0F172A">N. Perera</text>
+<text x="134" y="184" font-size="16" font-weight="500" fill="#64748B">System Admin</text>
+<text x="92" y="245" font-size="19" font-weight="500" fill="#64748B">Dashboard</text>
+<rect x="76" y="266" width="218" height="42" rx="8" fill="#DBEAFE" stroke="none" stroke-width="1" />
+<text x="92" y="295" font-size="19" font-weight="500" fill="#2563EB">Users &amp; Roles</text>
+<text x="92" y="345" font-size="19" font-weight="500" fill="#64748B">Employees</text>
+<text x="92" y="395" font-size="19" font-weight="500" fill="#64748B">Holidays</text>
+<text x="92" y="445" font-size="19" font-weight="500" fill="#64748B">Leave</text>
+<text x="92" y="495" font-size="19" font-weight="500" fill="#64748B">Attendance</text>
+<text x="92" y="545" font-size="19" font-weight="500" fill="#64748B">Payroll</text>
+<text x="92" y="595" font-size="19" font-weight="500" fill="#64748B">Reports &amp; Audit</text>
+<text x="92" y="645" font-size="19" font-weight="500" fill="#64748B">System Settings</text>
+<rect x="334" y="82" width="1502" height="84" rx="12" fill="#0F172A" stroke="none" stroke-width="1" />
+<text x="358" y="112" font-size="16" font-weight="500" fill="#94A3B8">User Administration / Users</text>
+<text x="358" y="144" font-size="24" font-weight="700" fill="#FFFFFF">User Management &amp; Security</text>
+<rect x="1624" y="104" width="188" height="40" rx="8" fill="#1E293B" stroke="#334155" stroke-width="1" />
+<text x="1640" y="129" font-size="16" font-weight="500" fill="#FFFFFF">+ Create User</text>
+<rect x="1448" y="104" width="164" height="40" rx="8" fill="#2563EB" stroke="#2563EB" stroke-width="1" />
+<text x="1464" y="129" font-size="16" font-weight="500" fill="#FFFFFF">Role Matrix</text>
+<rect x="334" y="186" width="1502" height="92" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2" />
+<rect x="354" y="210" width="420" height="44" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+<text x="370" y="238" font-size="16" font-weight="500" fill="#94A3B8">Search name, username, email (250ms debounce)...</text>
+<rect x="794" y="210" width="180" height="44" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+<text x="812" y="238" font-size="16" font-weight="500" fill="#0F172A">Status: All</text>
+<rect x="1556" y="218" width="272" height="28" rx="14" fill="#DBEAFE" stroke="none" stroke-width="1" />
+<text x="1567" y="239" font-size="16" font-weight="500" fill="#2563EB">Server Paged: Top 10 / 68</text>
+<rect x="334" y="300" width="1502" height="460" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<rect x="335" y="301" width="1500" height="42" rx="10" fill="#F8FAFC" stroke="none" stroke-width="1" />
+<line x1="334" y1="343" x2="1836" y2="343" stroke="#E2E8F0" stroke-width="1" />
+<text x="350" y="328" font-size="16" font-weight="500" fill="#64748B">DISPLAY NAME</text>
+<text x="600" y="328" font-size="16" font-weight="500" fill="#64748B">LOGIN USERNAME</text>
+<text x="850" y="328" font-size="16" font-weight="500" fill="#64748B">LINKED EMPLOYEE</text>
+<text x="1100" y="328" font-size="16" font-weight="500" fill="#64748B">ROLE</text>
+<text x="1350" y="328" font-size="16" font-weight="500" fill="#64748B">STATUS</text>
+<text x="1600" y="328" font-size="16" font-weight="500" fill="#64748B">ACTIONS</text>
+<text x="350" y="372" font-size="16" font-weight="500" fill="#0F172A">N. Perera</text>
+<text x="600" y="372" font-size="16" font-weight="500" fill="#0F172A">0044</text>
+<text x="850" y="372" font-size="16" font-weight="500" fill="#0F172A">EMP00002</text>
+<text x="1100" y="372" font-size="16" font-weight="500" fill="#0F172A">System Admin</text>
+<rect x="1350" y="352" width="82" height="28" rx="14" fill="#DCFCE7" stroke="none" stroke-width="1" />
+<text x="1361" y="373" font-size="16" font-weight="500" fill="#166534">Active</text>
+<text x="1600" y="372" font-size="16" font-weight="500" fill="#0F172A">Edit • Lock</text>
+<line x1="346" y1="394" x2="1824" y2="394" stroke="#F1F5F9" stroke-width="1" />
+<text x="350" y="422" font-size="16" font-weight="500" fill="#0F172A">K. Silva</text>
+<text x="600" y="422" font-size="16" font-weight="500" fill="#0F172A">0088</text>
+<text x="850" y="422" font-size="16" font-weight="500" fill="#0F172A">EMP00008</text>
+<text x="1100" y="422" font-size="16" font-weight="500" fill="#0F172A">HR Manager</text>
+<rect x="1350" y="402" width="82" height="28" rx="14" fill="#DCFCE7" stroke="none" stroke-width="1" />
+<text x="1361" y="423" font-size="16" font-weight="500" fill="#166534">Active</text>
+<text x="1600" y="422" font-size="16" font-weight="500" fill="#0F172A">Edit • Lock</text>
+<line x1="346" y1="444" x2="1824" y2="444" stroke="#F1F5F9" stroke-width="1" />
+<text x="350" y="472" font-size="16" font-weight="500" fill="#0F172A">S. Fernando</text>
+<text x="600" y="472" font-size="16" font-weight="500" fill="#0F172A">0055</text>
+<text x="850" y="472" font-size="16" font-weight="500" fill="#0F172A">EMP00005</text>
+<text x="1100" y="472" font-size="16" font-weight="500" fill="#0F172A">Manager</text>
+<rect x="1350" y="452" width="82" height="28" rx="14" fill="#DCFCE7" stroke="none" stroke-width="1" />
+<text x="1361" y="473" font-size="16" font-weight="500" fill="#166534">Active</text>
+<text x="1600" y="472" font-size="16" font-weight="500" fill="#0F172A">Edit • Lock</text>
+<line x1="346" y1="494" x2="1824" y2="494" stroke="#F1F5F9" stroke-width="1" />
+<text x="350" y="522" font-size="16" font-weight="500" fill="#0F172A">Sys Operator</text>
+<text x="600" y="522" font-size="16" font-weight="500" fill="#0F172A">admin</text>
+<text x="850" y="522" font-size="16" font-weight="500" fill="#0F172A">Independent</text>
+<text x="1100" y="522" font-size="16" font-weight="500" fill="#0F172A">Super Admin</text>
+<rect x="1350" y="502" width="82" height="28" rx="14" fill="#DCFCE7" stroke="none" stroke-width="1" />
+<text x="1361" y="523" font-size="16" font-weight="500" fill="#166534">Active</text>
+<text x="1600" y="522" font-size="16" font-weight="500" fill="#0F172A">Edit • Lock</text>
+<line x1="346" y1="544" x2="1824" y2="544" stroke="#F1F5F9" stroke-width="1" />
+<rect x="334" y="782" width="1502" height="210" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2" />
+<text x="354" y="820" font-size="22" font-weight="700" fill="#0F172A">Pagination &amp; Role Access Summary</text>
+<line x1="334" y1="836" x2="1836" y2="836" stroke="#E2E8F0" stroke-width="1" />
+<text x="358" y="875" font-size="19" font-weight="500" fill="#64748B">Showing 1–10 of 68 records   |   Page Size: [10] [25] [50]   |   &lt;  1  2  3  ...  7  &gt;</text>
+<rect x="358" y="910" width="752" height="28" rx="14" fill="#DBEAFE" stroke="none" stroke-width="1" />
+<text x="369" y="931" font-size="16" font-weight="500" fill="#2563EB">Create User Modal links existing employee OR creates new employee profile</text>
+</svg>

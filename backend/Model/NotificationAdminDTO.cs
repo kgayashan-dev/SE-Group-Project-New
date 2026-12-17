@@ -200,6 +200,16 @@ public class UpdateNotificationTypeStatusRequestDTO
     public bool IsActive { get; set; }
 }
 
+// Request to update notification type default priority
+public class UpdateNotificationTypePriorityRequestDTO
+{
+    [JsonPropertyName("notificationTypeId")]
+    public int NotificationTypeID { get; set; }
+
+    [JsonPropertyName("defaultPriority")]
+    public string DefaultPriority { get; set; } = "NORMAL";
+}
+
 // Request to update notification type channels
 public class UpdateNotificationTypeChannelsRequestDTO
 {

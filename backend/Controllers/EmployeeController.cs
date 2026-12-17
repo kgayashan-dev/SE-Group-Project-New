@@ -118,12 +118,19 @@ public class EmployeeController : ControllerBase
             if (action == "U" && (!request.EmployeeId.HasValue || request.EmployeeId.Value < 0))
                 return BadRequest(new { message = "Valid EmployeeID is required for update." });
 
-            if (string.IsNullOrWhiteSpace(request.EmployeeNumber))
-                return BadRequest(new { message = "Employee number is required." });
-
-            var trimmedNumber = request.EmployeeNumber.Trim().ToUpperInvariant();
-            if (trimmedNumber.Length > 50)
+            var trimmedNumber = string.IsNullOrWhiteSpace(request.EmployeeNumber)
+                ? null
+                : request.EmployeeNumber.Trim().ToUpperInvariant();
+            if (action == "U" && string.IsNullOrWhiteSpace(trimmedNumber))
+                return BadRequest(new { message = "Employee number is required for update." });
+            if (trimmedNumber != null && trimmedNumber.Length > 50)
                 return BadRequest(new { message = "Employee number cannot exceed 50 characters." });
+
+            string? trimmedEpf = string.IsNullOrWhiteSpace(request.EpfNumber)
+                ? null
+                : request.EpfNumber.Trim().ToUpperInvariant();
+            if (trimmedEpf != null && (trimmedEpf.Length < 2 || trimmedEpf.Length > 30 || !System.Text.RegularExpressions.Regex.IsMatch(trimmedEpf, "^[A-Z0-9/-]+$")))
+                return BadRequest(new { message = "EPF Number must be 2 to 30 alphanumeric characters (letters, numbers, hyphen, or slash)." });
 
             if (string.IsNullOrWhiteSpace(request.FirstName))
                 return BadRequest(new { message = "First name is required." });
@@ -150,7 +157,7 @@ public class EmployeeController : ControllerBase
                 new SqlParameter("@Action", SqlDbType.Char, 1) { Value = action },
                 new SqlParameter("@EmployeeID", SqlDbType.Int)
                     { Value = action == "U" ? (object)request.EmployeeId!.Value : DBNull.Value },
-                new SqlParameter("@EmployeeNumber", SqlDbType.NVarChar, 50) { Value = trimmedNumber },
+                new SqlParameter("@EmployeeNumber", SqlDbType.NVarChar, 50) { Value = (object?)trimmedNumber ?? DBNull.Value },
                 new SqlParameter("@LoginID", SqlDbType.NVarChar, 50)
                     { Value = !string.IsNullOrWhiteSpace(request.LoginId) ? (object)request.LoginId.Trim() : DBNull.Value },
                 new SqlParameter("@FirstName", SqlDbType.NVarChar, 150) { Value = trimmedFirstName },
@@ -185,7 +192,7 @@ public class EmployeeController : ControllerBase
                 new SqlParameter("@IsActive", SqlDbType.Bit)
                     { Value = request.IsActive ?? true },
                 new SqlParameter("@EPFNumber", SqlDbType.NVarChar, 50)
-                    { Value = !string.IsNullOrWhiteSpace(request.EpfNumber) ? (object)request.EpfNumber.Trim() : DBNull.Value },
+                    { Value = (object?)trimmedEpf ?? DBNull.Value },
                 new SqlParameter("@ETFNumber", SqlDbType.NVarChar, 50)
                     { Value = !string.IsNullOrWhiteSpace(request.EtfNumber) ? (object)request.EtfNumber.Trim() : DBNull.Value },
                 new SqlParameter("@IsEpfApplicable", SqlDbType.Bit)

@@ -40,30 +40,6 @@ export function Pagination({
     recordRangeText = `Page ${safeCurrentPage} of ${safeTotalPages}`;
   }
 
-  // Calculate page numbers to display with smart ellipsis
-  const getPageNumbers = () => {
-    const pages: (number | "...")[] = [];
-    if (safeTotalPages <= 7) {
-      for (let i = 1; i <= safeTotalPages; i++) pages.push(i);
-    } else {
-      pages.push(1);
-      if (safeCurrentPage > 3) pages.push("...");
-
-      const start = Math.max(2, safeCurrentPage - 1);
-      const end = Math.min(safeTotalPages - 1, safeCurrentPage + 1);
-
-      for (let i = start; i <= end; i++) {
-        pages.push(i);
-      }
-
-      if (safeCurrentPage < safeTotalPages - 2) pages.push("...");
-      pages.push(safeTotalPages);
-    }
-    return pages;
-  };
-
-  const pageNumbers = getPageNumbers();
-
   return (
     <div
       className={cn(
@@ -116,33 +92,9 @@ export function Pagination({
           <ChevronLeft className="w-3.5 h-3.5" />
         </button>
 
-        <div className="flex items-center gap-1 mx-1">
-          {pageNumbers.map((p, idx) => {
-            if (p === "...") {
-              return (
-                <span key={`ellipsis-${idx}`} className="px-1 text-slate-400 select-none">
-                  …
-                </span>
-              );
-            }
-            const isCurrent = p === safeCurrentPage;
-            return (
-              <button
-                key={`page-${p}`}
-                type="button"
-                onClick={() => onPageChange(p)}
-                className={cn(
-                  "h-7 min-w-[28px] px-1.5 text-[11px] font-medium rounded transition-colors",
-                  isCurrent
-                    ? "bg-blue-600 text-white shadow-2xs font-semibold"
-                    : "text-slate-600 hover:bg-slate-200/70"
-                )}
-              >
-                {p}
-              </button>
-            );
-          })}
-        </div>
+        <span className="px-2 text-[11px] font-medium text-slate-600 tabular-nums select-none">
+          Page {safeCurrentPage} of {safeTotalPages}
+        </span>
 
         <button
           type="button"

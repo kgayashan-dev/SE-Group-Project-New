@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1140" viewBox="0 0 1920 1140" font-family="Inter, Arial, sans-serif">
+<rect x="0" y="0" width="1920" height="1140" rx="0" fill="#F1F5F9" stroke="none" stroke-width="1" />
+<text x="60" y="44" font-size="22" font-weight="700" fill="#475569">❖  04. Holiday Management (3-Tab Redesign)   •   /main/hr/holidays?tab=cbsl   •   1440 × 900</text>
+<rect x="60" y="62" width="1800" height="1044" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" />
+<rect x="60" y="62" width="250" height="1044" rx="14" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+<rect x="296" y="62" width="14" height="1044" rx="0" fill="#F8FAFC" stroke="none" stroke-width="1" />
+<line x1="310" y1="62" x2="310" y2="1106" stroke="#E2E8F0" stroke-width="2" />
+<rect x="82" y="84" width="34" height="34" rx="8" fill="#2563EB" stroke="none" stroke-width="1" />
+<text x="126" y="111" font-size="22" font-weight="700" fill="#0F172A">GroupProject HR</text>
+<rect x="80" y="136" width="210" height="56" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<rect x="92" y="148" width="32" height="32" rx="16" fill="#2563EB" stroke="none" stroke-width="1" />
+<text x="134" y="165" font-size="19" font-weight="500" fill="#0F172A">N. Perera</text>
+<text x="134" y="184" font-size="16" font-weight="500" fill="#64748B">System Admin</text>
+<text x="92" y="245" font-size="19" font-weight="500" fill="#64748B">Dashboard</text>
+<text x="92" y="295" font-size="19" font-weight="500" fill="#64748B">Users &amp; Roles</text>
+<text x="92" y="345" font-size="19" font-weight="500" fill="#64748B">Employees</text>
+<rect x="76" y="366" width="218" height="42" rx="8" fill="#DBEAFE" stroke="none" stroke-width="1" />
+<text x="92" y="395" font-size="19" font-weight="500" fill="#2563EB">Holidays</text>
+<text x="92" y="445" font-size="19" font-weight="500" fill="#64748B">Leave</text>
+<text x="92" y="495" font-size="19" font-weight="500" fill="#64748B">Attendance</text>
+<text x="92" y="545" font-size="19" font-weight="500" fill="#64748B">Payroll</text>
+<text x="92" y="595" font-size="19" font-weight="500" fill="#64748B">Reports &amp; Audit</text>
+<text x="92" y="645" font-size="19" font-weight="500" fill="#64748B">System Settings</text>
+<rect x="334" y="82" width="1502" height="84" rx="12" fill="#0F172A" stroke="none" stroke-width="1" />
+<text x="358" y="112" font-size="16" font-weight="500" fill="#94A3B8">HR Management / Holiday Management</text>
+<text x="358" y="144" font-size="24" font-weight="700" fill="#FFFFFF">Holiday Management</text>
+<rect x="1692" y="104" width="120" height="40" rx="8" fill="#2563EB" stroke="#2563EB" stroke-width="1" />
+<text x="1708" y="129" font-size="16" font-weight="500" fill="#FFFFFF">Refresh</text>
+<rect x="334" y="186" width="1502" height="58" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<text x="354" y="223" font-size="19" font-weight="500" fill="#0F172A">Sat, 12 Dec 2026  •  5 Working Days / Wk</text>
+<rect x="1381" y="201" width="482" height="28" rx="14" fill="#DBEAFE" stroke="none" stroke-width="1" />
+<text x="1392" y="222" font-size="16" font-weight="500" fill="#2563EB">Total: 4  |  Active: 3  |  Full: 4  |  Half: 0</text>
+<rect x="334" y="262" width="1502" height="56" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<rect x="346" y="270" width="190" height="40" rx="8" fill="#F8FAFC" stroke="none" stroke-width="1" />
+<text x="366" y="299" font-size="19" font-weight="500" fill="#64748B">Weekly Holidays</text>
+<rect x="548" y="270" width="190" height="40" rx="8" fill="#F8FAFC" stroke="none" stroke-width="1" />
+<text x="568" y="299" font-size="19" font-weight="500" fill="#64748B">Custom Holidays</text>
+<rect x="750" y="270" width="190" height="40" rx="8" fill="#2563EB" stroke="none" stroke-width="1" />
+<text x="774" y="299" font-size="19" font-weight="500" fill="#FFFFFF">CBSL Holidays</text>
+<rect x="334" y="336" width="1502" height="168" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2" />
+<text x="354" y="374" font-size="22" font-weight="700" fill="#0F172A">Sri Lankan Official Holiday &amp; Poya Day Retrieval</text>
+<line x1="334" y1="390" x2="1836" y2="390" stroke="#E2E8F0" stroke-width="1" />
+<rect x="354" y="418" width="180" height="44" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+<text x="378" y="449" font-size="19" font-weight="500" fill="#0F172A">&lt;   2026   &gt;</text>
+<rect x="554" y="418" width="420" height="44" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+<text x="574" y="446" font-size="16" font-weight="500" fill="#0F172A">All  |  Bank  |  Public  |  Mercantile</text>
+<rect x="994" y="418" width="280" height="44" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+<text x="1018" y="446" font-size="16" font-weight="500" fill="#0F172A">Online   |   CSV/JSON</text>
+<rect x="1294" y="418" width="522" height="44" rx="8" fill="#2563EB" stroke="none" stroke-width="1" />
+<text x="1364" y="449" font-size="19" font-weight="500" fill="#FFFFFF">Show Holidays (2026)</text>
+<rect x="334" y="524" width="1502" height="468" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2" />
+<text x="354" y="562" font-size="22" font-weight="700" fill="#0F172A">Synchronization &amp; Import History (Shared DataTable)</text>
+<line x1="334" y1="578" x2="1836" y2="578" stroke="#E2E8F0" stroke-width="1" />
+<rect x="354" y="598" width="1462" height="370" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<rect x="355" y="599" width="1460" height="42" rx="10" fill="#F8FAFC" stroke="none" stroke-width="1" />
+<line x1="354" y1="641" x2="1816" y2="641" stroke="#E2E8F0" stroke-width="1" />
+<text x="370" y="626" font-size="16" font-weight="500" fill="#64748B">BATCH CODE</text>
+<text x="578" y="626" font-size="16" font-weight="500" fill="#64748B">YEAR</text>
+<text x="786" y="626" font-size="16" font-weight="500" fill="#64748B">SOURCE</text>
+<text x="994" y="626" font-size="16" font-weight="500" fill="#64748B">STATUS</text>
+<text x="1202" y="626" font-size="16" font-weight="500" fill="#64748B">SUMMARY</text>
+<text x="1410" y="626" font-size="16" font-weight="500" fill="#64748B">EXECUTED BY</text>
+<text x="1618" y="626" font-size="16" font-weight="500" fill="#64748B">DETAILS</text>
+<text x="370" y="670" font-size="16" font-weight="500" fill="#0F172A">CBSL-2026-001</text>
+<text x="578" y="670" font-size="16" font-weight="500" fill="#0F172A">2026</text>
+<text x="786" y="670" font-size="16" font-weight="500" fill="#0F172A">ONLINE</text>
+<rect x="994" y="650" width="112" height="28" rx="14" fill="#DCFCE7" stroke="none" stroke-width="1" />
+<text x="1005" y="671" font-size="16" font-weight="500" fill="#166534">CONFIRMED</text>
+<text x="1202" y="670" font-size="16" font-weight="500" fill="#0F172A">Inserted: 24, Skipped: 2</text>
+<text x="1410" y="670" font-size="16" font-weight="500" fill="#0F172A">N. Perera</text>
+<text x="1618" y="670" font-size="16" font-weight="500" fill="#0F172A">View Items</text>
+<line x1="366" y1="692" x2="1804" y2="692" stroke="#F1F5F9" stroke-width="1" />
+<text x="370" y="720" font-size="16" font-weight="500" fill="#0F172A">CBSL-2027-001</text>
+<text x="578" y="720" font-size="16" font-weight="500" fill="#0F172A">2027</text>
+<text x="786" y="720" font-size="16" font-weight="500" fill="#0F172A">ONLINE</text>
+<rect x="994" y="700" width="112" height="28" rx="14" fill="#DBEAFE" stroke="none" stroke-width="1" />
+<text x="1005" y="721" font-size="16" font-weight="500" fill="#2563EB">PREVIEWED</text>
+<text x="1202" y="720" font-size="16" font-weight="500" fill="#0F172A">Total: 25, New: 24</text>
+<text x="1410" y="720" font-size="16" font-weight="500" fill="#0F172A">N. Perera</text>
+<text x="1618" y="720" font-size="16" font-weight="500" fill="#0F172A">View Items</text>
+<line x1="366" y1="742" x2="1804" y2="742" stroke="#F1F5F9" stroke-width="1" />
+</svg>

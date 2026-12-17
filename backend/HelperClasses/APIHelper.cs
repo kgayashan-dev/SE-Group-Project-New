@@ -18,6 +18,10 @@ public class APIHelper
     private static string? _configuredConnectionString;
     private static bool _isTestingMode;
     private static bool _isProductionEnvironment;
+    private static readonly object _recentAuthCacheLock = new();
+    private static bool _cachedRequireRecentAuth = true;
+    private static int _cachedRecentAuthWindowMinutes = 15;
+    private static DateTime _cachedRecentAuthPolicyExpiresUtc = DateTime.MinValue;
 
     public APIHelper(DBAccess dba)
     {
@@ -342,10 +346,69 @@ public class APIHelper
     }
 
     /// <summary>
+    /// Clears the cached step-up re-authentication policy so security settings updates take effect immediately.
+    /// </summary>
+    public static void InvalidateSecurityPolicyCache()
+    {
+        lock (_recentAuthCacheLock)
+        {
+            _cachedRecentAuthPolicyExpiresUtc = DateTime.MinValue;
+        }
+    }
+
+    private static (bool RequireRecentAuth, int WindowMinutes) GetEffectiveRecentAuthPolicy(int fallbackMinutes)
+    {
+        lock (_recentAuthCacheLock)
+        {
+            if (DateTime.UtcNow < _cachedRecentAuthPolicyExpiresUtc)
+            {
+                return (_cachedRequireRecentAuth, _cachedRecentAuthWindowMinutes);
+            }
+        }
+
+        bool requireRecentAuth = true;
+        int windowMinutes = Math.Clamp(fallbackMinutes, 1, 1440);
+
+        if (!string.IsNullOrWhiteSpace(_configuredConnectionString))
+        {
+            try
+            {
+                using var conn = new SqlConnection(_configuredConnectionString);
+                conn.Open();
+                using var cmd = new SqlCommand(
+                    @"SELECT TOP 1 [RequireRecentAuthForSensitiveOps], [RecentAuthWindowMinutes]
+                      FROM [dbo].[GP_SecuritySettings]
+                      WHERE [IsActive] = 1;",
+                    conn);
+                cmd.CommandTimeout = 3;
+                using var reader = cmd.ExecuteReader();
+                if (reader.Read())
+                {
+                    if (!reader.IsDBNull(0)) requireRecentAuth = reader.GetBoolean(0);
+                    if (!reader.IsDBNull(1)) windowMinutes = Math.Clamp(reader.GetInt32(1), 1, 1440);
+                }
+            }
+            catch
+            {
+                // Fail safe to strict default policy if DB lookup is unavailable.
+            }
+        }
+
+        lock (_recentAuthCacheLock)
+        {
+            _cachedRequireRecentAuth = requireRecentAuth;
+            _cachedRecentAuthWindowMinutes = windowMinutes;
+            _cachedRecentAuthPolicyExpiresUtc = DateTime.UtcNow.AddSeconds(30);
+        }
+
+        return (requireRecentAuth, windowMinutes);
+    }
+
+    /// <summary>
     /// Validates whether the current authenticated user has authenticated recently (within maxAgeMinutes),
     /// required for sensitive operations such as password changes, role assignments, payroll finalization, and security edits.
     /// </summary>
-    public static bool ValidateRecentAuthentication(HttpContext? context, int maxAgeMinutes, out string errorMessage)
+    public static bool ValidateRecentAuthentication(HttpContext? context, int maxAgeMinutes, out string errorMessage, bool allowPolicyBypass = true)
     {
         errorMessage = string.Empty;
         if (context == null)
@@ -365,13 +428,24 @@ public class APIHelper
             return true;
         }
 
+        int effectiveMaxAgeMinutes = maxAgeMinutes;
+        if (allowPolicyBypass && context.User?.Identity?.IsAuthenticated == true)
+        {
+            var (requireRecentAuth, windowMinutes) = GetEffectiveRecentAuthPolicy(maxAgeMinutes);
+            if (!requireRecentAuth)
+            {
+                return true;
+            }
+            effectiveMaxAgeMinutes = windowMinutes;
+        }
+
         if (context.User?.Identity?.IsAuthenticated == true)
         {
             var authTimeClaim = context.User.FindFirst("AuthTimestamp")?.Value;
             if (long.TryParse(authTimeClaim, out var authUnixSeconds))
             {
                 var authTime = DateTimeOffset.FromUnixTimeSeconds(authUnixSeconds);
-                if (DateTimeOffset.UtcNow - authTime > TimeSpan.FromMinutes(maxAgeMinutes))
+                if (DateTimeOffset.UtcNow - authTime > TimeSpan.FromMinutes(effectiveMaxAgeMinutes))
                 {
                     errorMessage = "Recent authentication required for this sensitive operation. Please confirm your password or sign in again.";
                     return false;

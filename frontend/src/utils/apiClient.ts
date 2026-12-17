@@ -21,6 +21,19 @@ const _nativeFetch = typeof window !== "undefined" ? window.fetch.bind(window) :
 // In-flight request cancellation registry
 const _activeControllers = new Set<AbortController>();
 let _isRedirectingToLogin = false;
+let _isPageUnloading = false;
+
+if (typeof window !== "undefined") {
+  const handleUnload = () => {
+    _isPageUnloading = true;
+    abortActiveRequests("PAGE_UNLOADING");
+  };
+  window.addEventListener("beforeunload", handleUnload);
+  window.addEventListener("pagehide", handleUnload);
+  window.addEventListener("pageshow", () => {
+    _isPageUnloading = false;
+  });
+}
 
 /**
  * Triggers a single deduplicated session-expired cleanup and redirect to /login.
@@ -54,10 +67,10 @@ export function triggerSessionExpiredRedirect(reason?: string): void {
  * Called during account switches and session expiry to prevent User A's pending
  * responses from leaking into or overwriting User B's state.
  */
-export function abortActiveRequests(): void {
+export function abortActiveRequests(reason: "ACCOUNT_SWITCHED" | "PAGE_UNLOADING" = "ACCOUNT_SWITCHED"): void {
   _activeControllers.forEach((ctrl) => {
     try {
-      ctrl.abort("ACCOUNT_SWITCHED");
+      ctrl.abort(reason);
     } catch {
       // Ignore abort errors
     }
@@ -154,7 +167,10 @@ export async function apiFetch(
       connectionManager.notifyConnectionLost(`Server error ${response.status}`);
     }
   } catch (err) {
-    const isAborted = controller.signal.aborted || (err as Error)?.name === "AbortError";
+    const isAborted =
+      _isPageUnloading ||
+      controller.signal.aborted ||
+      (err as Error)?.name === "AbortError";
     if (isAborted) {
       throw err;
     }

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1140" viewBox="0 0 1920 1140" font-family="Inter, Arial, sans-serif">
+<rect x="0" y="0" width="1920" height="1140" rx="0" fill="#F1F5F9" stroke="none" stroke-width="1" />
+<text x="60" y="44" font-size="22" font-weight="700" fill="#475569">❖  00. Authentication &amp; Sign In   •   /login   •   1440 × 900</text>
+<rect x="60" y="62" width="1800" height="1044" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" />
+<rect x="60" y="62" width="900" height="1044" rx="14" fill="#0F172A" stroke="none" stroke-width="1" />
+<rect x="946" y="62" width="14" height="1044" rx="0" fill="#0F172A" stroke="none" stroke-width="1" />
+<rect x="130" y="132" width="56" height="56" rx="12" fill="#2563EB" stroke="none" stroke-width="1" />
+<text x="204" y="180" font-size="34" font-weight="700" fill="#FFFFFF">GroupProject</text>
+<text x="130" y="326" font-size="44" font-weight="700" fill="#FFFFFF">Enterprise HR, Attendance</text>
+<text x="130" y="384" font-size="44" font-weight="700" fill="#60A5FA">&amp; Payroll Platform</text>
+<text x="130" y="440" font-size="22" font-weight="500" fill="#CBD5E1">Unified workforce, leave, biometric attendance,</text>
+<text x="130" y="472" font-size="22" font-weight="500" fill="#CBD5E1">EPF/ETF statutory payroll, and audit governance.</text>
+<rect x="130" y="542" width="760" height="88" rx="12" fill="#1E293B" stroke="#334155" stroke-width="1" />
+<rect x="152" y="568" width="36" height="36" rx="8" fill="#2563EB" stroke="none" stroke-width="1" />
+<text x="206" y="584" font-size="22" font-weight="700" fill="#FFFFFF">Role-Based Access Control</text>
+<text x="206" y="608" font-size="16" font-weight="500" fill="#94A3B8">Session-validated permissions &amp; 15-min sensitive re-auth</text>
+<rect x="130" y="650" width="760" height="88" rx="12" fill="#1E293B" stroke="#334155" stroke-width="1" />
+<rect x="152" y="676" width="36" height="36" rx="8" fill="#2563EB" stroke="none" stroke-width="1" />
+<text x="206" y="692" font-size="22" font-weight="700" fill="#FFFFFF">EPF/Username Identity</text>
+<text x="206" y="716" font-size="16" font-weight="500" fill="#94A3B8">Uses EPF number or assigned login username</text>
+<rect x="130" y="758" width="760" height="88" rx="12" fill="#1E293B" stroke="#334155" stroke-width="1" />
+<rect x="152" y="784" width="36" height="36" rx="8" fill="#2563EB" stroke="none" stroke-width="1" />
+<text x="206" y="800" font-size="22" font-weight="700" fill="#FFFFFF">Audit &amp; Security Protection</text>
+<text x="206" y="824" font-size="16" font-weight="500" fill="#94A3B8">Brute-force lockout &amp; session fixation prevention</text>
+<text x="130" y="1066" font-size="16" font-weight="500" fill="#94A3B8">© 2026 GroupProject. All rights reserved.</text>
+<rect x="1150" y="222" width="520" height="680" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2" />
+<rect x="1374" y="266" width="72" height="72" rx="18" fill="#DBEAFE" stroke="#2563EB" stroke-width="2" />
+<rect x="1392" y="284" width="36" height="36" rx="8" fill="#2563EB" stroke="none" stroke-width="1" />
+<text x="1354" y="392" font-size="34" font-weight="700" fill="#0F172A">Sign in</text>
+<text x="1246" y="424" font-size="16" font-weight="500" fill="#64748B">Use your GroupProject user name and password.</text>
+<text x="1194" y="491" font-size="19" font-weight="500" fill="#0F172A">User name</text>
+<rect x="1194" y="504" width="432" height="54" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="2" />
+<text x="1214" y="539" font-size="19" font-weight="500" fill="#94A3B8">Your user name  (e.g. 0044 or admin)</text>
+<text x="1194" y="607" font-size="19" font-weight="500" fill="#0F172A">Password</text>
+<rect x="1194" y="620" width="432" height="54" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="2" />
+<text x="1214" y="655" font-size="19" font-weight="500" fill="#94A3B8">Your password</text>
+<rect x="1582" y="634" width="26" height="26" rx="6" fill="#E2E8F0" stroke="none" stroke-width="1" />
+<rect x="1194" y="714" width="432" height="56" rx="12" fill="#2563EB" stroke="none" stroke-width="1" />
+<text x="1372" y="752" font-size="22" font-weight="700" fill="#FFFFFF">Sign in</text>
+<rect x="1194" y="800" width="432" height="62" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+<text x="1214" y="836" font-size="16" font-weight="500" fill="#64748B">Supports password expiry reminder &amp; lockout guards</text>
+</svg>

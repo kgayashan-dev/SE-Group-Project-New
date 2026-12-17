@@ -60,7 +60,7 @@ CREATE OR ALTER PROCEDURE [dbo].[InsertOrUpdateEmployee]
 (
     @Action             CHAR(1),           -- 'I' = Insert, 'U' = Update
     @EmployeeID         INT            = NULL,
-    @EmployeeNumber     NVARCHAR(50),
+    @EmployeeNumber     NVARCHAR(50)   = NULL, -- Auto-generated on Insert when omitted
     @LoginID            NVARCHAR(50)   = NULL, -- Nullable user link
     @FirstName          NVARCHAR(150),
     @LastName           NVARCHAR(150)  = NULL,
@@ -92,7 +92,7 @@ BEGIN
 
     -- Clean inputs
     SET @Action           = UPPER(LTRIM(RTRIM(ISNULL(@Action, ''))));
-    SET @EmployeeNumber   = UPPER(LTRIM(RTRIM(ISNULL(@EmployeeNumber, ''))));
+    SET @EmployeeNumber   = NULLIF(UPPER(LTRIM(RTRIM(ISNULL(@EmployeeNumber, '')))), '');
     SET @LoginID          = NULLIF(LTRIM(RTRIM(ISNULL(@LoginID, ''))), '');
     SET @FirstName        = LTRIM(RTRIM(ISNULL(@FirstName, '')));
     SET @LastName         = NULLIF(LTRIM(RTRIM(ISNULL(@LastName, ''))), '');
@@ -104,8 +104,8 @@ BEGIN
     SET @Address          = NULLIF(LTRIM(RTRIM(ISNULL(@Address, ''))), '');
     SET @EmploymentType   = NULLIF(LTRIM(RTRIM(ISNULL(@EmploymentType, ''))), '');
     SET @EmploymentStatus = ISNULL(NULLIF(LTRIM(RTRIM(@EmploymentStatus)), ''), N'Active');
-    SET @EPFNumber        = NULLIF(LTRIM(RTRIM(ISNULL(@EPFNumber, ''))), '');
-    SET @ETFNumber        = NULLIF(LTRIM(RTRIM(ISNULL(@ETFNumber, ''))), '');
+    SET @EPFNumber        = NULLIF(UPPER(LTRIM(RTRIM(ISNULL(@EPFNumber, '')))), '');
+    SET @ETFNumber        = NULLIF(UPPER(LTRIM(RTRIM(ISNULL(@ETFNumber, '')))), '');
     SET @BSPUserID        = LTRIM(RTRIM(ISNULL(@BSPUserID, 'System')));
     SET @IPAddress        = NULLIF(LTRIM(RTRIM(ISNULL(@IPAddress, ''))), '');
 
@@ -216,10 +216,30 @@ BEGIN
         RETURN;
     END
 
-    IF LEN(@EmployeeNumber) = 0
+    IF @Action = 'U' AND @EmployeeNumber IS NULL
     BEGIN
-        RAISERROR(N'Employee Number is required.', 16, 1);
-        RETURN;
+        SELECT @EmployeeNumber = [EmployeeNumber]
+        FROM [dbo].[GP_Employees]
+        WHERE [EmployeeID] = @EmployeeID;
+    END
+
+    IF @EPFNumber IS NOT NULL
+    BEGIN
+        IF LEN(@EPFNumber) < 2 OR LEN(@EPFNumber) > 30 OR @EPFNumber LIKE '%[^A-Z0-9/-]%'
+        BEGIN
+            RAISERROR(N'EPF Number must be 2 to 30 alphanumeric characters (letters, numbers, hyphen, or slash).', 16, 1);
+            RETURN;
+        END
+
+        IF EXISTS (
+            SELECT 1 FROM [dbo].[GP_Employees]
+            WHERE [EPFNumber] = @EPFNumber
+              AND (@Action = 'I' OR [EmployeeID] <> @EmployeeID)
+        )
+        BEGIN
+            RAISERROR(N'EPF Number ''%s'' is already assigned to another employee.', 16, 1, @EPFNumber);
+            RETURN;
+        END
     END
 
     IF LEN(@FirstName) = 0
@@ -286,6 +306,26 @@ BEGIN
     -- ========================================================================
     IF @Action = 'I'
     BEGIN
+        -- Auto-generate internal EmployeeNumber when omitted
+        IF @EmployeeNumber IS NULL
+        BEGIN
+            DECLARE @NextEmpSeq INT = 1;
+            SELECT @NextEmpSeq = ISNULL(MAX(TRY_CAST(SUBSTRING([EmployeeNumber], 4, 20) AS INT)), 0) + 1
+            FROM [dbo].[GP_Employees] WITH (UPDLOCK, HOLDLOCK)
+            WHERE [EmployeeNumber] LIKE 'EMP[0-9]%'
+              AND [EmployeeNumber] NOT LIKE '%[^0-9]%'
+              AND SUBSTRING([EmployeeNumber], 4, 20) NOT LIKE '%[^0-9]%';
+
+            IF @NextEmpSeq < 1 SET @NextEmpSeq = 1;
+            SET @EmployeeNumber = N'EMP' + RIGHT('00000' + CAST(@NextEmpSeq AS NVARCHAR(10)), 5);
+
+            WHILE EXISTS (SELECT 1 FROM [dbo].[GP_Employees] WHERE [EmployeeNumber] = @EmployeeNumber)
+            BEGIN
+                SET @NextEmpSeq = @NextEmpSeq + 1;
+                SET @EmployeeNumber = N'EMP' + RIGHT('00000' + CAST(@NextEmpSeq AS NVARCHAR(10)), 5);
+            END
+        END
+
         -- Reject duplicate employee number
         IF EXISTS (SELECT 1 FROM [dbo].[GP_Employees] WHERE [EmployeeNumber] = @EmployeeNumber)
         BEGIN
@@ -369,6 +409,7 @@ BEGIN
             SELECT 
                 @EmployeeID     AS [EmployeeID],
                 @EmployeeNumber AS [EmployeeNumber],
+                @EPFNumber      AS [EPFNumber],
                 @DisplayName    AS [DisplayName],
                 'Employee profile created successfully' AS [Message];
         END TRY
@@ -389,12 +430,19 @@ BEGIN
             RETURN;
         END
 
-        -- Confirm employee exists
-        IF NOT EXISTS (SELECT 1 FROM [dbo].[GP_Employees] WHERE [EmployeeID] = @EmployeeID)
+        -- Confirm employee exists and preserve historical EmployeeNumber
+        DECLARE @ExistingEmpNum NVARCHAR(50), @OldEPFNumber NVARCHAR(50);
+        SELECT @ExistingEmpNum = [EmployeeNumber], @OldEPFNumber = [EPFNumber]
+        FROM [dbo].[GP_Employees]
+        WHERE [EmployeeID] = @EmployeeID;
+
+        IF @ExistingEmpNum IS NULL
         BEGIN
             RAISERROR(N'Employee with ID %d does not exist.', 16, 1, @EmployeeID);
             RETURN;
         END
+
+        SET @EmployeeNumber = @ExistingEmpNum;
 
         -- Reject duplicate employee number assigned to another employee
         IF EXISTS (
@@ -438,12 +486,22 @@ BEGIN
                 [UpdatedBy]        = @BSPUserID
             WHERE [EmployeeID] = @EmployeeID;
 
-            -- Audit: UPDATE_EMPLOYEE
-            SET @AuditNarration = N'Updated employee profile: ' + @DisplayName + N' (Number: ' + @EmployeeNumber + ISNULL(N', Linked User: ' + @LoginID, N', No User Link') + N')';
+            -- Audit: UPDATE_EMPLOYEE (explicitly tracking EPFNumber changes)
+            DECLARE @EpfAuditNote NVARCHAR(300) = CASE
+                WHEN ISNULL(@OldEPFNumber, N'') <> ISNULL(@EPFNumber, N'')
+                    THEN N', EPF Number: ' + ISNULL(@OldEPFNumber, N'(none)') + N' -> ' + ISNULL(@EPFNumber, N'(none)')
+                ELSE N''
+            END;
+            DECLARE @OldAuditVals NVARCHAR(300) = CASE WHEN ISNULL(@OldEPFNumber, N'') <> ISNULL(@EPFNumber, N'') THEN N'EPFNumber=' + ISNULL(@OldEPFNumber, N'NULL') ELSE NULL END;
+            DECLARE @NewAuditVals NVARCHAR(300) = CASE WHEN ISNULL(@OldEPFNumber, N'') <> ISNULL(@EPFNumber, N'') THEN N'EPFNumber=' + ISNULL(@EPFNumber, N'NULL') ELSE NULL END;
+
+            SET @AuditNarration = N'Updated employee profile: ' + @DisplayName + N' (Number: ' + @EmployeeNumber + ISNULL(N', Linked User: ' + @LoginID, N', No User Link') + @EpfAuditNote + N')';
             EXEC [dbo].[usp_InsertAuditTrail]
                 @TableName  = N'GP_Employees',
                 @RecordId   = @EmployeeID,
                 @ActionType = 'UPDATE_EMPLOYEE',
+                @OldValues  = @OldAuditVals,
+                @NewValues  = @NewAuditVals,
                 @Module     = N'Human Resources',
                 @Narration  = @AuditNarration,
                 @UserId     = @BSPUserID,
@@ -454,6 +512,7 @@ BEGIN
             SELECT 
                 @EmployeeID     AS [EmployeeID],
                 @EmployeeNumber AS [EmployeeNumber],
+                @EPFNumber      AS [EPFNumber],
                 @DisplayName    AS [DisplayName],
                 'Employee profile updated successfully' AS [Message];
         END TRY

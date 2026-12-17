@@ -724,5 +724,94 @@ GO
 PRINT '  + Created procedure: dbo.UpdateHolidayStatus';
 GO
 
+-- ============================================================================
+-- 6. PROCEDURE: dbo.DeleteHoliday
+-- Safely deletes a holiday if it is not within a finalized payroll period.
+-- ============================================================================
+CREATE OR ALTER PROCEDURE [dbo].[DeleteHoliday]
+(
+    @HolidayID INT,
+    @BSPUserID NVARCHAR(100),
+    @IPAddress VARCHAR(50) = NULL
+)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF @HolidayID IS NULL OR @HolidayID <= 0
+        THROW 54014, 'Holiday record not found.', 1;
+
+    DECLARE @CurrentName NVARCHAR(150);
+    DECLARE @CurrentDate DATE;
+
+    SELECT TOP 1
+        @CurrentName = [HolidayName],
+        @CurrentDate = [HolidayDate]
+    FROM [dbo].[GP_Holidays]
+    WHERE [HolidayID] = @HolidayID;
+
+    IF @CurrentName IS NULL
+        THROW 54014, 'Holiday record not found.', 1;
+
+    -- Prevent deleting holidays that belong to a finalized/locked payroll period
+    IF OBJECT_ID(N'[dbo].[GP_PayrollPeriods]', N'U') IS NOT NULL
+    BEGIN
+        IF EXISTS (
+            SELECT 1
+            FROM [dbo].[GP_PayrollPeriods]
+            WHERE [Status] IN ('FINALIZED', 'LOCKED')
+              AND @CurrentDate BETWEEN [StartDate] AND [EndDate]
+        )
+        BEGIN
+            THROW 54037, 'Cannot delete this holiday because it falls within a finalized payroll period. Deactivate it instead.', 1;
+        END
+    END
+
+    SET @BSPUserID = ISNULL(NULLIF(LTRIM(RTRIM(@BSPUserID)), N''), N'System');
+
+    BEGIN TRANSACTION;
+    BEGIN TRY
+        -- Detach any historical import batch item reference before deleting
+        IF OBJECT_ID(N'[dbo].[GP_HolidayImportItems]', N'U') IS NOT NULL
+        BEGIN
+            UPDATE [dbo].[GP_HolidayImportItems]
+            SET [MatchedHolidayID] = NULL
+            WHERE [MatchedHolidayID] = @HolidayID;
+        END
+
+        DELETE FROM [dbo].[GP_Holidays]
+        WHERE [HolidayID] = @HolidayID;
+
+        DECLARE @AuditRecordID NVARCHAR(100) = CAST(@HolidayID AS NVARCHAR(100));
+        DECLARE @AuditNarration NVARCHAR(MAX) = N'Deleted holiday ID ' + @AuditRecordID + N': ''' + @CurrentName + N''' (' + CONVERT(NVARCHAR(10), @CurrentDate, 23) + N')';
+
+        IF OBJECT_ID(N'[dbo].[usp_InsertAuditTrail]', N'P') IS NOT NULL
+        BEGIN
+            EXEC [dbo].[usp_InsertAuditTrail]
+                @TableName  = N'GP_Holidays',
+                @RecordId   = @AuditRecordID,
+                @ActionType = 'DELETE_HOLIDAY',
+                @Module     = N'Human Resources',
+                @Narration  = @AuditNarration,
+                @UserId     = @BSPUserID,
+                @IPAddress  = @IPAddress;
+        END
+
+        COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0
+            ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH;
+
+    SELECT
+        @HolidayID AS [HolidayID],
+        N'Holiday deleted successfully.' AS [Message];
+END
+GO
+PRINT '  + Created procedure: dbo.DeleteHoliday';
+GO
+
 PRINT '>>> Holiday_StoredProcedures.sql deployed successfully.';
 GO

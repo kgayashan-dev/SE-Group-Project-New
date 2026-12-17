@@ -1,0 +1,195 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1140" viewBox="0 0 1920 1140" font-family="Inter, Arial, sans-serif">
+<rect x="0" y="0" width="1920" height="1140" rx="0" fill="#F1F5F9" stroke="none" stroke-width="1" />
+<text x="60" y="44" font-size="22" font-weight="700" fill="#475569">❖  01. Dashboard &amp; Attendance Calendar   •   /main/dashboard   •   1440 × 900</text>
+<rect x="60" y="62" width="1800" height="1044" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" />
+<rect x="60" y="62" width="250" height="1044" rx="14" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+<rect x="296" y="62" width="14" height="1044" rx="0" fill="#F8FAFC" stroke="none" stroke-width="1" />
+<line x1="310" y1="62" x2="310" y2="1106" stroke="#E2E8F0" stroke-width="2" />
+<rect x="82" y="84" width="34" height="34" rx="8" fill="#2563EB" stroke="none" stroke-width="1" />
+<text x="126" y="111" font-size="22" font-weight="700" fill="#0F172A">GroupProject HR</text>
+<rect x="80" y="136" width="210" height="56" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<rect x="92" y="148" width="32" height="32" rx="16" fill="#2563EB" stroke="none" stroke-width="1" />
+<text x="134" y="165" font-size="19" font-weight="500" fill="#0F172A">N. Perera</text>
+<text x="134" y="184" font-size="16" font-weight="500" fill="#64748B">System Admin</text>
+<rect x="76" y="216" width="218" height="42" rx="8" fill="#DBEAFE" stroke="none" stroke-width="1" />
+<text x="92" y="245" font-size="19" font-weight="500" fill="#2563EB">Dashboard</text>
+<text x="92" y="295" font-size="19" font-weight="500" fill="#64748B">Users &amp; Roles</text>
+<text x="92" y="345" font-size="19" font-weight="500" fill="#64748B">Employees</text>
+<text x="92" y="395" font-size="19" font-weight="500" fill="#64748B">Holidays</text>
+<text x="92" y="445" font-size="19" font-weight="500" fill="#64748B">Leave</text>
+<text x="92" y="495" font-size="19" font-weight="500" fill="#64748B">Attendance</text>
+<text x="92" y="545" font-size="19" font-weight="500" fill="#64748B">Payroll</text>
+<text x="92" y="595" font-size="19" font-weight="500" fill="#64748B">Reports &amp; Audit</text>
+<text x="92" y="645" font-size="19" font-weight="500" fill="#64748B">System Settings</text>
+<rect x="334" y="82" width="1502" height="84" rx="12" fill="#0F172A" stroke="none" stroke-width="1" />
+<text x="358" y="112" font-size="16" font-weight="500" fill="#94A3B8">Home / Dashboard</text>
+<text x="358" y="144" font-size="24" font-weight="700" fill="#FFFFFF">Personal &amp; Executive Dashboard</text>
+<rect x="1692" y="104" width="120" height="40" rx="8" fill="#1E293B" stroke="#334155" stroke-width="1" />
+<text x="1708" y="129" font-size="16" font-weight="500" fill="#FFFFFF">Refresh</text>
+<rect x="1516" y="104" width="164" height="40" rx="8" fill="#2563EB" stroke="#2563EB" stroke-width="1" />
+<text x="1532" y="129" font-size="16" font-weight="500" fill="#FFFFFF">Apply Leave</text>
+<rect x="334" y="186" width="363" height="118" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2" />
+<text x="352" y="218" font-size="16" font-weight="500" fill="#64748B">Total Employees</text>
+<text x="352" y="260" font-size="28" font-weight="700" fill="#2563EB">69</text>
+<text x="352" y="286" font-size="16" font-weight="500" fill="#94A3B8">Active staff</text>
+<rect x="713" y="186" width="363" height="118" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2" />
+<text x="731" y="218" font-size="16" font-weight="500" fill="#64748B">On Leave Today</text>
+<text x="731" y="260" font-size="28" font-weight="700" fill="#0F172A">2</text>
+<text x="731" y="286" font-size="16" font-weight="500" fill="#94A3B8">Approved</text>
+<rect x="1092" y="186" width="363" height="118" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2" />
+<text x="1110" y="218" font-size="16" font-weight="500" fill="#64748B">Pending Approvals</text>
+<text x="1110" y="260" font-size="28" font-weight="700" fill="#0F172A">5</text>
+<text x="1110" y="286" font-size="16" font-weight="500" fill="#94A3B8">HR &amp; Manager</text>
+<rect x="1471" y="186" width="363" height="118" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2" />
+<text x="1489" y="218" font-size="16" font-weight="500" fill="#64748B">Payroll Status</text>
+<text x="1489" y="260" font-size="28" font-weight="700" fill="#0F172A">DRAFT</text>
+<text x="1489" y="286" font-size="16" font-weight="500" fill="#94A3B8">Dec 2026</text>
+<rect x="334" y="324" width="860" height="210" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2" />
+<text x="354" y="362" font-size="22" font-weight="700" fill="#0F172A">Assigned Shift &amp; Today's Attendance</text>
+<line x1="334" y1="378" x2="1194" y2="378" stroke="#E2E8F0" stroke-width="1" />
+<rect x="1024" y="338" width="92" height="28" rx="14" fill="#DCFCE7" stroke="none" stroke-width="1" />
+<text x="1035" y="359" font-size="16" font-weight="500" fill="#166534">PRESENT</text>
+<rect x="354" y="394" width="190" height="110" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+<text x="368" y="426" font-size="16" font-weight="500" fill="#64748B">Shift</text>
+<text x="368" y="464" font-size="22" font-weight="700" fill="#0F172A">Morning Shift</text>
+<rect x="560" y="394" width="190" height="110" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+<text x="574" y="426" font-size="16" font-weight="500" fill="#64748B">Check-In</text>
+<text x="574" y="464" font-size="22" font-weight="700" fill="#0F172A">08:28 AM</text>
+<rect x="766" y="394" width="190" height="110" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+<text x="780" y="426" font-size="16" font-weight="500" fill="#64748B">Check-Out</text>
+<text x="780" y="464" font-size="22" font-weight="700" fill="#0F172A">05:05 PM</text>
+<rect x="972" y="394" width="190" height="110" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+<text x="986" y="426" font-size="16" font-weight="500" fill="#64748B">Worked</text>
+<text x="986" y="464" font-size="22" font-weight="700" fill="#0F172A">8.5 hrs</text>
+<rect x="334" y="554" width="860" height="440" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2" />
+<text x="354" y="592" font-size="22" font-weight="700" fill="#0F172A">Leave Balances &amp; Entitlements</text>
+<line x1="334" y1="608" x2="1194" y2="608" stroke="#E2E8F0" stroke-width="1" />
+<rect x="354" y="626" width="260" height="145" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<text x="370" y="666" font-size="22" font-weight="700" fill="#0F172A">Annual</text>
+<rect x="510" y="642" width="92" height="28" rx="14" fill="#DBEAFE" stroke="none" stroke-width="1" />
+<text x="521" y="663" font-size="16" font-weight="500" fill="#2563EB">12 left</text>
+<rect x="370" y="704" width="228" height="10" rx="5" fill="#E2E8F0" stroke="none" stroke-width="1" />
+<rect x="370" y="704" width="150" height="10" rx="5" fill="#2563EB" stroke="none" stroke-width="1" />
+<text x="370" y="746" font-size="16" font-weight="500" fill="#64748B">Used / Pending tracked</text>
+<rect x="630" y="626" width="260" height="145" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<text x="646" y="666" font-size="22" font-weight="700" fill="#0F172A">Casual</text>
+<rect x="786" y="642" width="82" height="28" rx="14" fill="#DBEAFE" stroke="none" stroke-width="1" />
+<text x="797" y="663" font-size="16" font-weight="500" fill="#2563EB">4 left</text>
+<rect x="646" y="704" width="228" height="10" rx="5" fill="#E2E8F0" stroke="none" stroke-width="1" />
+<rect x="646" y="704" width="150" height="10" rx="5" fill="#2563EB" stroke="none" stroke-width="1" />
+<text x="646" y="746" font-size="16" font-weight="500" fill="#64748B">Used / Pending tracked</text>
+<rect x="906" y="626" width="260" height="145" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<text x="922" y="666" font-size="22" font-weight="700" fill="#0F172A">Medical</text>
+<rect x="1062" y="642" width="92" height="28" rx="14" fill="#DBEAFE" stroke="none" stroke-width="1" />
+<text x="1073" y="663" font-size="16" font-weight="500" fill="#2563EB">14 left</text>
+<rect x="922" y="704" width="228" height="10" rx="5" fill="#E2E8F0" stroke="none" stroke-width="1" />
+<rect x="922" y="704" width="150" height="10" rx="5" fill="#2563EB" stroke="none" stroke-width="1" />
+<text x="922" y="746" font-size="16" font-weight="500" fill="#64748B">Used / Pending tracked</text>
+<rect x="354" y="791" width="260" height="145" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<text x="370" y="831" font-size="22" font-weight="700" fill="#0F172A">Maternity</text>
+<rect x="510" y="807" width="92" height="28" rx="14" fill="#DBEAFE" stroke="none" stroke-width="1" />
+<text x="521" y="828" font-size="16" font-weight="500" fill="#2563EB">84 left</text>
+<rect x="370" y="869" width="228" height="10" rx="5" fill="#E2E8F0" stroke="none" stroke-width="1" />
+<rect x="370" y="869" width="150" height="10" rx="5" fill="#2563EB" stroke="none" stroke-width="1" />
+<text x="370" y="911" font-size="16" font-weight="500" fill="#64748B">Used / Pending tracked</text>
+<rect x="630" y="791" width="260" height="145" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<text x="646" y="831" font-size="22" font-weight="700" fill="#0F172A">Paternity</text>
+<rect x="786" y="807" width="82" height="28" rx="14" fill="#DBEAFE" stroke="none" stroke-width="1" />
+<text x="797" y="828" font-size="16" font-weight="500" fill="#2563EB">5 left</text>
+<rect x="646" y="869" width="228" height="10" rx="5" fill="#E2E8F0" stroke="none" stroke-width="1" />
+<rect x="646" y="869" width="150" height="10" rx="5" fill="#2563EB" stroke="none" stroke-width="1" />
+<text x="646" y="911" font-size="16" font-weight="500" fill="#64748B">Used / Pending tracked</text>
+<rect x="906" y="791" width="260" height="145" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<text x="922" y="831" font-size="22" font-weight="700" fill="#0F172A">Study</text>
+<rect x="1062" y="807" width="82" height="28" rx="14" fill="#DBEAFE" stroke="none" stroke-width="1" />
+<text x="1073" y="828" font-size="16" font-weight="500" fill="#2563EB">6 left</text>
+<rect x="922" y="869" width="228" height="10" rx="5" fill="#E2E8F0" stroke="none" stroke-width="1" />
+<rect x="922" y="869" width="150" height="10" rx="5" fill="#2563EB" stroke="none" stroke-width="1" />
+<text x="922" y="911" font-size="16" font-weight="500" fill="#64748B">Used / Pending tracked</text>
+<rect x="1218" y="324" width="618" height="670" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2" />
+<text x="1238" y="362" font-size="22" font-weight="700" fill="#0F172A">My Leave &amp; Holiday Calendar</text>
+<line x1="1218" y1="378" x2="1836" y2="378" stroke="#E2E8F0" stroke-width="1" />
+<text x="1238" y="418" font-size="22" font-weight="700" fill="#0F172A">&lt;   December 2026   &gt;</text>
+<text x="1246" y="465" font-size="19" font-weight="500" fill="#E11D48">Su</text>
+<text x="1328" y="465" font-size="19" font-weight="500" fill="#64748B">Mo</text>
+<text x="1410" y="465" font-size="19" font-weight="500" fill="#64748B">Tu</text>
+<text x="1492" y="465" font-size="19" font-weight="500" fill="#64748B">We</text>
+<text x="1574" y="465" font-size="19" font-weight="500" fill="#64748B">Th</text>
+<text x="1656" y="465" font-size="19" font-weight="500" fill="#64748B">Fr</text>
+<text x="1738" y="465" font-size="19" font-weight="500" fill="#4F46E5">Sa</text>
+<rect x="1238" y="486" width="60" height="44" rx="8" fill="#FFF1F2" stroke="#E2E8F0" stroke-width="1" />
+<text x="1256" y="514" font-size="16" font-weight="500" fill="#E11D48">1</text>
+<rect x="1320" y="486" width="60" height="44" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<text x="1338" y="514" font-size="16" font-weight="500" fill="#0F172A">2</text>
+<rect x="1402" y="486" width="60" height="44" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<text x="1420" y="514" font-size="16" font-weight="500" fill="#0F172A">3</text>
+<rect x="1484" y="486" width="60" height="44" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<text x="1502" y="514" font-size="16" font-weight="500" fill="#0F172A">4</text>
+<rect x="1566" y="486" width="60" height="44" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<text x="1584" y="514" font-size="16" font-weight="500" fill="#0F172A">5</text>
+<rect x="1648" y="486" width="60" height="44" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<text x="1666" y="514" font-size="16" font-weight="500" fill="#0F172A">6</text>
+<rect x="1730" y="486" width="60" height="44" rx="8" fill="#EEF2FF" stroke="#E2E8F0" stroke-width="1" />
+<text x="1748" y="514" font-size="16" font-weight="500" fill="#4F46E5">7</text>
+<rect x="1238" y="542" width="60" height="44" rx="8" fill="#FFF1F2" stroke="#E2E8F0" stroke-width="1" />
+<text x="1256" y="570" font-size="16" font-weight="500" fill="#E11D48">8</text>
+<rect x="1320" y="542" width="60" height="44" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<text x="1338" y="570" font-size="16" font-weight="500" fill="#0F172A">9</text>
+<rect x="1402" y="542" width="60" height="44" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<text x="1420" y="570" font-size="16" font-weight="500" fill="#0F172A">10</text>
+<rect x="1484" y="542" width="60" height="44" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<text x="1502" y="570" font-size="16" font-weight="500" fill="#0F172A">11</text>
+<rect x="1566" y="542" width="60" height="44" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<text x="1584" y="570" font-size="16" font-weight="500" fill="#0F172A">12</text>
+<rect x="1648" y="542" width="60" height="44" rx="8" fill="#2563EB" stroke="#E2E8F0" stroke-width="1" />
+<text x="1666" y="570" font-size="16" font-weight="500" fill="#FFFFFF">13</text>
+<rect x="1730" y="542" width="60" height="44" rx="8" fill="#EEF2FF" stroke="#E2E8F0" stroke-width="1" />
+<text x="1748" y="570" font-size="16" font-weight="500" fill="#4F46E5">14</text>
+<rect x="1238" y="598" width="60" height="44" rx="8" fill="#FFF1F2" stroke="#E2E8F0" stroke-width="1" />
+<text x="1256" y="626" font-size="16" font-weight="500" fill="#E11D48">15</text>
+<rect x="1320" y="598" width="60" height="44" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<text x="1338" y="626" font-size="16" font-weight="500" fill="#0F172A">16</text>
+<rect x="1402" y="598" width="60" height="44" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<text x="1420" y="626" font-size="16" font-weight="500" fill="#0F172A">17</text>
+<rect x="1484" y="598" width="60" height="44" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<text x="1502" y="626" font-size="16" font-weight="500" fill="#0F172A">18</text>
+<rect x="1566" y="598" width="60" height="44" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<text x="1584" y="626" font-size="16" font-weight="500" fill="#0F172A">19</text>
+<rect x="1648" y="598" width="60" height="44" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<text x="1666" y="626" font-size="16" font-weight="500" fill="#0F172A">20</text>
+<rect x="1730" y="598" width="60" height="44" rx="8" fill="#EEF2FF" stroke="#E2E8F0" stroke-width="1" />
+<text x="1748" y="626" font-size="16" font-weight="500" fill="#4F46E5">21</text>
+<rect x="1238" y="654" width="60" height="44" rx="8" fill="#FFF1F2" stroke="#E2E8F0" stroke-width="1" />
+<text x="1256" y="682" font-size="16" font-weight="500" fill="#E11D48">22</text>
+<rect x="1320" y="654" width="60" height="44" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<text x="1338" y="682" font-size="16" font-weight="500" fill="#0F172A">23</text>
+<rect x="1402" y="654" width="60" height="44" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<text x="1420" y="682" font-size="16" font-weight="500" fill="#0F172A">24</text>
+<rect x="1484" y="654" width="60" height="44" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<text x="1502" y="682" font-size="16" font-weight="500" fill="#0F172A">25</text>
+<rect x="1566" y="654" width="60" height="44" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<text x="1584" y="682" font-size="16" font-weight="500" fill="#0F172A">26</text>
+<rect x="1648" y="654" width="60" height="44" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<text x="1666" y="682" font-size="16" font-weight="500" fill="#0F172A">27</text>
+<rect x="1730" y="654" width="60" height="44" rx="8" fill="#EEF2FF" stroke="#E2E8F0" stroke-width="1" />
+<text x="1748" y="682" font-size="16" font-weight="500" fill="#4F46E5">28</text>
+<rect x="1238" y="710" width="60" height="44" rx="8" fill="#FFF1F2" stroke="#E2E8F0" stroke-width="1" />
+<text x="1256" y="738" font-size="16" font-weight="500" fill="#E11D48">29</text>
+<rect x="1320" y="710" width="60" height="44" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<text x="1338" y="738" font-size="16" font-weight="500" fill="#0F172A">30</text>
+<rect x="1402" y="710" width="60" height="44" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<text x="1420" y="738" font-size="16" font-weight="500" fill="#0F172A">31</text>
+<rect x="1484" y="710" width="60" height="44" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<text x="1502" y="738" font-size="16" font-weight="500" fill="#0F172A"></text>
+<rect x="1566" y="710" width="60" height="44" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<text x="1584" y="738" font-size="16" font-weight="500" fill="#0F172A"></text>
+<rect x="1648" y="710" width="60" height="44" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+<text x="1666" y="738" font-size="16" font-weight="500" fill="#0F172A"></text>
+<rect x="1730" y="710" width="60" height="44" rx="8" fill="#EEF2FF" stroke="#E2E8F0" stroke-width="1" />
+<text x="1748" y="738" font-size="16" font-weight="500" fill="#4F46E5"></text>
+<rect x="1238" y="786" width="578" height="140" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+<text x="1254" y="823" font-size="19" font-weight="500" fill="#0F172A">Selected Date Details</text>
+<text x="1254" y="856" font-size="16" font-weight="500" fill="#64748B">• Approved Leave / Public Holiday</text>
+<rect x="1254" y="878" width="462" height="28" rx="14" fill="#DBEAFE" stroke="none" stroke-width="1" />
+<text x="1265" y="899" font-size="16" font-weight="500" fill="#2563EB">Sat: Indigo  •  Sun: Rose  •  Holiday: Amber</text>
+</svg>

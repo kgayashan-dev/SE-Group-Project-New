@@ -25,6 +25,9 @@ public class GetUserListRequest
     public string? LoginID { get; set; }
     public string? UserName { get; set; }
     public bool? IsLockedOut { get; set; }
+    public string? SearchTerm { get; set; }
+    public int? PageNumber { get; set; }
+    public int? PageSize { get; set; }
 }
 
 // Carries insert or update user roles request data between application layers.

@@ -1,5 +1,3 @@
-using Microsoft.EntityFrameworkCore;
-using backend.Data;
 using backend.HelperClasses;
 
 if (args.Contains("--test-holidays") || args.Contains("--test"))
@@ -252,9 +250,6 @@ if (args.Contains("--deploy-verify-actor-names"))
 // evaluate commercial license requirements under QuestPDF licensing terms.
 QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(connectionString));
-
 // Register DBAccess (used by Auth + other controllers)
 builder.Services.AddScoped<DBAccess>();
 builder.Services.AddScoped<APIHelper>();
@@ -350,7 +345,9 @@ builder.Services.AddCors(options =>
                   if (string.IsNullOrEmpty(origin)) return false;
                   var normalized = origin.Trim().TrimEnd('/');
                   var currentConfigured = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
-                      ?? new[] { "http://localhost:3000", "http://127.0.0.1:3000"  };
+                      ?? new[] { "http://localhost:3000", "http://127.0.0.1:3000", "http://192.168.1.106:3000", 
+                      
+                        };
 
                   return currentConfigured.Any(o => !string.IsNullOrWhiteSpace(o) &&
                       string.Equals(o.Trim().TrimEnd('/'), normalized, StringComparison.OrdinalIgnoreCase));

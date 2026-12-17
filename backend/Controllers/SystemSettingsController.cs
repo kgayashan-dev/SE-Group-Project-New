@@ -104,7 +104,7 @@ public class SystemSettingsController : ControllerBase
                     MaximumUploadSizeMB = Convert.ToInt32(row["MaximumUploadSizeMB"]),
                     ActiveSequencesCount = Convert.ToInt32(row["ActiveSequencesCount"]),
                     LastSettingsChangeDate = row["LastSettingsChangeDate"] == DBNull.Value ? null : Convert.ToDateTime(row["LastSettingsChangeDate"]),
-                    LastSettingsChangeBy = row["LastSettingsChangeBy"] == DBNull.Value ? null : Convert.ToString(row["LastSettingsChangeBy"]),
+                    LastSettingsChangeBy = APIHelper.ResolveActorDisplayName(row["LastSettingsChangeBy"] == DBNull.Value ? null : Convert.ToString(row["LastSettingsChangeBy"])),
                     LastSettingsChangeSection = row["LastSettingsChangeSection"] == DBNull.Value ? null : Convert.ToString(row["LastSettingsChangeSection"])
                 };
                 return Ok(new { success = true, data = dto });
@@ -417,6 +417,11 @@ public class SystemSettingsController : ControllerBase
         var authCheck = ValidateAccess(ACCESS_ID_MANAGE_SECURITY, out var userId);
         if (authCheck != null) return authCheck;
 
+        if (!APIHelper.ValidateRecentAuthentication(HttpContext, 15, out var reauthErr, allowPolicyBypass: false))
+        {
+            return StatusCode(401, new { success = false, code = "REAUTHENTICATION_REQUIRED", message = reauthErr, reauthRequired = true });
+        }
+
         if (!ModelState.IsValid)
         {
             return BadRequest(new { success = false, message = "Validation failed for security settings payload.", errors = ModelState });
@@ -444,6 +449,8 @@ public class SystemSettingsController : ControllerBase
                 new SqlParameter("@PasswordHistoryCount", SqlDbType.Int) { Value = req.PasswordHistoryCount },
                 new SqlParameter("@TemporaryLockoutMinutes", SqlDbType.Int) { Value = req.TemporaryLockoutMinutes },
                 new SqlParameter("@AllowPermanentLockout", SqlDbType.Bit) { Value = req.AllowPermanentLockout },
+                new SqlParameter("@RequireRecentAuthForSensitiveOps", SqlDbType.Bit) { Value = req.RequireRecentAuthForSensitiveOps },
+                new SqlParameter("@RecentAuthWindowMinutes", SqlDbType.Int) { Value = req.RecentAuthWindowMinutes },
                 new SqlParameter("@IsActive", SqlDbType.Bit) { Value = req.IsActive },
                 new SqlParameter("@RequestedBy", SqlDbType.VarChar, 100) { Value = userId },
                 new SqlParameter("@IPAddress", SqlDbType.VarChar, 50) { Value = ip },
@@ -451,6 +458,7 @@ public class SystemSettingsController : ControllerBase
             };
 
             var dt = _dba.GetData("[dbo].[InsertOrUpdateSecuritySettings]", pList);
+            APIHelper.InvalidateSecurityPolicyCache();
             int settingId = 0;
             string msg = "Security settings saved successfully.";
             if (dt.Rows.Count > 0)
@@ -685,7 +693,7 @@ public class SystemSettingsController : ControllerBase
 
         try
         {
-            var checkDt = _dba.GetDataByQuery("SELECT [IsEnabled], [EndpointUrl] FROM [dbo].[GP_IntegrationSettings] WHERE [IntegrationCode] = @Code;", new[]
+            var checkDt = _dba.GetDataByQuery("SELECT [IntegrationType], [IsEnabled], [EndpointUrl] FROM [dbo].[GP_IntegrationSettings] WHERE [IntegrationCode] = @Code;", new[]
             {
                 new SqlParameter("@Code", SqlDbType.VarChar, 50) { Value = code }
             });
@@ -695,11 +703,15 @@ public class SystemSettingsController : ControllerBase
                 return NotFound(new { success = false, message = $"Integration code '{code}' not found." });
             }
 
+            string integrationType = checkDt.Rows[0]["IntegrationType"] == DBNull.Value ? string.Empty : Convert.ToString(checkDt.Rows[0]["IntegrationType"]) ?? string.Empty;
             bool isEnabled = Convert.ToBoolean(checkDt.Rows[0]["IsEnabled"]);
-            string? url = checkDt.Rows[0]["EndpointUrl"] == DBNull.Value ? null : Convert.ToString(checkDt.Rows[0]["EndpointUrl"]);
+            string? url = checkDt.Rows[0]["EndpointUrl"] == DBNull.Value ? null : Convert.ToString(checkDt.Rows[0]["EndpointUrl"])?.Trim();
+            bool isLocalTable = string.Equals(integrationType, "LOCAL_DB_TABLE", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(code.Trim(), "BIOMETRIC_ATTENDANCE", StringComparison.OrdinalIgnoreCase);
 
             bool isSuccess = true;
             string? failureMessage = null;
+            string successMessage = "Integration health check succeeded. Endpoint is responsive.";
 
             if (!isEnabled)
             {
@@ -709,7 +721,56 @@ public class SystemSettingsController : ControllerBase
             else if (string.IsNullOrWhiteSpace(url))
             {
                 isSuccess = false;
-                failureMessage = "Integration endpoint URL is not configured.";
+                failureMessage = isLocalTable
+                    ? "Local biometric table name is not configured."
+                    : "Integration endpoint URL is not configured.";
+            }
+            else if (isLocalTable)
+            {
+                // Validate 1-, 2-, or 3-part SQL identifier (e.g. dbo.GP_BiometricLogs or OtherDb.dbo.Logs)
+                var parts = url.Split('.');
+                bool validIdentifier = parts.Length >= 1 && parts.Length <= 3 && parts.All(p =>
+                {
+                    var trimmed = p.Trim();
+                    if (trimmed.StartsWith("[") && trimmed.EndsWith("]") && trimmed.Length >= 3)
+                        trimmed = trimmed.Substring(1, trimmed.Length - 2);
+                    return System.Text.RegularExpressions.Regex.IsMatch(trimmed, @"^[A-Za-z_][A-Za-z0-9_]*$");
+                });
+
+                if (!validIdentifier)
+                {
+                    isSuccess = false;
+                    failureMessage = $"Invalid local/datacenter SQL table name '{url}'. Use format like dbo.GP_BiometricLogs.";
+                }
+                else
+                {
+                    var normalizedTable = string.Join(".", parts.Select(p =>
+                    {
+                        var trimmed = p.Trim();
+                        if (trimmed.StartsWith("[") && trimmed.EndsWith("]"))
+                            trimmed = trimmed.Substring(1, trimmed.Length - 2);
+                        return $"[{trimmed}]";
+                    }));
+
+                    var objDt = _dba.GetDataByQuery("SELECT OBJECT_ID(@TableName, 'U') AS [ObjId];", new[]
+                    {
+                        new SqlParameter("@TableName", SqlDbType.NVarChar, 300) { Value = normalizedTable }
+                    });
+
+                    if (objDt.Rows.Count == 0 || objDt.Rows[0]["ObjId"] == DBNull.Value)
+                    {
+                        isSuccess = false;
+                        failureMessage = $"Local biometric table '{url}' was not found or is not accessible.";
+                    }
+                    else
+                    {
+                        var countDt = _dba.GetDataByQuery($"SELECT COUNT_BIG(1) AS [RowCount] FROM {normalizedTable};");
+                        long rowCount = countDt.Rows.Count > 0 && countDt.Rows[0]["RowCount"] != DBNull.Value
+                            ? Convert.ToInt64(countDt.Rows[0]["RowCount"])
+                            : 0;
+                        successMessage = $"Local biometric table '{url}' is accessible ({rowCount:N0} records).";
+                    }
+                }
             }
 
             var updateParams = new[]
@@ -728,7 +789,7 @@ public class SystemSettingsController : ControllerBase
                 integrationCode = code,
                 isHealthy = isSuccess,
                 status = isSuccess ? "HEALTHY" : "ERROR",
-                message = isSuccess ? "Integration health check succeeded. Endpoint is responsive." : failureMessage
+                message = isSuccess ? successMessage : failureMessage
             });
         }
         catch (SqlException ex)
@@ -1019,6 +1080,10 @@ public class SystemSettingsController : ControllerBase
 
             var dt = _dba.GetData("[dbo].[GetSystemSettingsAuditHistory]", pList);
             var response = new SettingsAuditHistoryResponse();
+            var actorMap = APIHelper.ResolveActorDisplayNames(
+                dt.Rows.Cast<DataRow>().Select(r => r["ChangedBy"] == DBNull.Value ? null : Convert.ToString(r["ChangedBy"]))
+            );
+
             foreach (DataRow row in dt.Rows)
             {
                 if (response.TotalCount == 0 && row["TotalCount"] != DBNull.Value)
@@ -1026,6 +1091,7 @@ public class SystemSettingsController : ControllerBase
                     response.TotalCount = Convert.ToInt32(row["TotalCount"]);
                 }
 
+                var rawChangedBy = row["ChangedBy"] == DBNull.Value ? null : Convert.ToString(row["ChangedBy"]);
                 response.Items.Add(new SettingsAuditRecordDTO
                 {
                     SettingAuditID = Convert.ToInt64(row["SettingAuditID"]),
@@ -1034,7 +1100,7 @@ public class SystemSettingsController : ControllerBase
                     ActionType = Convert.ToString(row["ActionType"]) ?? string.Empty,
                     NewValues = row["NewValues"] == DBNull.Value ? null : Convert.ToString(row["NewValues"]),
                     ChangedColumns = row["ChangedColumns"] == DBNull.Value ? null : Convert.ToString(row["ChangedColumns"]),
-                    ChangedBy = Convert.ToString(row["ChangedBy"]) ?? string.Empty,
+                    ChangedBy = APIHelper.ResolveActorDisplayName(rawChangedBy, actorMap) ?? "System",
                     ChangedDate = Convert.ToDateTime(row["ChangedDate"]),
                     IPAddress = row["IPAddress"] == DBNull.Value ? null : Convert.ToString(row["IPAddress"]),
                     UserAgent = row["UserAgent"] == DBNull.Value ? null : Convert.ToString(row["UserAgent"])
@@ -1127,6 +1193,12 @@ public class SystemSettingsController : ControllerBase
             PasswordHistoryCount = Convert.ToInt32(row["PasswordHistoryCount"]),
             TemporaryLockoutMinutes = Convert.ToInt32(row["TemporaryLockoutMinutes"]),
             AllowPermanentLockout = Convert.ToBoolean(row["AllowPermanentLockout"]),
+            RequireRecentAuthForSensitiveOps = row.Table.Columns.Contains("RequireRecentAuthForSensitiveOps") && row["RequireRecentAuthForSensitiveOps"] != DBNull.Value
+                ? Convert.ToBoolean(row["RequireRecentAuthForSensitiveOps"])
+                : true,
+            RecentAuthWindowMinutes = row.Table.Columns.Contains("RecentAuthWindowMinutes") && row["RecentAuthWindowMinutes"] != DBNull.Value
+                ? Convert.ToInt32(row["RecentAuthWindowMinutes"])
+                : 15,
             IsActive = Convert.ToBoolean(row["IsActive"]),
             UpdatedDate = row["UpdatedDate"] == DBNull.Value ? null : Convert.ToDateTime(row["UpdatedDate"]),
             UpdatedBy = APIHelper.ResolveActorDisplayName(row["UpdatedBy"] == DBNull.Value ? null : Convert.ToString(row["UpdatedBy"]))

@@ -6428,3 +6428,129 @@ An audit across all frontend and backend modules identified the exact sources of
   - `dotnet build` (`backend`): `0 Error(s)`.
   - `npx tsc --noEmit`, `npx eslint --quiet`, `npm run build` (`frontend`): exited with code `0` (55 static routes).
   - **Pending**: Live SQL deployment and DB verifiers (`--deploy-verify-salarycomponents`, `--deploy-verify-payrollsettings`, `--deploy-verify-payrollprocessing`, `--deploy-verify-payslips`) could not run because SQL Server on `localhost,1433` was offline during this session.
+
+---
+
+## 95. Full SQL Repository Audit, Organization & Fresh/Upgrade DB Verification (December 12, 2026)
+
+### 95.1 Live Database Comparison (`GroupProject` — Read-Only)
+- **Deployed Objects in Live `GroupProject`**: 59 tables, 23 views, 263 stored procedures.
+- **Confirmed Live vs. Repo Differences**:
+  - Live `GroupProject` was intentionally not modified; the new EPF/ETF columns (`EPFNumber`, `IsEpfEligible`, `EnableEpfEtf`, `EpfQualifyingEarnings`) and `dbo.GetEpfEtfContributionReport` were confirmed absent from live `GroupProject` pending reviewed deployment.
+  - All 23 live views match `Enterprise_22_Tables_Setup.sql` (22 views) + `Master_RoleWise_Menu_Access_Setup.sql` (`GP_RoleWiseMenuAccess`), confirming `Enterprise_22_Tables_Setup.sql` must remain in the active path.
+
+### 95.2 SQL Organization & Archival
+- **Archived 12 Historical/Superseded Scripts** to `backend/SQL/Archive/` with `backend/SQL/Archive/MANIFEST.md`:
+  `Tables.sql`, `Views.sql`, `LastEditedRouties.sql`, `Table.sql`, `RoleWiseMenuAccess_Table.sql`, `AdminController_StoredProcedures.sql`, `Auth_StoredProcedures.sql`, `RoleWise_StoredProcedures.sql`, `Add_Reporting_Manager_Support.sql`, `Fix_Leave_Approval_Routing_Manager_Queue.sql`, `Fix_Menu_Access_Authorization_Bypass.sql`, `Update_Dashboard_Navigation_URL.sql`.
+- **Moved 2 Diagnostic Scripts** to `backend/SQL/Diagnostics/`:
+  `LeaveApproval_Access_Diagnostic.sql`, `LeaveApproval_Queue_Diagnostic.sql`.
+- **Created `backend/SQL/DEPLOYMENT_GUIDE.md`**: Documents all 4 groups, dependency order for fresh builds vs. upgrades, and the reviewed deployment plan for `GroupProject`.
+
+### 95.3 Fresh DB & Upgrade Copy Verification Results
+- **Fresh DB Build (`GroupProject_FreshTest`)**: 61/79 active scripts succeeded; 18 failed due to pre-existing fresh-build reconciliation dependencies where earlier `Master_Tables_Setup.sql` / `WorkShift_Table_Setup.sql` / `SystemSettings_Table_Setup.sql` definitions lack columns added in later reconciliation scripts (`Employee_Table_Setup.sql` expects `ManagerEmployeeID` from `LeaveApproval_Table_Setup.sql`; `AttendanceCorrection_Table_Setup.sql` filtered index requires `SET QUOTED_IDENTIFIER ON`; `SystemSettings_Seed.sql` expects `Reporting_Company_Setup.sql` before it; `Notification_Settings_Reconciliation.sql` must run before `Notification_StoredProcedures.sql`).
+- **Existing DB Copy Upgrade (`GroupProject_UpgradeTest`, cloned from `GroupProject`)**:
+  - Pass 1 (9/9 EPF/ETF upgrade scripts): **PASS** (`0` errors).
+  - Pass 2 (Idempotency rerun, 9/9 scripts): **PASS** (`0` errors).
+  - **End-to-End EPF/ETF Calculation Verification on Record `30872` (N. Perera, EMP00002)**:
+    - `BasicSalary`: `100000.00`, Travelling Allowance (excluded): `10000.00`, `GrossSalary`: `110000.00`.
+    - `EpfQualifyingEarnings` / `EtfQualifyingEarnings`: `100000.00` (Travelling Allowance excluded).
+    - `EmployeeEpfAmount` (8%): `8000.00`, `EmployerEpfAmount` (12%): `12000.00`, `EmployerEtfAmount` (3%): `3000.00`.
+    - `NetSalary`: `102000.00` (`110000.00 - 8000.00`), `EmployerPayrollCost`: `125000.00` (`110000.00 + 12000.00 + 3000.00`).
+    - Second recalculation confirmed idempotency (`EPF_ITEMS_COUNT = 3`, no duplicates) and `dbo.GetEpfEtfContributionReport` returned `TotalEpfRemittance = 20000.00`, `TotalEmployerEtf = 3000.00`, `TotalStatutoryRemittance = 23000.00`.
+- Temporary test databases `GroupProject_FreshTest` and `GroupProject_UpgradeTest` were dropped after verification; live `GroupProject` remains untouched.
+
+### 95.4 Live `GroupProject` EPF/ETF Deployment & Report Modal Fix
+- Deployed the 9 reviewed EPF/ETF SQL scripts (`Employee_*`, `SalaryComponent_*`, `PayrollSettings_*`, `PayrollProcessing_*`, `Payslip_StoredProcedures.sql`) to live `GroupProject` with `0` errors.
+- Recalculated draft record `30872` (N. Perera `EMP00002`, `PR-2026-12` December 2026 Payroll) via `dbo.RecalculateEmployeePayroll` (`RECALC EXIT: 0`), populating `EmployeeEpfAmount = 8000.00`, `EmployerEpfAmount = 12000.00`, `EmployerEtfAmount = 3000.00`, `NetSalary = 102000.00`, `EmployerPayrollCost = 125000.00`, and `dbo.GetEpfEtfContributionReport` (`TotalStatutoryRemittance = 23000.00`).
+- Updated `frontend/src/app/main/payroll/process/page.tsx` to remove the duplicate `Close` button inside the EPF/ETF report modal and display an explicit `AppAlert` error with `Retry` if `GetEpfEtfReport` fails.
+- Verified `npx tsc --noEmit`, `npx eslint --quiet`, and `npm run build` (`55/55` routes compiled, exit code `0`).
+- **Unused Scaffolding Cleanup**: Removed unused EF Core starter scaffolding (`backend/Migrations/`, `backend/Data/AppDbContext.cs`, `backend/Models/Employee.cs`, and `AddDbContext<AppDbContext>` in `backend/Program.cs`) and leftover empty `se-group-project/.next` directory; verified `dotnet build --no-restore` (`0 Error(s)`).
+
+---
+
+## 96. Employee Number Auto-Generation, Unique EPF Number & Username Flow (December 12, 2026)
+
+### 96.1 Identifier Separation & Rules
+- **Internal `EmployeeNumber`** (`GP_Employees.EmployeeNumber`):
+  - Auto-generated on insert (`Action = 'I'`) as `EMP00001`, `EMP00002`, ... in `dbo.InsertOrUpdateEmployee` (`Employee_StoredProcedures.sql`) when omitted; read-only in `frontend/src/app/main/hr/employees/page.tsx`.
+  - Preserved permanently on update (`Action = 'U'`) so historical payroll records, payslips, and audit trails never break.
+- **Statutory `EPFNumber`** (`GP_Employees.EPFNumber`):
+  - Enforced unique via filtered unique index `UX_GP_Employees_EPFNumber` (`Employee_Table_Setup.sql`) and explicit `InsertOrUpdateEmployee` validation (`2–30` chars `[A-Z0-9/-]`, duplicate rejection).
+  - Changes to `EPFNumber` are audited in `dbo.AuditTrail` (`OldValues` / `NewValues` + narration).
+- **Login Username (`GP_Users.UserName`)**:
+  - In `frontend/src/app/main/users/page.tsx` (**Create New User**), selecting an unlinked employee pre-fills `Login Username` from `EPFNumber` when present; employees without an `EPFNumber` use a manual fallback username (e.g. `EmployeeNumber` or email).
+  - Existing `GP_Users.UserName` values are locked on edit and never silently renamed.
+
+### 96.2 Live `GroupProject` Manual Review & Safe Migration Report
+- All existing core employees currently have `EPFNumber = NULL` and existing login usernames (`admin`, `0044`, `0055`, `0099`, `0022`, `0033`, `0088`) or no user link (`EMP00001` `geetha`, `EMP0009` `Gayashan`), plus unlinked users (`0011` `saman`, `adm_user_dee311`).
+- **Safe Migration Rule**: Backfill `EPFNumber` per employee via authorized HR edits; only migrate an existing user's `UserName` via an explicit, user-notified admin action after verifying uniqueness (never silently overwrite).
+
+### 96.3 Verification Results
+- Deployed `Employee_Table_Setup.sql` and `Employee_StoredProcedures.sql` to `GroupProject` (`0` errors).
+- Transactional SQL test (`ROLLBACK TRAN` after test): verified auto-generation (`EMP00003`), `EmployeeNumber` preservation on update (`HACK999` ignored), duplicate `EPFNumber` rejection, and `AuditTrail` logging (`EPF Number: EPF-99001 -> EPF-99002`).
+- `dotnet build --no-restore`: `0 Error(s)`.
+- `npx tsc --noEmit`, `npx eslint --quiet`, `npm run build`: `55/55` routes compiled, exit code `0`.
+- **Two-Way Create User & Employee Registry EPF Workflow**:
+  - `backend/Controllers/AdminController.cs` (`InsertOrUpdate_User` now returns `loginID` + `userName`).
+  - `frontend/src/app/main/users/page.tsx`: Linking an unlinked employee in **Create New User** now saves `LoginID` onto `GP_Employees`; added an option to also create a new employee profile (auto-generating `EmployeeNumber` and prefilling `EPFNumber` from EPF-style usernames) while keeping independent system users supported and warning on EPF/username mismatches without silent overwrites.
+  - `frontend/src/app/main/hr/employees/page.tsx`: Selecting an existing user pre-fills `EPFNumber` only for EPF-style usernames (excluding `admin`, `adm_*`, etc.), shows a clear **EPF / Username Mismatch** alert when values disagree without silent overwrite, and labels **With system access** vs **Without system access**.
+- **Audit Modal & UUID Exposure Fix** (`frontend/src/app/main/audit/page.tsx`):
+  - Replaced `<FormDialog>` with `<DetailsDialog>` for both the **Audit Event Details** and **Technical Error Diagnostic Trace** modals, eliminating the duplicate `Cancel` + `Close` buttons so only a single `Close` button appears.
+  - Added `isUuid()` guard to hide raw `LoginID` / `RecordId` UUIDs from the modal title, `Record` column, `User` column/tooltips, and `Performed By` display.
+- **EPF & ETF Excel & CSV Export** (`backend/Controllers/PayrollProcessingController.cs`, `frontend/src/app/main/payroll/process/page.tsx`):
+  - Added `GET /api/PayrollProcessing/ExportEpfEtfExcel` using `ClosedXML` (`XLWorkbook`) to generate a formatted `.xlsx` workbook with currency formatting and a bold `TOTAL` row.
+  - Added **Excel** (emerald `OutlineButton`) and **CSV** (`OutlineButton`) export buttons side by side in the EPF & ETF Contribution Reconciliation Report modal.
+- **`/main/users` Server-Side Top 10 + Search + Pagination** (`backend/SQL/Admin_Auth_Audit_StoredProcedures.sql`, `backend/Model/AdminDTO.cs`, `backend/Controllers/AdminController.cs`, `frontend/src/app/main/users/page.tsx`):
+  - Updated `dbo.getUserList` to accept optional `@SearchTerm`, `@PageNumber`, and `@PageSize` using `OFFSET ... FETCH NEXT` and `COUNT(1) OVER() AS [TotalCount]`, preserving unpaged array behavior when pagination parameters are `NULL`.
+  - Updated `GetUserListRequest` and `AdminController.GetUserList` to return `{ items, totalCount, pageNumber, pageSize }` when paged and a plain array when unpaged.
+  - Updated `/main/users` to default to `pageSize = 10` (`pageSizeOptions = [10, 25, 50]`), debounce search (`250ms`), filter Active/Locked server-side, and render `<Pagination>`.
+  - Verified: `Admin_Auth_Audit_StoredProcedures.sql` deployed to `GroupProject` (`PAGED_10:10|68`, `SEARCH_ADMIN:1`), `dotnet build --no-restore` (`0 Error(s)`), `npx tsc --noEmit`, `npx eslint --quiet src/app/main/users/page.tsx`, and `npm run build` (`55/55` routes, exit code `0`).
+- **Dashboard Calendar Weekend Highlighting** (`frontend/src/components/DashboardHolidayCalendar.tsx`):
+  - Styled **Saturday** (`bg-indigo-50/70 text-indigo-600`, `Sa` header `text-indigo-500`) and **Sunday** (`bg-rose-50/80 text-rose-600`, `Su` header `text-rose-500`) in separate colors and added `Sat` / `Sun` swatches to the calendar legend.
+  - Verified: `npx tsc --noEmit`, `npx eslint --quiet src/components/DashboardHolidayCalendar.tsx`, and `npm run build` (`55/55` routes, exit code `0`).
+- **Remove Default Clear (`×`) Icon on Select Boxes** (`frontend/src/components/select/SearchableSelect.tsx`, `frontend/src/components/select/StandardSelect.tsx`):
+  - Changed the default `clearable` prop from `true` to `false` in both `SearchableSelect` and `StandardSelect` (also affecting `SmartSelect`), eliminating the `×` clear button across select boxes by default while preserving explicit `clearable={true}` opt-ins.
+  - Verified: `npx tsc --noEmit`, `npx eslint --quiet src/components/select/SearchableSelect.tsx src/components/select/StandardSelect.tsx`, and `npm run build` (`55/55` routes, exit code `0`).
+- **Biometric Attendance Integration Local/Datacenter Table Configuration** (`backend/SQL/SystemSettings_Seed.sql`, `backend/Controllers/SystemSettingsController.cs`, `frontend/src/app/main/settings/page.tsx`):
+  - Switched `BIOMETRIC_ATTENDANCE` in `GP_IntegrationSettings` from placeholder external URL `http://biometric-hub.local/api/v1/logs` (`ATTENDANCE_API`) to local/same-datacenter SQL table `dbo.GP_BiometricLogs` (`LOCAL_DB_TABLE`).
+  - Updated `SystemSettingsController.RunIntegrationHealthCheck` to validate local/datacenter 1-, 2-, or 3-part SQL table identifiers safely, verify `OBJECT_ID(..., 'U')`, and report table accessibility and record count.
+  - Updated `/main/settings` Integrations card and Edit modal to label `Source Table:` / `Local / Datacenter Table Name` (`dbo.GP_BiometricLogs`) for `BIOMETRIC_ATTENDANCE` / `LOCAL_DB_TABLE`.
+  - Verified: updated live `GroupProject` row (`TableObjId = 608721221`), `dotnet build --no-restore` (`0 Error(s)`), `npx tsc --noEmit`, `npx eslint --quiet src/app/main/settings/page.tsx`, and `npm run build` (`55/55` routes, exit code `0`).
+- **Editable Notification Type Priority** (`backend/SQL/Notification_Admin_StoredProcedures.sql`, `backend/Model/NotificationAdminDTO.cs`, `backend/Controllers/NotificationAdminController.cs`, `frontend/src/utils/notificationAdmin.ts`, `frontend/src/components/NotificationSettingsTab.tsx`):
+  - Added `[dbo].[usp_UpdateNotificationTypePriority]` and `POST /api/NotificationAdmin/UpdateNotificationTypePriority` (`types/priority`) with permission + recent-authentication checks and `UPDATE_NOTIFICATION_TYPE_PRIORITY` audit logging.
+  - Replaced the read-only priority badge in **System Settings → Notifications → Level 2** with an inline color-coded priority selector (`LOW`, `NORMAL`, `HIGH`, `CRITICAL`).
+  - Simplified and humanized alert/error messages in `notificationAdmin.ts` and `NotificationSettingsTab.tsx` (removing HTTP status codes and technical wording).
+  - Verified: `Notification_Admin_StoredProcedures.sql` deployed to `GroupProject` (`ProcObjId = 1223727462`), `dotnet build --no-restore` (`0 Error(s)`), `npx tsc --noEmit`, `npx eslint --quiet src/components/NotificationSettingsTab.tsx src/utils/notificationAdmin.ts`, and `npm run build` (`55/55` routes, exit code `0`).
+- **Hide Remaining Actor UUIDs in System Settings Overview & Audit History** (`backend/Controllers/SystemSettingsController.cs`, `frontend/src/app/main/settings/page.tsx`):
+  - Audited all backend controllers for unresolved actor fields; `SystemSettingsController.GetOverview` (`LastSettingsChangeBy`) and `SystemSettingsController.GetAuditHistory` (`ChangedBy`) were the remaining two endpoints returning raw `LoginID` UUIDs.
+  - Resolved both via `APIHelper.ResolveActorDisplayName` / `APIHelper.ResolveActorDisplayNames` so `GP_Users` `DisplayName` / `FullName` / `UserName` (or `"System"` / `"Unknown user"`) is returned, and added a defensive `formatActorName` UUID guard on `/main/settings`.
+  - Verified: `dotnet build --no-restore` (`0 Error(s)`), `npx tsc --noEmit`, `npx eslint --quiet src/app/main/settings/page.tsx`, and `npm run build` (`55/55` routes, exit code `0`).
+- **Holiday Management Page Redesign** (`frontend/src/app/main/hr/holidays/page.tsx`):
+  - Replaced the narrow left-rail split with a full-width 3-tab workspace (**Weekly Holidays**, **Custom Holidays**, **CBSL Holidays**) matching the shared HR page design system (`PageShell`, `DarkPageHeader`, `AppCard`, `DataTable`, `StatusBadge`, `PrimaryButton`, `SecondaryButton`).
+  - Removed duplicate Refresh controls and repeated explanatory copy; gave **Weekly Holidays** + **HolidayCalendar** a spacious 12-column desktop split (`lg:col-span-5` / `lg:col-span-7`).
+  - Grouped CBSL Calendar Year, Holiday Type, Source, and `Show Holidays` into one aligned filter card and migrated **Synchronization & Import History** to `<DataTable dense>` with a clear empty state.
+  - Verified: `npx tsc --noEmit`, `npx eslint --quiet src/app/main/hr/holidays/page.tsx`, and `npm run build` (`55/55` routes, exit code `0`).
+- **Page-Refresh Connection Lost / Failed to Fetch Fix** (`frontend/src/utils/apiClient.ts`, `frontend/src/utils/loadnavdata.ts`):
+  - Added `beforeunload` / `pagehide` unload detection (`_isPageUnloading`) in `apiClient.ts` so browser-cancelled `fetch()` requests during a page refresh do not trigger `connectionManager.notifyConnectionLost` or the `"The operation could not be completed..."` toast.
+  - Suppressed spurious `console.error` in `loadnavdata.ts` when a fetch is aborted/cancelled on page reload.
+  - Verified: `npx tsc --noEmit`, `npx eslint --quiet src/utils/apiClient.ts src/utils/loadnavdata.ts`, and `npm run build` (`55/55` routes, exit code `0`).
+- **Delete Holiday Support (`DeleteHoliday`)** (`backend/SQL/Holiday_StoredProcedures.sql`, `backend/Model/HolidayDTO.cs`, `backend/Controllers/HolidayController.cs`, `frontend/src/components/HolidayCalendar.tsx`, `frontend/src/app/main/hr/holidays/page.tsx`):
+  - Added `[dbo].[DeleteHoliday]` (safely blocks deletion if the holiday falls inside a `FINALIZED`/`LOCKED` payroll period, clears `GP_HolidayImportItems.MatchedHolidayID`, deletes from `GP_Holidays`, and logs `DELETE_HOLIDAY` to `AuditTrail`).
+  - Added `POST /api/Holiday/DeleteHoliday` (`AccessID 4005`) and `DeleteHolidayRequest`.
+  - Added a **Delete** (`Trash2`) action button + confirmation modal in both the **Custom Holidays** table and the **HolidayCalendar** selected-date panel.
+  - Verified: `Holiday_StoredProcedures.sql` deployed to `GroupProject` (`ProcObjId = 1239727519`), `dotnet build --no-restore` (`0 Error(s)`), `npx tsc --noEmit`, `npx eslint --quiet src/components/HolidayCalendar.tsx src/app/main/hr/holidays/page.tsx`, and `npm run build` (`55/55` routes, exit code `0`).
+- **System UI Showcase & Figma-Style Documentation Wireframes** (`docs/wireframes/*.jpg`, `docs/wireframes/*.svg`, `system_ui_designs.html`):
+  - Generated 8 high-resolution (`1920×1140`) Figma-style wireframes in both `.jpg` (documentation-ready) and `.svg` (Figma-editable) covering Dashboard, Users & Security, Employee Registry, Holiday Management, Leave Workflow, Attendance & Corrections, Payroll & EPF/ETF, and Reports/Audit/System Settings (plus `00_login_wireframe.jpg`/`.svg` for `/login`).
+- **Hide Numbered Page Lines & Top-10 Search-Only User List** (`frontend/src/app/main/users/page.tsx`, `frontend/src/components/data/Pagination.tsx`):
+  - Removed `<Pagination>` from `/main/users` so it displays only the top 10 matching users with search/filter to find others.
+  - Replaced the numbered page-button list (`1 2 3 ...`) in shared `Pagination.tsx` with a compact `Page X of Y` label between prev/next arrows.
+  - Verified: `npx tsc --noEmit`, `npx eslint --quiet src/app/main/users/page.tsx src/components/data/Pagination.tsx`, and `npm run build` (`55/55` routes, exit code `0`).
+- **Explicit Search Button & Relevance-Ranked User Search (`/main/users`)** (`backend/SQL/Admin_Auth_Audit_StoredProcedures.sql`, `frontend/src/components/layout/PageToolbar.tsx`, `frontend/src/app/main/users/page.tsx`):
+  - Updated `dbo.getUserList` to also match `EPFNumber` and `ContactNumber` and rank exact (`0`), prefix (`1`), and partial (`2`) matches first.
+  - Added `onSearchSubmit` (Enter key) to `PageToolbar.tsx` and explicit **Search** + **Clear** buttons on `/main/users` alongside live search.
+  - Verified: `Admin_Auth_Audit_StoredProcedures.sql` deployed to `GroupProject` (`EXEC dbo.getUserList @SearchTerm = N'Perera', @PageNumber = 1, @PageSize = 10` returned 5 matching rows), `npx tsc --noEmit`, `npx eslint --quiet src/components/layout/PageToolbar.tsx src/app/main/users/page.tsx`, and `npm run build` (`55/55` routes, exit code `0`).
+- **User Search Popup Modal (`/main/users`)** (`frontend/src/app/main/users/page.tsx`):
+  - Clicking **Search** opens a **User Search** modal with a gradient header, keyword input (`>= 2` chars, Enter/button submit), **Ready to search** empty state, and a clickable top-10 closest-matches list (showing name, `@username`, email/NIC/contact, status, and **Edit** / row-click **User Inquiry** actions).
+- **Shared `RecordSearchDialog` Popup Across People & Inquiry Pages** (`frontend/src/components/dialogs/RecordSearchDialog.tsx`, `frontend/src/app/main/users/page.tsx`, `frontend/src/app/main/hr/employees/page.tsx`, `frontend/src/app/main/hr/leave-balances/page.tsx`, `frontend/src/app/main/admin/assign-roles/page.tsx`):
+  - Extracted reusable `RecordSearchDialog` + `rankSearchMatches` (exact → prefix → contains ranking, top 10 cap) and wired it into **Users** (User Inquiry / Edit), **Employees** (Employee Inquiry / Edit), **Employee Leave Balances** (filter / Adjust), and **Assign Roles** (filter user assignments).
+  - Verified: `npx tsc --noEmit`, `npx eslint --quiet` on all 5 files, and `npm run build` (`55/55` routes, exit code `0`).

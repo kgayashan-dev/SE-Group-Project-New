@@ -557,6 +557,7 @@ BEGIN
             [PasswordExpiryDays], [PasswordChangeReminderDays], [MinimumPasswordLength],
             [RequireUppercase], [RequireLowercase], [RequireNumber], [RequireSpecialCharacter],
             [PasswordHistoryCount], [TemporaryLockoutMinutes], [AllowPermanentLockout],
+            [RequireRecentAuthForSensitiveOps], [RecentAuthWindowMinutes],
             [IsActive], [CreatedDate], [CreatedBy], [UpdatedDate], [UpdatedBy]
         FROM [dbo].[GP_SecuritySettings]
         WHERE [SecuritySettingID] = @SecuritySettingID;
@@ -568,6 +569,7 @@ BEGIN
             [PasswordExpiryDays], [PasswordChangeReminderDays], [MinimumPasswordLength],
             [RequireUppercase], [RequireLowercase], [RequireNumber], [RequireSpecialCharacter],
             [PasswordHistoryCount], [TemporaryLockoutMinutes], [AllowPermanentLockout],
+            [RequireRecentAuthForSensitiveOps], [RecentAuthWindowMinutes],
             [IsActive], [CreatedDate], [CreatedBy], [UpdatedDate], [UpdatedBy]
         FROM [dbo].[GP_SecuritySettings]
         WHERE [IsActive] = 1;
@@ -594,9 +596,11 @@ CREATE OR ALTER PROCEDURE [dbo].[InsertOrUpdateSecuritySettings]
     @RequireNumber               BIT = 1,
     @RequireSpecialCharacter     BIT = 1,
     @PasswordHistoryCount        INT = 5,
-    @TemporaryLockoutMinutes     INT = 15,
-    @AllowPermanentLockout       BIT = 0,
-    @IsActive                    BIT = 1,
+    @TemporaryLockoutMinutes          INT = 15,
+    @AllowPermanentLockout            BIT = 0,
+    @RequireRecentAuthForSensitiveOps BIT = 1,
+    @RecentAuthWindowMinutes          INT = 15,
+    @IsActive                         BIT = 1,
     @RequestedBy                 VARCHAR(100),
     @IPAddress                   VARCHAR(50) = NULL,
     @UserAgent                   NVARCHAR(500) = NULL
@@ -630,6 +634,9 @@ BEGIN
     IF @TemporaryLockoutMinutes NOT BETWEEN 1 AND 1440
         THROW 58005, 'TemporaryLockoutMinutes must be between 1 and 1440 minutes.', 1;
 
+    IF @RecentAuthWindowMinutes NOT BETWEEN 1 AND 1440
+        THROW 58005, 'RecentAuthWindowMinutes must be between 1 and 1440 minutes.', 1;
+
     BEGIN TRANSACTION;
     BEGIN TRY
         IF @Action = 'I'
@@ -646,6 +653,7 @@ BEGIN
                 [PasswordChangeReminderDays], [MinimumPasswordLength], [RequireUppercase],
                 [RequireLowercase], [RequireNumber], [RequireSpecialCharacter],
                 [PasswordHistoryCount], [TemporaryLockoutMinutes], [AllowPermanentLockout],
+                [RequireRecentAuthForSensitiveOps], [RecentAuthWindowMinutes],
                 [IsActive], [CreatedDate], [CreatedBy], [UpdatedDate], [UpdatedBy]
             )
             VALUES (
@@ -653,6 +661,7 @@ BEGIN
                 @PasswordChangeReminderDays, @MinimumPasswordLength, @RequireUppercase,
                 @RequireLowercase, @RequireNumber, @RequireSpecialCharacter,
                 @PasswordHistoryCount, @TemporaryLockoutMinutes, @AllowPermanentLockout,
+                @RequireRecentAuthForSensitiveOps, @RecentAuthWindowMinutes,
                 @IsActive, SYSUTCDATETIME(), @RequestedBy, SYSUTCDATETIME(), @RequestedBy
             );
 
@@ -696,6 +705,8 @@ BEGIN
                 [PasswordHistoryCount]        = @PasswordHistoryCount,
                 [TemporaryLockoutMinutes]     = @TemporaryLockoutMinutes,
                 [AllowPermanentLockout]       = @AllowPermanentLockout,
+                [RequireRecentAuthForSensitiveOps] = @RequireRecentAuthForSensitiveOps,
+                [RecentAuthWindowMinutes]     = @RecentAuthWindowMinutes,
                 [IsActive]                    = @IsActive,
                 [UpdatedDate]                 = SYSUTCDATETIME(),
                 [UpdatedBy]                   = @RequestedBy

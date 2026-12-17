@@ -30,6 +30,7 @@ import {
   updateAdminNotificationSettings,
   fetchAdminNotificationTypes,
   updateNotificationTypeStatus,
+  updateNotificationTypePriority,
   updateNotificationChannels,
   fetchNotificationTemplate,
   updateNotificationTemplate,
@@ -159,7 +160,7 @@ export default function NotificationSettingsTab() {
     if (item.isMandatory) {
       setAlert({
         variant: "error",
-        message: `Mandatory notification '${item.notificationName}' cannot be deactivated. Required by organizational and security policy.`,
+        message: `'${item.notificationName}' is mandatory and cannot be turned off.`,
       });
       return;
     }
@@ -173,10 +174,39 @@ export default function NotificationSettingsTab() {
         );
         setAlert({
           variant: "success",
-          message: `Notification type '${item.notificationName}' ${newStatus ? "enabled" : "disabled"} globally.`,
+          message: `'${item.notificationName}' ${newStatus ? "enabled" : "disabled"}.`,
         });
       } else {
         setAlert({ variant: "error", message: res.message || "Failed to update notification type." });
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setAlert({ variant: "error", message: msg });
+    }
+  };
+
+  // Update Priority
+  const handleChangePriority = async (
+    item: AdminNotificationTypeItem,
+    newPriority: "LOW" | "NORMAL" | "HIGH" | "CRITICAL"
+  ) => {
+    if (item.defaultPriority === newPriority) return;
+    try {
+      const res = await updateNotificationTypePriority(item.notificationTypeId, newPriority);
+      if (res.success) {
+        setTypes((prev) =>
+          prev.map((t) =>
+            t.notificationTypeId === item.notificationTypeId
+              ? { ...t, defaultPriority: newPriority }
+              : t
+          )
+        );
+        setAlert({
+          variant: "success",
+          message: `Priority for '${item.notificationName}' set to ${newPriority}.`,
+        });
+      } else {
+        setAlert({ variant: "error", message: res.message || "Failed to update notification priority." });
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
@@ -194,7 +224,7 @@ export default function NotificationSettingsTab() {
     if (channel === "IN_APP" && item.isMandatory && !newVal) {
       setAlert({
         variant: "error",
-        message: `In-App channel for mandatory notification '${item.notificationName}' cannot be disabled.`,
+        message: `In-App alerts for '${item.notificationName}' cannot be turned off.`,
       });
       return;
     }
@@ -288,7 +318,7 @@ export default function NotificationSettingsTab() {
       if (!u.startsWith("/") || u.startsWith("javascript:") || u.startsWith("http://") || u.startsWith("https://")) {
         setAlert({
           variant: "error",
-          message: "Action URL must be a safe relative route starting with '/'. External links and scripts are forbidden.",
+          message: "Link must start with '/' (for example, /main/leave/my-requests).",
         });
         return;
       }
@@ -659,18 +689,31 @@ export default function NotificationSettingsTab() {
                       </span>
                     </td>
                     <td className="py-2.5 px-3">
-                      <span
+                      <select
+                        value={t.defaultPriority}
+                        onChange={(e) =>
+                          void handleChangePriority(
+                            t,
+                            e.target.value as "LOW" | "NORMAL" | "HIGH" | "CRITICAL"
+                          )
+                        }
+                        aria-label={`Priority for ${t.notificationName}`}
                         className={cn(
-                          "px-2 py-0.5 rounded text-[10px] font-bold",
+                          "rounded px-2 py-0.5 text-[10px] font-bold border cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/30",
                           t.defaultPriority === "CRITICAL"
-                            ? "bg-red-100 text-red-800"
+                            ? "bg-red-100 text-red-800 border-red-200"
                             : t.defaultPriority === "HIGH"
-                            ? "bg-amber-100 text-amber-800"
-                            : "bg-blue-100 text-blue-800"
+                            ? "bg-amber-100 text-amber-800 border-amber-200"
+                            : t.defaultPriority === "LOW"
+                            ? "bg-slate-100 text-slate-700 border-slate-200"
+                            : "bg-blue-100 text-blue-800 border-blue-200"
                         )}
                       >
-                        {t.defaultPriority}
-                      </span>
+                        <option value="LOW">LOW</option>
+                        <option value="NORMAL">NORMAL</option>
+                        <option value="HIGH">HIGH</option>
+                        <option value="CRITICAL">CRITICAL</option>
+                      </select>
                     </td>
                     <td className="py-2.5 px-3">
                       {t.isMandatory ? (

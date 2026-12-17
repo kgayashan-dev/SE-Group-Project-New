@@ -369,7 +369,7 @@
     const COMPLETED_MODULES = [
       { cat: "Auth & Admin", name: "Authentication, Session Binding & Outage Recovery", backend: "AuthController.cs, APIHelper.cs", route: "/login", status: "Completed" },
       { cat: "Auth & Admin", name: "Users, Roles, Role Access & User Overrides (RBAC)", backend: "AdminController.cs", route: "/main/users, /main/admin/*", status: "Completed" },
-      { cat: "HR Organization", name: "Employees (with Sri Lankan NIC -> DOB/Gender)", backend: "EmployeeController.cs", route: "/main/hr/employees", status: "Completed" },
+      { cat: "HR Organization", name: "Employees (with Sri Lankan NIC -> DOB/Gender, Auto EmployeeNo & Unique EPF)", backend: "EmployeeController.cs", route: "/main/hr/employees", status: "Completed" },
       { cat: "HR Organization", name: "Departments, Designations, Job Levels & Hierarchy", backend: "Department/Designation/JobLevel/HierarchyController.cs", route: "/main/hr/departments", status: "Completed" },
       { cat: "HR Organization", name: "Work Shifts & Employee Shift Assignments", backend: "WorkShiftController.cs, EmployeeShiftAssignmentController.cs", route: "/main/hr/work-shifts, /main/hr/shift-assignments", status: "Completed" },
       { cat: "HR Organization", name: "Holidays & Holiday Import", backend: "HolidayController.cs, HolidayImportController.cs", route: "/main/hr/holidays", status: "Completed" },
@@ -387,6 +387,7 @@
       { cat: "Payroll", name: "Payslips & PDF Generation", backend: "PayslipController.cs, PayslipService.cs", route: "/main/payroll/payslips", status: "Completed" },
       { cat: "Payroll", name: "Automatic EPF (8%/12%) & ETF (3%) Calculation & Reconciliation", backend: "PayrollProcessingController.cs, PayrollSettingsController.cs, SalaryComponentController.cs", route: "/main/payroll/settings, /main/payroll/process, /main/payroll/payslips", status: "Completed" },
       { cat: "Platform & Docs", name: "Design System Consistency (Buttons & Central Color Tokens)", backend: "tokens.ts, globals.css, button.tsx", route: "Shared UI + Domain Pages", status: "Completed" },
+      { cat: "Platform & Docs", name: "SQL Repository Audit, Archive Manifest & Deployment Guide", backend: "backend/SQL/DEPLOYMENT_GUIDE.md, Archive/MANIFEST.md", route: "backend/SQL/*", status: "Completed" },
       { cat: "Reporting & Audit", name: "Enterprise Reports Portal (PDF / Excel / CSV)", backend: "EnterpriseReportsController.cs, ReportExportService.cs", route: "/main/reports, /main/reports/*, /main/my-reports", status: "Completed" },
       { cat: "Reporting & Audit", name: "Unified Audit Trail & Error Logs (IST + PDF/Excel/CSV)", backend: "AuditController.cs, AuditTrailService.cs", route: "/main/audit (/reports/audit redirects)", status: "Completed" },
       { cat: "Platform & Docs", name: "Real-Time Notifications (SignalR + Outbox), Settings & Dashboard", backend: "NotificationController.cs, SystemSettingsController.cs, DashboardController.cs", route: "/main/notifications, /main/settings, /main/dashboard", status: "Completed" },

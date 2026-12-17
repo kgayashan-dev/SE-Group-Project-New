@@ -7,6 +7,7 @@ import {
   UserCheck,
   UserPlus,
   Shield,
+  Search,
 } from "lucide-react";
 import { getApiBaseUrl } from "@/app/login/action";
 import { getInitials } from "@/utils/auth";
@@ -21,6 +22,8 @@ import { useAppToast } from "@/Contexts/ToastContext";
 import StatusBadge from "@/components/feedback/StatusBadge";
 import DataTable, { ColumnDef } from "@/components/data/DataTable";
 import FormDialog from "@/components/dialogs/FormDialog";
+import RecordSearchDialog, { rankSearchMatches } from "@/components/dialogs/RecordSearchDialog";
+import { PrimaryButton, SecondaryButton } from "@/components/ui/button";
 import FormField from "@/components/forms/FormField";
 import { normalizeApiError } from "@/utils/error";
 import { formatDisplayDate } from "@/utils/datetime";
@@ -89,6 +92,7 @@ export default function AssignRolesPage() {
   const [loading, setLoading] = useState(true);
   const [selectedRoleFilter, setSelectedRoleFilter] = useState<string>("ALL");
   const [searchTerm, setSearchTerm] = useState("");
+  const [searchModalOpen, setSearchModalOpen] = useState(false);
   const [statusFilter, setStatusFilter] = useState("ALL");
   const toast = useAppToast();
   const setMessage = useCallback((val: { text: string; type: "success" | "error" } | null) => {
@@ -177,7 +181,7 @@ export default function AssignRolesPage() {
           userTitleDescription: u.UserTitleDescription ?? u.userTitleDescription ?? u.TitleName ?? u.titleName ?? "",
           email: u.Email ?? u.email ?? "",
           contactNumber: u.ContactNumber ?? u.contactNumber ?? "",
-          isActive: u.IsActive ?? u.isActive ?? 1,
+          isActive: Number(u.IsActive ?? u.isActive ?? 1) === 1 || u.IsActive === true || u.isActive === true,
           addedBy: u.AddedBy ?? u.addedBy ?? "",
           addedDate: u.AddedDate ?? u.addedDate ?? "",
           updatedBy: u.UpdatedBy ?? u.updatedBy ?? "",
@@ -484,11 +488,29 @@ export default function AssignRolesPage() {
         <PageToolbar
           searchValue={searchTerm}
           onSearchChange={setSearchTerm}
+          onSearchSubmit={() => setSearchModalOpen(true)}
           searchPlaceholder="Search by username, full name, role or email..."
           count={{ current: filteredAssignments.length, total: roleWiseUsers.length }}
           countLabel="assignments"
           filters={
             <div className="flex flex-wrap items-center gap-2">
+              <PrimaryButton
+                type="button"
+                size="sm"
+                onClick={() => setSearchModalOpen(true)}
+              >
+                <Search className="w-3.5 h-3.5 mr-1" />
+                <span>Search</span>
+              </PrimaryButton>
+              {searchTerm.trim() && (
+                <SecondaryButton
+                  type="button"
+                  size="sm"
+                  onClick={() => setSearchTerm("")}
+                >
+                  Clear
+                </SecondaryButton>
+              )}
               <div className="w-[180px]">
                 <SmartSelect
                   mode="auto"
@@ -577,6 +599,43 @@ export default function AssignRolesPage() {
             </FormField>
           </div>
         </FormDialog>
+
+        <RecordSearchDialog<RoleWiseUserItem>
+          open={searchModalOpen}
+          onOpenChange={setSearchModalOpen}
+          title="Role Assignment Search"
+          subtitle="Search and select a user role assignment"
+          placeholder="Search by username, full name, role, or email..."
+          readyDescription="Enter a username, full name, role, or email to start searching."
+          itemLabel="assignments"
+          initialQuery={searchTerm.trim()}
+          onSearch={async (q) =>
+            rankSearchMatches(
+              roleWiseUsers,
+              q,
+              (item) => [
+                item.userName || item.UserName,
+                item.displayName || item.DisplayName,
+                item.fullName || item.FullName,
+                item.roleName || item.RoleName,
+                item.email || item.Email,
+                item.contactNumber || item.ContactNumber,
+              ],
+              10
+            )
+          }
+          getKey={(item, idx) => `role-search-${item.roleID ?? "r"}-${item.userID ?? idx}-${idx}`}
+          getTitle={(item) => item.displayName || item.DisplayName || item.fullName || item.FullName || item.userName || item.UserName}
+          getCode={(item) => `@${item.userName || item.UserName} · ${item.roleName || item.RoleName}`}
+          getSubtitle={(item) => [item.email || item.Email, item.contactNumber || item.ContactNumber].filter(Boolean).join(" • ") || "No contact details"}
+          getStatus={(item) => ({
+            status: Boolean(item.isActive ?? item.IsActive) ? "success" : "neutral",
+            label: Boolean(item.isActive ?? item.IsActive) ? "Active" : "Inactive",
+          })}
+          onSelect={(item) => {
+            setSearchTerm(item.userName || item.UserName || "");
+          }}
+        />
       </PageShell>
     </AuthGuardAccess>
   );

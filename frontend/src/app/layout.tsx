@@ -6,8 +6,8 @@ import "./globals.css";
 import { AppToastProvider } from "@/Contexts/ToastContext";
 
 export const metadata: Metadata = {
-  title: "Group Project",
-  description: "Group Project Management System",
+  title: "HR and Payroll Suite",
+  description: "HR and Payroll Management System",
 };
 
 // Renders the root layout interface and coordinates its data and user interactions.

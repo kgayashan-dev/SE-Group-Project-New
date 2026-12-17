@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 export interface PageToolbarProps {
   searchValue?: string;
   onSearchChange?: (val: string) => void;
+  onSearchSubmit?: () => void;
   searchPlaceholder?: string;
   filters?: React.ReactNode;
   actions?: React.ReactNode;
@@ -21,6 +22,7 @@ export interface PageToolbarProps {
 export function PageToolbar({
   searchValue,
   onSearchChange,
+  onSearchSubmit,
   searchPlaceholder = "Search...",
   filters,
   actions,
@@ -54,6 +56,12 @@ export function PageToolbar({
               type="text"
               value={searchValue || ""}
               onChange={(e) => onSearchChange(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && onSearchSubmit) {
+                  e.preventDefault();
+                  onSearchSubmit();
+                }
+              }}
               placeholder={searchPlaceholder}
               className="w-full h-8 pl-8 pr-7 text-xs bg-slate-50 hover:bg-white focus:bg-white border border-slate-200 focus:border-blue-500 rounded-md outline-none transition-colors"
             />
