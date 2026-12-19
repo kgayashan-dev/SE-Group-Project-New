@@ -33,3 +33,38 @@ Do **not** run destructive drops. Apply these idempotent scripts in order on `Gr
 4. `PayrollProcessing_Table_Setup.sql` & `PayrollProcessing_StoredProcedures.sql` (adds EPF/ETF snapshot columns, calculation logic, readiness checks, and `dbo.GetEpfEtfContributionReport`)
 5. `Payslip_StoredProcedures.sql` (exposes EPF/ETF snapshot & membership fields on payslips)
 6. Verify with `dotnet run -- --deploy-verify-salarycomponents`, `--deploy-verify-payrollsettings`, `--deploy-verify-payrollprocessing`, `--deploy-verify-payslips`.
+
+---
+
+## 4. Recent Changes To Apply On Every Machine (December 2026)
+Run these idempotent scripts on each database (take a backup first):
+1. `SystemSettings_Table_Setup.sql` → `SystemSettings_StoredProcedures.sql` → `SystemSettings_Seed.sql` (adds step-up re-authentication columns `RequireRecentAuthForSensitiveOps` / `RecentAuthWindowMinutes`; without them `/main/settings` shows "A database error occurred while processing system settings").
+2. `Admin_Auth_Audit_StoredProcedures.sql`:
+   - cleans up duplicate active roles in `GP_RoleWiseUsers` and creates `IX_GP_RoleWiseUsers_OneActiveRolePerUser` (one active role per user);
+   - makes `InsertOrUpdateRoleWiseUsers` transactional;
+   - points `GetUserRoles` / `GrantOrRevokeRoleWiseMenuAccess` at `dbo.RoleWiseMenuAccess`.
+3. `Designation_Table_Setup.sql` (makes legacy `DesignationTitle` nullable).
+
+## 5. RBAC Table Naming: `RoleWiseMenuAccess` vs `GP_RoleWiseMenuAccess`
+- `dbo.RoleWiseMenuAccess` is the **only physical table**. `dbo.GP_RoleWiseMenuAccess` is a **view** over it, kept so older scripts still work.
+- If a machine has `GP_RoleWiseMenuAccess` as a separate **table** (it will show up as an extra table in `sys.tables`), merge it once and replace it with the view:
+
+```sql
+IF OBJECT_ID(N'[dbo].[GP_RoleWiseMenuAccess]', N'U') IS NOT NULL
+   AND OBJECT_ID(N'[dbo].[RoleWiseMenuAccess]', N'U') IS NOT NULL
+BEGIN
+    INSERT INTO [dbo].[RoleWiseMenuAccess] ([RoleID], [AccessID], [IsActive], [AddedBy], [AddedDate])
+    SELECT g.[RoleID], g.[AccessID], g.[IsActive], g.[AddedBy], g.[AddedDate]
+    FROM [dbo].[GP_RoleWiseMenuAccess] g
+    WHERE NOT EXISTS (SELECT 1 FROM [dbo].[RoleWiseMenuAccess] r
+                      WHERE r.[RoleID] = g.[RoleID] AND r.[AccessID] = g.[AccessID]);
+    DROP TABLE [dbo].[GP_RoleWiseMenuAccess];
+END
+GO
+IF OBJECT_ID(N'[dbo].[GP_RoleWiseMenuAccess]', N'U') IS NULL
+   AND OBJECT_ID(N'[dbo].[RoleWiseMenuAccess]', N'U') IS NOT NULL
+    EXEC(N'CREATE OR ALTER VIEW [dbo].[GP_RoleWiseMenuAccess] AS SELECT * FROM [dbo].[RoleWiseMenuAccess];');
+GO
+```
+
+To compare two machines, run `SELECT name, type_desc FROM sys.objects WHERE type IN ('U','V') ORDER BY name;` on both and diff the lists.

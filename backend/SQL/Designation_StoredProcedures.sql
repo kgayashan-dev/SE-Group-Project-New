@@ -470,19 +470,8 @@ GO
 PRINT 'Created stored procedure: [dbo].[GetActiveDesignationLookup]';
 GO
 
--- ============================================================================
--- 5. [dbo].[GetDesignationLookup] (Compatibility Alias)
--- ============================================================================
-CREATE OR ALTER PROCEDURE [dbo].[GetDesignationLookup]
-(
-    @DepartmentID INT = NULL
-)
-AS
-BEGIN
-    SET NOCOUNT ON;
-    EXEC [dbo].[GetActiveDesignationLookup] @DepartmentID = @DepartmentID, @JobLevelID = NULL;
-END
-GO
+-- [dbo].[GetDesignationLookup] is authoritatively maintained in Employee_StoredProcedures.sql.
+
 PRINT 'Created/Updated compatibility alias: [dbo].[GetDesignationLookup]';
 GO
 

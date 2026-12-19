@@ -1,6 +1,6 @@
 # SE-Group-Project — Gemini Project Context and Engineering Rules
 
-> Last refreshed on **November 22, 2026**. **Cryptographic Session Binding & Fixation Protection** (`SessionGuard.cs`, single canonical binding cookie `.GroupProject.Bind` for local HTTP development / `__Host-GroupProject.Bind` for HTTPS/production with SHA-256 binary hash validation and constant-time comparison in `dbo.GP_UserSessions`), **Cross-Tab Authentication Synchronization** (`src/utils/authSync.ts`, `BroadcastChannel("group-project-auth")` with fallback, authoritative `WhoAmI` re-sync, 2000ms focus debounce), **Notification Recipient Isolation & Authoritative User Context** (rejection of client-supplied IDs, scoped SignalR user channels), **Top-Centre Popup Notification & Toast Architecture** (`AppToastProvider`, `AppToastViewport`, 34 application pages migrated), and **Quality Gate Stabilization** (100 backend warnings [0 in security], 49 frontend ESLint warnings [0 in security/toast], all 4 test suites at 100% pass) are fully stabilized and verified. Local Git repository is on branch `main` at commit `8c95ba8` (up to date with `origin/main`), with working tree stabilization fixes ready for review. Full reporting foundation built with QuestPDF and ClosedXML. Full frontend pre-flight preview modal drawer, active corporate policy banner, readiness filters, and "Process Ready Only" execution at `/main/payroll/process`. Next candidate target: **Leave Balance Accrual & Rollover Engine** or **Payroll Tax & Statutory Submission Reports**.
+> **Latest update: December 19, 2026 — see section 97 (single active role per user, payroll readiness access, Payroll Settings UI, API comments, schedule docs).** Earlier refresh: **November 22, 2026**. **Cryptographic Session Binding & Fixation Protection** (`SessionGuard.cs`, single canonical binding cookie `.GroupProject.Bind` for local HTTP development / `__Host-GroupProject.Bind` for HTTPS/production with SHA-256 binary hash validation and constant-time comparison in `dbo.GP_UserSessions`), **Cross-Tab Authentication Synchronization** (`src/utils/authSync.ts`, `BroadcastChannel("group-project-auth")` with fallback, authoritative `WhoAmI` re-sync, 2000ms focus debounce), **Notification Recipient Isolation & Authoritative User Context** (rejection of client-supplied IDs, scoped SignalR user channels), **Top-Centre Popup Notification & Toast Architecture** (`AppToastProvider`, `AppToastViewport`, 34 application pages migrated), and **Quality Gate Stabilization** (100 backend warnings [0 in security], 49 frontend ESLint warnings [0 in security/toast], all 4 test suites at 100% pass) are fully stabilized and verified. Local Git repository is on branch `main` at commit `8c95ba8` (up to date with `origin/main`), with working tree stabilization fixes ready for review. Full reporting foundation built with QuestPDF and ClosedXML. Full frontend pre-flight preview modal drawer, active corporate policy banner, readiness filters, and "Process Ready Only" execution at `/main/payroll/process`. Next candidate target: **Leave Balance Accrual & Rollover Engine** or **Payroll Tax & Statutory Submission Reports**.
 
 This file is the persistent project context for Gemini. Read it completely before planning, reviewing, or changing this repository. Re-check the actual source code and database metadata before every implementation because this document describes the intended architecture but the repository and live database remain the final source of truth.
 
@@ -6554,3 +6554,46 @@ An audit across all frontend and backend modules identified the exact sources of
 - **Shared `RecordSearchDialog` Popup Across People & Inquiry Pages** (`frontend/src/components/dialogs/RecordSearchDialog.tsx`, `frontend/src/app/main/users/page.tsx`, `frontend/src/app/main/hr/employees/page.tsx`, `frontend/src/app/main/hr/leave-balances/page.tsx`, `frontend/src/app/main/admin/assign-roles/page.tsx`):
   - Extracted reusable `RecordSearchDialog` + `rankSearchMatches` (exact → prefix → contains ranking, top 10 cap) and wired it into **Users** (User Inquiry / Edit), **Employees** (Employee Inquiry / Edit), **Employee Leave Balances** (filter / Adjust), and **Assign Roles** (filter user assignments).
   - Verified: `npx tsc --noEmit`, `npx eslint --quiet` on all 5 files, and `npm run build` (`55/55` routes, exit code `0`).
+
+
+## 97. RBAC Single Active Role, Payroll Readiness Access, Payroll Settings UI, API Comments & Project Schedule Docs (December 13–19, 2026)
+
+### 97.1 One Active Role Per User (`/main/admin/assign-roles`)
+- **Rule**: Each login account holds **one active primary role** at a time. Extra permissions for a single person are granted through **User Overrides** (`GP_UserSpecificAccess`, `/main/admin/user-access`); recurring combined duties should use a dedicated combined role.
+- **SQL** (`backend/SQL/Admin_Auth_Audit_StoredProcedures.sql`):
+  - Idempotent cleanup deactivates older duplicate active rows in `dbo.GP_RoleWiseUsers` (keeps the most recently updated role).
+  - Filtered unique index `IX_GP_RoleWiseUsers_OneActiveRolePerUser` on `GP_RoleWiseUsers(UserID) WHERE IsActive = 1` makes SQL Server reject a second active role.
+  - `dbo.InsertOrUpdateRoleWiseUsers` now runs in a transaction (`SET XACT_ABORT ON`, `TRY/CATCH`, rollback) and writes `Activated` / `Deactivated` audit narration.
+  - New-user default `Standard User` assignment now runs only when the user has no active role, and re-activates an existing inactive row instead of inserting a duplicate.
+- **UI** (`frontend/src/app/main/admin/assign-roles/page.tsx`): status filter defaults to **Active**, each row has **Change Role** + **Activate/Deactivate**, and the dialog warns when saving will replace the user's current active role (sessions are revoked so the new role applies at next sign-in).
+- `dbo.RoleWiseMenuAccess` is the **physical RBAC table**; `dbo.GP_RoleWiseMenuAccess` is a **compatibility `VIEW`** over it (`SELECT * FROM dbo.RoleWiseMenuAccess`). Stored procedures `GetUserRoles` and `GrantOrRevokeRoleWiseMenuAccess` were aligned to `RoleWiseMenuAccess`. A database that still has `GP_RoleWiseMenuAccess` as a separate physical table should merge it into `RoleWiseMenuAccess` and replace it with the view (see `backend/SQL/DEPLOYMENT_GUIDE.md`).
+
+### 97.2 Payroll Readiness Access Split
+- `backend/Controllers/PayrollSettingsController.cs`: `GET /api/PayrollSettings/active` and `GET /api/PayrollSettings/readiness` accept **either** `7006` (Payroll Settings) **or** `7001` (Payroll Processing) so payroll operators can pass the read-only readiness check. All other Payroll Settings endpoints still require `7006` (segregation of duties: operators cannot edit overtime, EPF/ETF, or leave-deduction policy).
+
+### 97.3 Admin User Save & Designations
+- `backend/Controllers/AdminController.cs` (`InsertOrUpdate_User`): editing **your own** profile no longer revokes your sessions unless the change is security-sensitive (password, lockout, permanent lock). Editing other users still revokes their sessions.
+- `backend/SQL/Designation_Table_Setup.sql`: legacy `DesignationTitle` column is forced nullable on `dbo.GP_Designations`.
+
+### 97.4 Payroll Settings Page Simplification (`/main/payroll/settings`)
+- Replaced the separate readiness card and four-tile "Active Policy Parameters" card with **one compact active-policy strip** (policy name, code, Ready/Action Needed, effective dates, Inspect / Edit Active / Calculate Payroll, plus a one-line summary of daily hours, overtime, unpaid leave, and missing-attendance rules).
+- Simplified the policy table to single-line cells (Policy, Effective, Hours, Overtime, Unpaid Leave, Missing Att., Status, Actions), removed the forced `min-w-[960px]`, and added an "Untitled Draft" fallback.
+- 40 frontend pages received consistent header/layout cleanups in the same commit (`670dfb4`).
+
+### 97.5 Operations & Environment Notes
+- Backend `SqlException (error: 40)` / "Login failed" at startup means the SQL Server Docker container (`mssql-container`, port `1433`) is stopped: run `docker start mssql-container`, then restart `dotnet run`.
+- "Database error occurred while processing system settings" on `/main/settings` means `SystemSettings_Table_Setup.sql` and `SystemSettings_StoredProcedures.sql` were not yet run (they add `RequireRecentAuthForSensitiveOps` / `RecentAuthWindowMinutes` to `GP_SecuritySettings`).
+- Table counts can differ between machines: this database has **59 physical tables + the `GP_RoleWiseMenuAccess` view**; a machine that shows 60 either has `GP_RoleWiseMenuAccess` as a physical table or an `__EFMigrationsHistory` table.
+- Application font: **Geist Sans / Geist Mono**, bundled locally through the `geist` npm package (`layout.tsx`, `globals.css`) — no external font network calls.
+
+### 97.6 API Endpoint Comments
+- All **265** API endpoints across the **35** controllers in `backend/Controllers/` now have a comment describing what they do. The previously uncommented 21 endpoints (`DashboardController`, `PayslipController`, `NotificationAdminController`, `SystemSettingsController`) received plain-English comments. Keep this rule: **every new endpoint gets a short, plain-language comment explaining the business scenario.**
+
+### 97.7 Project Schedule & Network Diagram Documents (`docs/`)
+- `Project_Time_Management_HR_Payroll.xlsx` (+ `_Completed.xlsx` copy): 10-sheet SC555 schedule workbook adapted to this system — prospective baseline `04-Jan-2027` to `31-Mar-2027` (63 working days), 59 activities + 11 milestones, formula-driven CPM/PERT/Gantt, completed `7_CPM_Student_Sheet`. Current stage assumption: UI/UX (Wave 1).
+- `HR_System_CPM_Schedule_Table.xlsx`: 12-activity CPM table (critical path `A1 → A2 → A4 → A5 → A9 → A11 → A12`).
+- `HR_Payroll_Network_Diagram_PDM.jpg`, `HR_System_Activity_Sequence_Diagram.jpg`, `Activity_Sequence_CPM_Diagram.jpg`: PDM network / activity-sequence diagrams.
+- `docs/wireframes/`: Figma-style wireframes (`.jpg` + editable `.svg`).
+
+### 97.8 Repositories
+- `SE-Group-Project` is the default working folder; `SE-Group-Project-New` (`/Users/gayashangma/Documents/GitHub_Personal/SE-Group-Project-New`) receives a synced copy once work is complete (last sync commit `0449c09`; both folders were identical in tracked files).

@@ -220,25 +220,8 @@ GO
 PRINT '  + Created stored procedure: [dbo].[GetReport_EmployeeLeaveBalance]';
 GO
 
--- Reconcile dbo.GetReport_EmployeeLeaveBalances for backward compatibility with existing tests
-CREATE OR ALTER PROCEDURE [dbo].[GetReport_EmployeeLeaveBalances]
-    @LoginID          NVARCHAR(100),
-    @RequestedScope   NVARCHAR(50) = 'ORGANIZATION',
-    @Year             INT          = NULL,
-    @DepartmentID     INT          = NULL,
-    @LeaveTypeID      INT          = NULL
-AS
-BEGIN
-    SET NOCOUNT ON;
-    EXEC [dbo].[GetReport_EmployeeLeaveBalance]
-        @LoginID = @LoginID,
-        @RequestedScope = @RequestedScope,
-        @Year = @Year,
-        @DepartmentID = @DepartmentID,
-        @EmployeeID = NULL,
-        @LeaveTypeID = @LeaveTypeID;
-END;
-GO
+-- [dbo].[GetReport_EmployeeLeaveBalances] is authoritatively maintained in Enterprise_Reporting_StoredProcedures.sql.
+
 PRINT '  * Reconciled alias procedure: [dbo].[GetReport_EmployeeLeaveBalances]';
 GO
 

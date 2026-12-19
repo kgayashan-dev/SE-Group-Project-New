@@ -1,43 +1,41 @@
 # Session Handoff — `SE-Group-Project`
 
-> Last updated: December 17, 2026 (`main` at `fced998`)
+> Last updated: December 19, 2026 (`main` at `f307a19`; `SE-Group-Project-New` synced at `0449c09`)
 
 ## 1. Local Environment & Setup Gotchas
 
-- **Docker DB:** `mcr.microsoft.com/mssql/server:2022-latest` (`--platform linux/amd64` with Rosetta enabled on Apple Silicon), port `1433:1433`, volume `gp_mssql2022_data`, database `GroupProject` (`60` tables, `266` stored procedures, `22` views).
-- **`sqlcmd` TLS Fix:** Export `GODEBUG=x509negativeserial=1` before running `sqlcmd` (and wrap passwords in single quotes `'...'` in `zsh`).
-- **Backend (`.NET 8`, `:5038`):** Store `ConnectionStrings:DefaultConnection` in `dotnet user-secrets` (note: in `Development`, `dotnet user-secrets` overrides `appsettings.json`).
-  - If VS Code C# Dev Kit throws `MSB4062` (`System.Runtime, Version=10.0.0.0`), run:
-    ```bash
-    dotnet build -p:CustomAfterMicrosoftCommonTargets= -p:EnableProjectDataOnBuild=false && dotnet run --no-build
-    ```
-    or run `dotnet run` in the regular macOS Terminal app.
-- **Frontend (`Next.js 16`, `:3000`):** Set `NEXT_PUBLIC_API_URL=http://localhost:5038` in `frontend/.env.local`. Open `http://localhost:3000` (using a LAN IP like `192.168.x.x:3000` requires adding it to `Cors:AllowedOrigins` in `backend/appsettings.json`).
-- **DataGrip:** Driver `Microsoft SQL Server`, `trustServerCertificate=true` in **Advanced**, then select `GroupProject` → `dbo`.
+- **Docker DB:** container `mssql-container` (`mcr.microsoft.com/mssql/server`), port `1433:1433`, database `GroupProject` (**59 tables + the `GP_RoleWiseMenuAccess` view**, 266 stored procedures). If the backend logs `Could not open a connection to SQL Server` or `Login failed`, run `docker start mssql-container` and wait a few seconds before restarting `dotnet run`.
+- **`sqlcmd` inside Docker:** `docker exec mssql-container /opt/mssql-tools*/bin/sqlcmd -S localhost -U sa -P '<password>' -C -d GroupProject ...` (take the password from your local secrets; do not commit it).
+- **Backend (`.NET 8`, `:5038`):** keep `ConnectionStrings:DefaultConnection` in `dotnet user-secrets` (in `Development` it overrides `appsettings.json`).
+  - If VS Code C# Dev Kit throws `MSB4062`, run `dotnet build -p:CustomAfterMicrosoftCommonTargets= -p:EnableProjectDataOnBuild=false && dotnet run --no-build`, or run `dotnet run` in the macOS Terminal app.
+- **Frontend (`Next.js 16`, `:3000`):** `NEXT_PUBLIC_API_URL=http://localhost:5038` in `frontend/.env.local`. A LAN address such as `192.168.x.x:3000` must be listed in `Cors:AllowedOrigins` in `backend/appsettings.json`.
+- **DataGrip:** driver `Microsoft SQL Server`, enable `trustServerCertificate=true`, then open `GroupProject` → `dbo`.
+- **Font:** Geist Sans / Geist Mono from the local `geist` npm package (works offline).
 
----
+## 2. Two Project Folders
 
-## 2. Changes Completed & Pushed (`d8212fd`, `fced998`)
+- `/Users/gayashangma/Documents/GitHub/SE-Group-Project` — **default working folder**.
+- `/Users/gayashangma/Documents/GitHub_Personal/SE-Group-Project-New` — synced copy, updated when a piece of work is finished. Last check: identical tracked files (only the untracked `docs/HR_System_CPM_Schedule_Table.pdf` exists in the default folder).
 
-- **Configurable Step-Up Re-authentication:**
-  - Added `RequireRecentAuthForSensitiveOps` and `RecentAuthWindowMinutes` to `GP_SecuritySettings` (`backend/SQL/SystemSettings_Table_Setup.sql`, `backend/SQL/SystemSettings_StoredProcedures.sql`).
-  - Wired `APIHelper.ValidateRecentAuthentication` with a 30s policy cache + `InvalidateSecurityPolicyCache()`, DTOs, and `SystemSettingsController` (`allowPolicyBypass: false` when updating Security Policies).
-  - Added the **Step-Up Re-authentication** toggle and window input in `frontend/src/app/main/settings/page.tsx` (**Settings → Security Policies**).
-- **User Overrides UI (`frontend/src/app/main/admin/user-access/page.tsx`):**
-  - Redesigned to match `admin/role-access/page.tsx` (4-card KPI bar, unified filter toolbar, dual-pane Available/Denied vs Active/Assigned tables with bulk Grant/Revoke).
-- **User-Override Revoke Fix (`backend/SQL/Admin_Auth_Audit_StoredProcedures.sql`):**
-  - Updated `dbo.InsertOrDelete_UserSpecificAccess` (`@Action = 'D'`) to `INSERT` an explicit `IsActive = 0` denial override when no row exists yet.
-- **Single Active Role Enforcement (`backend/SQL/Admin_Auth_Audit_StoredProcedures.sql`, `frontend/src/app/main/admin/assign-roles/page.tsx`):**
-  - Updated `dbo.InsertOrUpdateRoleWiseUsers` to deactivate previous active roles for `@UserID` when `@IsActive = 1`.
-  - Fixed `isActive` boolean normalization in `assign-roles/page.tsx` so active assignments display properly instead of showing `Inactive`.
-- **User/Employee Registration & NIC Autofill (`frontend/src/app/main/users/page.tsx`, `frontend/src/app/main/hr/employees/page.tsx`):**
-  - Defaulted `createEmployeeProfile` to `true`, added `employmentType: "Full-Time"`, and parsed NIC DOB/Gender on **Add User**.
-  - Fixed `handleUserSelect` in `hr/employees/page.tsx` to auto-fill `dateOfBirth` and `gender` from `matched.NIC`.
+## 3. Changes Completed & Pushed
 
----
+- **Step-up re-authentication, User Overrides UI, NIC autofill, single active role** (`d8212fd`, `fced998`) — see `GEMINI.md` sections 96–97.
+- **One active role per user** (`5df3f30`): cleanup + filtered unique index `IX_GP_RoleWiseUsers_OneActiveRolePerUser`, transactional `InsertOrUpdateRoleWiseUsers`, **Change Role** button and replacement notice on `/main/admin/assign-roles` (defaults to Active).
+- **Payroll readiness access** (`5df3f30`): `Calculate Payroll` (`7001`) can read `PayrollSettings/active` and `/readiness`; editing settings still needs `7006`.
+- **RBAC table alignment** (`510b2ef`): `GetUserRoles` and `GrantOrRevokeRoleWiseMenuAccess` use `dbo.RoleWiseMenuAccess`.
+- **Self-session fix + nullable `DesignationTitle`** (`04ca1bd`).
+- **Payroll Settings page simplification + 40 frontend layout updates** (`670dfb4`).
+- **API comments** (`f307a19`): all 265 endpoints in 35 controllers now have a plain-English comment. Keep adding one for every new endpoint.
+- **Schedule & diagrams** (`7f42c96`): `docs/Project_Time_Management_HR_Payroll*.xlsx`, `HR_System_CPM_Schedule_Table.xlsx`, PDM / activity-sequence diagrams.
 
-## 3. Schema & Database Notes
+## 4. Schema & Database Notes
 
 - `GP_Employees.LoginID` links to `GP_Users.LoginID` (`GP_Employees.UserID` and `GP_Employees.FullName` are unused legacy columns).
-- Active RBAC stored procedures (`GetRoleWiseMenuAccess`, `InsertOrUpdateRoleWiseMenuAccess`, `AccessValidate`) read/write `dbo.RoleWiseMenuAccess` (not `dbo.GP_RoleWiseMenuAccess`).
-- Employee documents (`POST /api/Employee/{employeeId}/documents`) require an existing `EmployeeID` and are attached after saving the employee profile (stored under `backend/App_Data/EmployeeDocuments/`).
+- `dbo.RoleWiseMenuAccess` is the physical RBAC table; `dbo.GP_RoleWiseMenuAccess` is a compatibility view. A machine that shows one extra table likely has it as a physical table or has `__EFMigrationsHistory` — see `backend/SQL/DEPLOYMENT_GUIDE.md` section 5.
+- Employee documents (`POST /api/Employee/{employeeId}/documents`) need an existing `EmployeeID` and are stored under `backend/App_Data/EmployeeDocuments/`.
+
+## 5. Open Items / Next Candidates
+
+- Run `Admin_Auth_Audit_StoredProcedures.sql` on the other Mac so its duplicate active roles are cleaned up and the unique index is created.
+- Optional cleanups: move the repeated `HandleSqlException` / `ValidateAccess` helpers into a shared base controller; remove 3 local `formatDate` wrappers in the frontend.
+- Next feature candidates: Leave Balance Accrual & Rollover Engine, Payroll Tax & Statutory Submission Reports.
