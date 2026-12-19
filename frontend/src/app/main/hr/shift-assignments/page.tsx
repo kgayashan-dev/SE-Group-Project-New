@@ -323,7 +323,7 @@ export default function EmployeeShiftAssignmentsPage() {
     async function loadPayrollPeriods() {
       try {
         const baseUrl = await getApiBaseUrl();
-        const res = await fetch(`${baseUrl}/api/PayrollProcessing/GetPeriods`, {
+        const res = await fetch(`${baseUrl}/api/PayrollProcessing/GetProcessingPeriods`, {
           headers: getAuthHeaders(),
           credentials: "include",
           cache: "no-store",
