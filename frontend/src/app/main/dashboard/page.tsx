@@ -45,7 +45,7 @@ import {
   DashboardUpcomingLeave,
   DashboardHoliday,
 } from "@/utils/dashboard";
-
+/** Renders the dashboard page interface and coordinates its page-level state and interactions. */
 export default function DashboardPage() {
   const [user, setUser] = useState<UserProfile | null>(() => getStoredUser());
   const [currentTime, setCurrentTime] = useState<string>(() =>
@@ -83,8 +83,11 @@ export default function DashboardPage() {
     }
   }, []);
 
+
+  // Auto-refresh dashboard data and update current time every second
   useEffect(() => {
     let ignore = false;
+    /** Runs the load logic used by this page. */
     const load = async () => {
       if (!ignore) {
         await fetchData();
@@ -120,6 +123,7 @@ export default function DashboardPage() {
     return "Employee Self-Service & Workspace Dashboard";
   };
 
+  /** Chooses the dashboard subtitle that matches the signed-in user's role. */
   const getDashboardSubtitle = () => {
     if (dashboardData?.adminScope)
       return "System security, user governance, notification telemetry & operational audit metrics";
@@ -164,7 +168,9 @@ export default function DashboardPage() {
   const adminScope = dashboardData?.adminScope;
 
   return (
+    /* Restricts this page to users with the required access permission. */
     <AuthGuardAccess requiredPermission={ACCESS_ID.DASHBOARD}>
+      {/* Provides the shared page layout, spacing, and responsive structure. */}
       <PageShell className="gap-2.5 pb-8">
         {/* ── Top Dark Page Header ─────────────────────────────── */}
         <DarkPageHeader

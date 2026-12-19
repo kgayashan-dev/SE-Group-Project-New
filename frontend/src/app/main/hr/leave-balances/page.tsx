@@ -823,7 +823,9 @@ export default function LeaveBalanceManagementPage() {
   ];
 
   return (
+    /* Restricts this page to users with the required access permission. */
     <AuthGuardAccess requiredPermission={ACCESS_ID.LEAVE_BALANCES}>
+      {/* Provides the shared page layout, spacing, and responsive structure. */}
       <PageShell>
         {/* Dark Page Header */}
         <DarkPageHeader
@@ -857,6 +859,7 @@ export default function LeaveBalanceManagementPage() {
 
         {/* Summary Metric Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5 sm:gap-2">
+          {/* Groups related information and controls into a visual section. */}
           <AppCard className="p-2 sm:p-2.5">
             <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               Staff Enrolled
@@ -865,6 +868,7 @@ export default function LeaveBalanceManagementPage() {
             <p className="text-[10px] text-slate-400">{stats.totalRecords} entries</p>
           </AppCard>
 
+          {/* Groups related information and controls into a visual section. */}
           <AppCard className="p-2 sm:p-2.5">
             <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               Allocated Days
@@ -873,6 +877,7 @@ export default function LeaveBalanceManagementPage() {
             <p className="text-[10px] text-slate-400">Entitlement quota</p>
           </AppCard>
 
+          {/* Groups related information and controls into a visual section. */}
           <AppCard className="p-2 sm:p-2.5">
             <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               Carried Over
@@ -881,6 +886,7 @@ export default function LeaveBalanceManagementPage() {
             <p className="text-[10px] text-slate-400">From {selectedYear - 1}</p>
           </AppCard>
 
+          {/* Groups related information and controls into a visual section. */}
           <AppCard className="p-2 sm:p-2.5">
             <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               Used / Pending
@@ -893,6 +899,7 @@ export default function LeaveBalanceManagementPage() {
             </p>
           </AppCard>
 
+          {/* Groups related information and controls into a visual section. */}
           <AppCard className="p-2 sm:p-2.5 col-span-2 sm:col-span-1">
             <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               Available Remaining
@@ -1040,6 +1047,7 @@ export default function LeaveBalanceManagementPage() {
 
         {/* Balances Data Table */}
         <AppCard className="overflow-hidden">
+          {/* Displays the current records with the configured columns, loading state, and row actions. */}
           <DataTable<EmployeeLeaveBalance>
             data={filteredBalances}
             columns={columns}
@@ -1162,6 +1170,7 @@ export default function LeaveBalanceManagementPage() {
 
         {/* Modal 2: Adjust Balance */}
         {adjustTarget && (
+          /* Presents the form used to create or update a record. */
           <FormDialog
             open={isAdjustModalOpen}
             onOpenChange={setIsAdjustModalOpen}
@@ -1333,6 +1342,7 @@ export default function LeaveBalanceManagementPage() {
             </div>
           </div>
         </FormDialog>
+        {/* Provides an expanded search interface for locating records. */}
         <RecordSearchDialog<EmployeeLeaveBalance>
           open={searchModalOpen}
           onOpenChange={setSearchModalOpen}

@@ -288,7 +288,9 @@ export default function RolesManagementPage() {
   ];
 
   return (
+    /* Restricts this page to users with the required access permission. */
     <AuthGuardAccess requiredPermission={ACCESS_ID.CREATE_ROLES}>
+      {/* Provides the shared page layout, spacing, and responsive structure. */}
       <PageShell>
         {/* Top Dark Header Banner */}
         <DarkPageHeader

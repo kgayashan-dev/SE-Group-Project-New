@@ -652,8 +652,11 @@ export default function PayrollPeriodsPage() {
   ];
 
   return (
+    /* Restricts this page to users with the required access permission. */
     <AuthGuardAccess requiredPermission={ACCESS_ID.PAYROLL_PERIODS}>
+      {/* Provides the shared page layout, spacing, and responsive structure. */}
       <PageShell>
+        {/* Displays the page identity, navigation context, refresh control, and primary actions. */}
         <DarkPageHeader
           icon={<CalendarRange className="w-4 h-4" />}
           breadcrumbs={["Payroll", "Payroll Periods"]}
@@ -671,21 +674,25 @@ export default function PayrollPeriodsPage() {
 
         {/* Clean 4-Card Summary */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          {/* Groups related information and controls into a visual section. */}
           <AppCard className="p-3">
             <p className="text-[11px] font-medium text-slate-500">Total Periods</p>
             <p className="text-lg font-bold text-slate-900 mt-0.5">{kpis.total}</p>
           </AppCard>
 
+          {/* Groups related information and controls into a visual section. */}
           <AppCard className="p-3">
             <p className="text-[11px] font-medium text-slate-500">Open / Processing</p>
             <p className="text-lg font-bold text-emerald-700 mt-0.5">{kpis.openOrProcessing}</p>
           </AppCard>
 
+          {/* Groups related information and controls into a visual section. */}
           <AppCard className="p-3">
             <p className="text-[11px] font-medium text-slate-500">Draft</p>
             <p className="text-lg font-bold text-slate-700 mt-0.5">{kpis.draft}</p>
           </AppCard>
 
+          {/* Groups related information and controls into a visual section. */}
           <AppCard className="p-3">
             <p className="text-[11px] font-medium text-slate-500">Finalized</p>
             <p className="text-lg font-bold text-purple-700 mt-0.5">{kpis.finalized}</p>

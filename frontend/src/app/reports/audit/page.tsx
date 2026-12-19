@@ -3,7 +3,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-
+/** Renders the legacy audit reports redirect page interface and coordinates its page-level state and interactions. */
 export default function LegacyAuditReportsRedirectPage() {
   const router = useRouter();
 

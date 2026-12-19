@@ -32,7 +32,7 @@ import { SecondaryButton, OutlineButton, GhostButton } from "@/components/ui/but
 import { normalizeApiError } from "@/utils/error";
 import { cn } from "@/lib/utils";
 import { formatDisplayDateTime } from "@/utils/datetime";
-
+/** Checks whether the supplied value is a valid UUID. */
 const isUuid = (val?: string | null): boolean =>
   Boolean(val && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val.trim()));
 
@@ -477,6 +477,7 @@ export default function AuditTrailPage() {
     const items = [...auditData.items];
     const dir = sortDirection === "asc" ? 1 : -1;
     items.sort((a, b) => {
+      /** Extracts and normalizes the selected audit field for filtering. */
       const getVal = (row: AuditTrailItem): string => {
         switch (sortField) {
           case "actorDisplayName":
@@ -515,13 +516,16 @@ export default function AuditTrailPage() {
   // Access Restriction Fallback
   if (!permissionsLoading && !hasAnyAccess) {
     return (
+      /* Provides the shared page layout, spacing, and responsive structure. */
       <PageShell>
+        {/* Displays the page identity, navigation context, refresh control, and primary actions. */}
         <DarkPageHeader
           breadcrumbs={["Security", "Audit Trail"]}
           pageTitle="Audit Trail"
           description="Enterprise security events, business audit trail, and system diagnostic logs."
         />
         <div className="max-w-4xl mx-auto mt-8">
+          {/* Groups related information and controls into a visual section. */}
           <AppCard title="Access Restricted" className="border-rose-200">
             <div className="flex items-start gap-4 p-4 text-rose-800 bg-rose-50 rounded-lg">
               <ShieldAlert className="w-8 h-8 text-rose-600 shrink-0 mt-0.5" />
@@ -776,7 +780,9 @@ export default function AuditTrailPage() {
   ];
 
   return (
+    /* Provides the shared page layout, spacing, and responsive structure. */
     <PageShell className="md:h-[calc(100vh-1.5rem)] md:overflow-hidden">
+      {/* Displays the page identity, navigation context, refresh control, and primary actions. */}
       <DarkPageHeader
         breadcrumbs={["Security", "Audit Trail"]}
         pageTitle="Audit Trail"
@@ -1058,6 +1064,7 @@ export default function AuditTrailPage() {
         {/* Dense Data Table */}
         <div className="flex-1 min-h-0 flex flex-col gap-2">
           {activeTab === "errors" ? (
+            /* Displays the current records with the configured columns, loading state, and row actions. */
             <DataTable
               dense
               stickyHeader
@@ -1075,6 +1082,7 @@ export default function AuditTrailPage() {
               emptyDescription="No technical error log records match your filter criteria."
             />
           ) : (
+            /* Displays the current records with the configured columns, loading state, and row actions. */
             <DataTable
               dense
               stickyHeader

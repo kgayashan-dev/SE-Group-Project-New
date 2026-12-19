@@ -367,7 +367,9 @@ export default function RoleWiseMenuAccessPage() {
   const availableCount = totalFunctions - assignedCount;
 
   return (
+    /* Restricts this page to users with the required access permission. */
     <AuthGuardAccess requiredPermission={ACCESS_ID.ROLE_ACCESS}>
+      {/* Provides the shared page layout, spacing, and responsive structure. */}
       <PageShell>
         {/* Top Dark Header Banner */}
         <DarkPageHeader

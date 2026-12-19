@@ -419,7 +419,9 @@ export default function UserSpecificAccessPage() {
   const deniedCount = totalFunctions - effectiveGrantedCount;
 
   return (
+    /* Restricts this page to users with the required access permission. */
     <AuthGuardAccess requiredPermission={ACCESS_ID.USER_ACCESS}>
+      {/* Provides the shared page layout, spacing, and responsive structure. */}
       <PageShell>
         {/* Top Dark Header Banner */}
         <DarkPageHeader

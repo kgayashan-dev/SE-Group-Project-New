@@ -558,7 +558,9 @@ export default function ApplyLeavePage() {
   };
 
   return (
+    /* Restricts this page to users with the required access permission. */
     <AuthGuardAccess requiredPermission={ACCESS_ID.APPLY_LEAVE}>
+      {/* Provides the shared page layout, spacing, and responsive structure. */}
       <PageShell>
         {/* Dark Page Header */}
         <DarkPageHeader
@@ -600,6 +602,7 @@ export default function ApplyLeavePage() {
               ))}
             </div>
           ) : (eligibleTypes.length === 0 && balances.length === 0) ? (
+            /* Groups related information and controls into a visual section. */
             <AppCard className="p-3 text-center">
               <p className="text-xs text-slate-500">
                 No leave policies are currently active. Please contact HR.

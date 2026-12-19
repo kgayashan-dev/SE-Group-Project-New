@@ -439,7 +439,9 @@ export default function DepartmentManagementPage() {
   ];
 
   return (
+    /* Restricts this page to users with the required access permission. */
     <AuthGuardAccess requiredPermission={ACCESS_ID.DEPARTMENTS}>
+      {/* Provides the shared page layout, spacing, and responsive structure. */}
       <PageShell>
         {/* Top Dark Header Banner */}
         <DarkPageHeader

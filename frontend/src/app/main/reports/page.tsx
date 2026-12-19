@@ -398,7 +398,9 @@ export default function EnterpriseReportsPortalPage() {
   };
 
   return (
+    /* Restricts this page to users with the required access permission. */
     <AuthGuardAccess requiredPermission={ACCESS_ID.REPORTS_PORTAL}>
+      {/* Provides the shared structure and controls used by report pages. */}
       <ReportsPageShell
         pageTitle="Enterprise Reports Portal"
         breadcrumbs={["Reports", "Overview"]}
@@ -471,6 +473,7 @@ export default function EnterpriseReportsPortalPage() {
             </p>
           </div>
 
+          {/* Lists the reports available in the selected reporting category. */}
           <ReportCatalogue
             reports={catalog}
             selectedReport={selectedReport}
@@ -479,6 +482,7 @@ export default function EnterpriseReportsPortalPage() {
           />
 
           {selectedReport && (
+            /* Collects the criteria used to narrow and generate the report. */
             <ReportFilters
               report={selectedReport}
               filterValues={filterValues}
@@ -492,6 +496,7 @@ export default function EnterpriseReportsPortalPage() {
             />
           )}
 
+          {/* Previews the report configuration before it is generated or exported. */}
           <ReportPreview
             report={selectedReport}
             data={previewData}

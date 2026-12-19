@@ -110,6 +110,7 @@ public class PayslipController : ControllerBase
     // 1. SELF-SERVICE ENDPOINTS (Authenticated Employee)
     // =========================================================================
 
+    // Returns paginated finalized payslip history for the signed-in employee (filtered optionally by year).
     [HttpGet("my")]
     public async Task<IActionResult> GetMyPayslipHistory([FromQuery] int? year, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 20)
     {
@@ -202,6 +203,7 @@ public class PayslipController : ControllerBase
     // 2. MANAGEMENT ENDPOINTS (AccessID 7002 or Self)
     // =========================================================================
 
+    // Lists payroll periods available for HR/Payroll payslip management (requires Salary Slips AccessID 7002).
     [HttpGet("periods")]
     public IActionResult GetPayslipPeriods([FromQuery] string? status = null)
     {

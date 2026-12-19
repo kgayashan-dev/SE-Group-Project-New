@@ -546,8 +546,11 @@ export default function LeaveCancellationApprovalsPage() {
   ];
 
   return (
+    /* Restricts this page to users with the required access permission. */
     <AuthGuardAccess requiredPermission={ACCESS_ID.LEAVE_CANCELLATION_APPROVALS}>
+      {/* Provides the shared page layout, spacing, and responsive structure. */}
       <PageShell>
+        {/* Displays the page identity, navigation context, refresh control, and primary actions. */}
         <DarkPageHeader
           icon={<FileX2 className="w-4 h-4 text-amber-400" />}
           breadcrumbs={["Leave Management", "Cancellation Approvals"]}
@@ -564,6 +567,7 @@ export default function LeaveCancellationApprovalsPage() {
             onClick={() => setStatusFilter("PENDING")}
             className="text-left w-full cursor-pointer"
           >
+            {/* Groups related information and controls into a visual section. */}
             <AppCard
               className={`p-3 transition-all ${
                 statusFilter === "PENDING"
@@ -585,6 +589,7 @@ export default function LeaveCancellationApprovalsPage() {
             onClick={() => setStatusFilter("APPROVED")}
             className="text-left w-full cursor-pointer"
           >
+            {/* Groups related information and controls into a visual section. */}
             <AppCard
               className={`p-3 transition-all ${
                 statusFilter === "APPROVED"
@@ -606,6 +611,7 @@ export default function LeaveCancellationApprovalsPage() {
             onClick={() => setStatusFilter("REJECTED")}
             className="text-left w-full cursor-pointer"
           >
+            {/* Groups related information and controls into a visual section. */}
             <AppCard
               className={`p-3 transition-all ${
                 statusFilter === "REJECTED"
@@ -627,6 +633,7 @@ export default function LeaveCancellationApprovalsPage() {
             onClick={() => setStatusFilter("ALL")}
             className="text-left w-full cursor-pointer"
           >
+            {/* Groups related information and controls into a visual section. */}
             <AppCard
               className={`p-3 transition-all ${
                 statusFilter === "ALL"

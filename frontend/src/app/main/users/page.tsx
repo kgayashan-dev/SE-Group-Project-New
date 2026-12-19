@@ -556,7 +556,9 @@ export default function UsersPage() {
   ];
 
   return (
+    /* Restricts this page to users with the required access permission. */
     <AuthGuardAccess requiredPermission={ACCESS_ID.USER_MANAGEMENT}>
+      {/* Provides the shared page layout, spacing, and responsive structure. */}
       <PageShell>
         {/* Top Dark Header Banner */}
         <DarkPageHeader
@@ -700,6 +702,7 @@ export default function UsersPage() {
           }}
         />
 
+        {/* Shows the complete details of the selected record. */}
         <DetailsDialog
           open={Boolean(inquiryUser)}
           onOpenChange={(open) => !open && setInquiryUser(null)}

@@ -103,6 +103,7 @@ public class NotificationAdminController : ControllerBase
     // Level 1: Global Subsystem Controls
     // ========================================================================
 
+    // Gets the global notification subsystem settings (in-app/email toggles, retry counts, quiet hours, and sender info).
     [HttpGet("GetSettings")]
     [HttpGet("settings")]
     public async Task<IActionResult> GetSettings()
@@ -163,6 +164,7 @@ public class NotificationAdminController : ControllerBase
         }
     }
 
+    // Updates global notification delivery settings (retry policy, retention days, quiet hours, and email sender configuration).
     [HttpPost("UpdateSettings")]
     [HttpPost("settings")]
     public async Task<IActionResult> UpdateSettings([FromBody] UpdateAdminNotificationSettingsRequestDTO req)
@@ -279,6 +281,7 @@ public class NotificationAdminController : ControllerBase
     // Level 2: Notification Types & Channel Configuration
     // ========================================================================
 
+    // Lists all configurable notification event types with their module, priority, mandatory flag, and enabled channels.
     [HttpGet("GetNotificationTypes")]
     [HttpGet("types")]
     public async Task<IActionResult> GetNotificationTypes()
@@ -332,6 +335,7 @@ public class NotificationAdminController : ControllerBase
         }
     }
 
+    // Enables or disables a specific notification event type (mandatory system notifications cannot be deactivated).
     [HttpPost("UpdateNotificationTypeStatus")]
     [HttpPost("types/status")]
     public async Task<IActionResult> UpdateNotificationTypeStatus([FromBody] UpdateNotificationTypeStatusRequestDTO req)
@@ -474,6 +478,7 @@ public class NotificationAdminController : ControllerBase
         }
     }
 
+    // Enables or disables in-app and email delivery channels for a specific notification event type.
     [HttpPost("UpdateNotificationChannels")]
     [HttpPost("types/channels")]
     public async Task<IActionResult> UpdateNotificationChannels([FromBody] UpdateNotificationTypeChannelsRequestDTO req)
@@ -543,6 +548,7 @@ public class NotificationAdminController : ControllerBase
     // Level 2: Template Management
     // ========================================================================
 
+    // Retrieves the title, body, and action URL template for a notification type and delivery channel.
     [HttpGet("GetTemplate")]
     [HttpGet("template")]
     public async Task<IActionResult> GetTemplate([FromQuery] int notificationTypeId, [FromQuery] string channel = "IN_APP")
@@ -610,6 +616,7 @@ public class NotificationAdminController : ControllerBase
         }
     }
 
+    // Saves updated title, message body, and relative action URL templates for a notification type and channel.
     [HttpPost("UpdateTemplate")]
     [HttpPost("template")]
     public async Task<IActionResult> UpdateTemplate([FromBody] UpdateNotificationTemplateRequestDTO req)
@@ -701,6 +708,7 @@ public class NotificationAdminController : ControllerBase
         }
     }
 
+    // Renders a live preview of a notification template using sample placeholder values before saving.
     [HttpPost("PreviewTemplate")]
     [HttpPost("template/preview")]
     public IActionResult PreviewTemplate([FromBody] PreviewNotificationTemplateRequestDTO req)
@@ -767,6 +775,7 @@ public class NotificationAdminController : ControllerBase
     // Level 3: Retention Maintenance
     // ========================================================================
 
+    // Runs the notification retention cleanup job to archive or purge old notification records based on configured retention days.
     [HttpPost("RunRetention")]
     [HttpPost("retention/run")]
     public async Task<IActionResult> RunRetention([FromBody] RunNotificationRetentionRequestDTO? req)

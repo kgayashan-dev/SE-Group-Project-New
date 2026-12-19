@@ -927,16 +927,24 @@ BEGIN
                 @BSPUserID
             );
 
-            -- Auto-assign default 'Standard User' role if table exists
+            -- Auto-assign default 'Standard User' role only if user has no active role yet
             IF OBJECT_ID(N'[dbo].[GP_RoleWiseUsers]', N'U') IS NOT NULL
             BEGIN
-                DECLARE @DefRoleID INT = (SELECT TOP 1 [RoleID] FROM [dbo].[GP_UserRoles] WHERE [RoleName] = 'Standard User');
-                IF @DefRoleID IS NULL
-                    SET @DefRoleID = (SELECT TOP 1 [RoleID] FROM [dbo].[GP_UserRoles] WHERE [RoleName] LIKE '%Standard%' OR [RoleName] LIKE '%Employee%');
-                IF @DefRoleID IS NOT NULL AND NOT EXISTS (SELECT 1 FROM [dbo].[GP_RoleWiseUsers] WHERE [RoleID] = @DefRoleID AND [UserID] = @LoginID)
+                IF NOT EXISTS (SELECT 1 FROM [dbo].[GP_RoleWiseUsers] WHERE [UserID] = @LoginID AND [IsActive] = 1)
                 BEGIN
-                    INSERT INTO [dbo].[GP_RoleWiseUsers] ([RoleID], [UserID], [IsActive], [AddedBy], [AddedDate])
-                    VALUES (@DefRoleID, @LoginID, 1, ISNULL(@BSPUserID, 'System'), GETDATE());
+                    DECLARE @DefRoleID INT = (SELECT TOP 1 [RoleID] FROM [dbo].[GP_UserRoles] WHERE [RoleName] = 'Standard User');
+                    IF @DefRoleID IS NULL
+                        SET @DefRoleID = (SELECT TOP 1 [RoleID] FROM [dbo].[GP_UserRoles] WHERE [RoleName] LIKE '%Standard%' OR [RoleName] LIKE '%Employee%');
+                    IF @DefRoleID IS NOT NULL
+                    BEGIN
+                        IF EXISTS (SELECT 1 FROM [dbo].[GP_RoleWiseUsers] WHERE [RoleID] = @DefRoleID AND [UserID] = @LoginID)
+                            UPDATE [dbo].[GP_RoleWiseUsers]
+                            SET [IsActive] = 1, [UpdatedBy] = ISNULL(@BSPUserID, 'System'), [UpdatedDate] = GETDATE()
+                            WHERE [RoleID] = @DefRoleID AND [UserID] = @LoginID;
+                        ELSE
+                            INSERT INTO [dbo].[GP_RoleWiseUsers] ([RoleID], [UserID], [IsActive], [AddedBy], [AddedDate])
+                            VALUES (@DefRoleID, @LoginID, 1, ISNULL(@BSPUserID, 'System'), GETDATE());
+                    END
                 END
             END;
 
@@ -1384,12 +1392,52 @@ BEGIN
         r.[UpdatedBy],
         (SELECT COUNT(1) FROM [dbo].[GP_RoleWiseUsers] ru WHERE ru.[RoleID] = r.[RoleID] AND ru.[IsActive] = 1) AS [userCount],
         (SELECT COUNT(1) FROM [dbo].[GP_RoleWiseUsers] ru WHERE ru.[RoleID] = r.[RoleID] AND ru.[IsActive] = 1) AS [AssignedUsersCount],
-        (SELECT COUNT(1) FROM [dbo].[GP_RoleWiseMenuAccess] rma WHERE rma.[RoleID] = r.[RoleID] AND rma.[IsActive] = 1) AS [permissionCount]
+        (SELECT COUNT(1) FROM [dbo].[RoleWiseMenuAccess] rma WHERE rma.[RoleID] = r.[RoleID] AND rma.[IsActive] = 1) AS [permissionCount]
     FROM [dbo].[GP_UserRoles] r
     WHERE (@RoleID IS NULL OR r.[RoleID] = @RoleID)
       AND (@RoleName IS NULL OR r.[RoleName] LIKE '%' + @RoleName + '%')
       AND (@IsActive IS NULL OR r.[IsActive] = @IsActive)
     ORDER BY r.[RoleID];
+END
+GO
+
+-- ============================================================================
+-- 3.7a Enterprise Single-Active-Role Cleanup & Filtered Unique Index
+-- Ensures every user has at most 1 active role in GP_RoleWiseUsers.
+-- ============================================================================
+IF OBJECT_ID(N'[dbo].[GP_RoleWiseUsers]', N'U') IS NOT NULL
+BEGIN
+    ;WITH RankedActiveRoles AS (
+        SELECT
+            [RoleID],
+            [UserID],
+            ROW_NUMBER() OVER (
+                PARTITION BY [UserID]
+                ORDER BY COALESCE([UpdatedDate], [AddedDate]) DESC, [AddedDate] DESC, [RoleID] ASC
+            ) AS [rn]
+        FROM [dbo].[GP_RoleWiseUsers]
+        WHERE [IsActive] = 1
+    )
+    UPDATE ru
+    SET ru.[IsActive]    = 0,
+        ru.[UpdatedBy]   = 'System_Cleanup',
+        ru.[UpdatedDate] = GETDATE()
+    FROM [dbo].[GP_RoleWiseUsers] ru
+    INNER JOIN RankedActiveRoles r
+        ON ru.[RoleID] = r.[RoleID] AND ru.[UserID] = r.[UserID]
+    WHERE r.[rn] > 1;
+
+    IF NOT EXISTS (
+        SELECT 1
+        FROM sys.indexes
+        WHERE name = N'IX_GP_RoleWiseUsers_OneActiveRolePerUser'
+          AND object_id = OBJECT_ID(N'[dbo].[GP_RoleWiseUsers]')
+    )
+    BEGIN
+        CREATE UNIQUE NONCLUSTERED INDEX [IX_GP_RoleWiseUsers_OneActiveRolePerUser]
+        ON [dbo].[GP_RoleWiseUsers] ([UserID])
+        WHERE ([IsActive] = 1);
+    END
 END
 GO
 
@@ -1407,34 +1455,48 @@ CREATE OR ALTER PROCEDURE [dbo].[InsertOrUpdateRoleWiseUsers]
 AS
 BEGIN
     SET NOCOUNT ON;
+    SET XACT_ABORT ON;
 
-    -- Enforce single active role per user: when assigning/activating a role, deactivate other roles for this user
-    IF @IsActive = 1
-    BEGIN
-        UPDATE [dbo].[GP_RoleWiseUsers]
-        SET [IsActive]    = 0,
-            [UpdatedBy]   = @AddedBy,
-            [UpdatedDate] = GETDATE()
-        WHERE [UserID] = @UserID
-          AND [RoleID] <> @RoleID
-          AND [IsActive] = 1;
-    END
+    BEGIN TRY
+        BEGIN TRANSACTION;
 
-    IF EXISTS (SELECT 1 FROM [dbo].[GP_RoleWiseUsers] WHERE [RoleID] = @RoleID AND [UserID] = @UserID)
-    BEGIN
-        UPDATE [dbo].[GP_RoleWiseUsers]
-        SET [IsActive]    = @IsActive,
-            [UpdatedBy]   = @AddedBy,
-            [UpdatedDate] = GETDATE()
-        WHERE [RoleID] = @RoleID AND [UserID] = @UserID;
-    END
-    ELSE
-    BEGIN
-        INSERT INTO [dbo].[GP_RoleWiseUsers] ([RoleID], [UserID], [IsActive], [AddedBy], [AddedDate])
-        VALUES (@RoleID, @UserID, @IsActive, @AddedBy, GETDATE());
-    END
+        -- Enforce single active role per user: when assigning/activating a role, deactivate other roles for this user
+        IF @IsActive = 1
+        BEGIN
+            UPDATE [dbo].[GP_RoleWiseUsers]
+            SET [IsActive]    = 0,
+                [UpdatedBy]   = @AddedBy,
+                [UpdatedDate] = GETDATE()
+            WHERE [UserID] = @UserID
+              AND [RoleID] <> @RoleID
+              AND [IsActive] = 1;
+        END
 
-    DECLARE @RoleUserNarration NVARCHAR(500) = 'Assigned Role ID ' + CAST(@RoleID AS VARCHAR(10)) + ' to user ' + @UserID;
+        IF EXISTS (SELECT 1 FROM [dbo].[GP_RoleWiseUsers] WHERE [RoleID] = @RoleID AND [UserID] = @UserID)
+        BEGIN
+            UPDATE [dbo].[GP_RoleWiseUsers]
+            SET [IsActive]    = @IsActive,
+                [UpdatedBy]   = @AddedBy,
+                [UpdatedDate] = GETDATE()
+            WHERE [RoleID] = @RoleID AND [UserID] = @UserID;
+        END
+        ELSE
+        BEGIN
+            INSERT INTO [dbo].[GP_RoleWiseUsers] ([RoleID], [UserID], [IsActive], [AddedBy], [AddedDate])
+            VALUES (@RoleID, @UserID, @IsActive, @AddedBy, GETDATE());
+        END
+
+        COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0
+            ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH
+
+    DECLARE @RoleUserNarration NVARCHAR(500) =
+        CASE WHEN @IsActive = 1 THEN 'Activated Role ID ' ELSE 'Deactivated Role ID ' END +
+        CAST(@RoleID AS VARCHAR(10)) + ' for user ' + @UserID;
 
     EXEC [dbo].[usp_InsertAuditTrail]
         @TableName  = 'GP_RoleWiseUsers',
@@ -1502,9 +1564,9 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    IF EXISTS (SELECT 1 FROM [dbo].[GP_RoleWiseMenuAccess] WHERE [RoleID] = @RoleID AND [AccessID] = @MenuID)
+    IF EXISTS (SELECT 1 FROM [dbo].[RoleWiseMenuAccess] WHERE [RoleID] = @RoleID AND [AccessID] = @MenuID)
     BEGIN
-        UPDATE [dbo].[GP_RoleWiseMenuAccess]
+        UPDATE [dbo].[RoleWiseMenuAccess]
         SET [IsActive]    = @IsActive,
             [UpdatedBy]   = @UserID,
             [UpdatedDate] = GETDATE()
@@ -1512,14 +1574,14 @@ BEGIN
     END
     ELSE
     BEGIN
-        INSERT INTO [dbo].[GP_RoleWiseMenuAccess] ([RoleID], [AccessID], [IsActive], [AddedBy], [AddedDate])
+        INSERT INTO [dbo].[RoleWiseMenuAccess] ([RoleID], [AccessID], [IsActive], [AddedBy], [AddedDate])
         VALUES (@RoleID, @MenuID, @IsActive, @UserID, GETDATE());
     END
 
     DECLARE @MenuAccessNarration NVARCHAR(500) = 'Updated Access ID ' + CAST(@MenuID AS VARCHAR(10)) + ' access for Role ID ' + CAST(@RoleID AS VARCHAR(10)) + ' to ' + CAST(@IsActive AS VARCHAR(5));
 
     EXEC [dbo].[usp_InsertAuditTrail]
-        @TableName  = 'GP_RoleWiseMenuAccess',
+        @TableName  = 'RoleWiseMenuAccess',
         @RecordId   = @RoleID,
         @ActionType = 'UPDATE',
         @Module     = 'Security',

@@ -648,7 +648,9 @@ export default function PayslipsPage() {
   ], [actionLoading]);
 
   return (
+    /* Restricts this page to users with the required access permission. */
     <AuthGuardAccess requiredPermission={[ACCESS_ID.SALARY_SLIPS]}>
+      {/* Provides the shared page layout, spacing, and responsive structure. */}
       <PageShell>
         {/* Page Header */}
         <DarkPageHeader
@@ -728,12 +730,14 @@ export default function PayslipsPage() {
 
         {/* Clean 4-Card Summary */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          {/* Groups related information and controls into a visual section. */}
           <AppCard>
             <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Finalized Payslips</div>
             <div className="text-xl font-bold text-slate-900 mt-1">{totalRecords}</div>
             <div className="text-xs text-slate-500 mt-0.5">Employees</div>
           </AppCard>
 
+          {/* Groups related information and controls into a visual section. */}
           <AppCard>
             <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Basic</div>
             <div className="text-lg font-bold text-slate-900 mt-1 truncate">
@@ -742,6 +746,7 @@ export default function PayslipsPage() {
             <div className="text-xs text-slate-500 mt-0.5">Base salary</div>
           </AppCard>
 
+          {/* Groups related information and controls into a visual section. */}
           <AppCard>
             <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Gross</div>
             <div className="text-lg font-bold text-emerald-700 mt-1 truncate">
@@ -752,6 +757,7 @@ export default function PayslipsPage() {
             </div>
           </AppCard>
 
+          {/* Groups related information and controls into a visual section. */}
           <AppCard>
             <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Net Take-Home</div>
             <div className="text-lg font-bold text-blue-700 mt-1 truncate">
@@ -840,6 +846,7 @@ export default function PayslipsPage() {
             </div>
           }
         >
+          {/* Displays the current records with the configured columns, loading state, and row actions. */}
           <DataTable<PayslipEmployeeItem>
             data={filteredEmployees}
             columns={columns}
@@ -864,6 +871,7 @@ export default function PayslipsPage() {
 
         {/* Modal: View Payslip Details */}
         {viewRecordId && (
+          /* Shows the complete details of the selected record. */
           <DetailsDialog
             open={Boolean(viewRecordId)}
             onOpenChange={(open) => {

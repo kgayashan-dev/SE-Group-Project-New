@@ -404,8 +404,11 @@ export default function AttendanceCorrectionApprovalsPage() {
   ];
 
   return (
+    /* Restricts this page to users with the required access permission. */
     <AuthGuardAccess requiredPermission={ACCESS_ID.ATTENDANCE_CORRECTION_HR_APPROVALS}>
+      {/* Provides the shared page layout, spacing, and responsive structure. */}
       <PageShell>
+        {/* Displays the page identity, navigation context, refresh control, and primary actions. */}
         <DarkPageHeader
           icon={<FileCheck2 className="w-4 h-4" />}
           breadcrumbs={["Attendance", "HR Correction Approvals"]}

@@ -729,8 +729,11 @@ export default function EmployeeSalaryConfigurationPage() {
   ], [handleOpenAssignModal, handleRemoveAssignment, preview, salaryHeader]);
 
   return (
+    /* Restricts this page to users with the required access permission. */
     <AuthGuardAccess requiredPermission={ACCESS_ID.EMPLOYEE_SALARIES}>
+      {/* Provides the shared page layout, spacing, and responsive structure. */}
       <PageShell>
+        {/* Displays the page identity, navigation context, refresh control, and primary actions. */}
         <DarkPageHeader
           icon={<Wallet className="w-4 h-4" />}
           breadcrumbs={["Payroll", "Employee Salaries"]}
@@ -779,7 +782,9 @@ export default function EmployeeSalaryConfigurationPage() {
         </AppCard>
 
         {selectedEmployeeId == null ? (
+          /* Groups related information and controls into a visual section. */
           <AppCard>
+            {/* Explains that no matching information is currently available. */}
             <EmptyState
               icon={<Wallet className="w-8 h-8 text-blue-600" />}
               title="No Employee Selected"
@@ -787,11 +792,14 @@ export default function EmployeeSalaryConfigurationPage() {
             />
           </AppCard>
         ) : loadingConfig ? (
+          /* Groups related information and controls into a visual section. */
           <AppCard>
             <div className="py-12 text-center text-slate-400">Loading salary configuration...</div>
           </AppCard>
         ) : !salaryHeader ? (
+          /* Groups related information and controls into a visual section. */
           <AppCard>
+            {/* Explains that no matching information is currently available. */}
             <EmptyState
               icon={<Coins className="w-8 h-8 text-amber-600" />}
               title="No Active Salary Configured"
@@ -857,6 +865,7 @@ export default function EmployeeSalaryConfigurationPage() {
             {/* Financial Calculation Preview Cards */}
             {preview && (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {/* Groups related information and controls into a visual section. */}
                 <AppCard>
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
@@ -871,6 +880,7 @@ export default function EmployeeSalaryConfigurationPage() {
                   </div>
                 </AppCard>
 
+                {/* Groups related information and controls into a visual section. */}
                 <AppCard>
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
@@ -886,6 +896,7 @@ export default function EmployeeSalaryConfigurationPage() {
                   </div>
                 </AppCard>
 
+                {/* Groups related information and controls into a visual section. */}
                 <AppCard>
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
@@ -900,6 +911,7 @@ export default function EmployeeSalaryConfigurationPage() {
                   </div>
                 </AppCard>
 
+                {/* Groups related information and controls into a visual section. */}
                 <AppCard>
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
@@ -945,6 +957,7 @@ export default function EmployeeSalaryConfigurationPage() {
                 ) : undefined
               }
             >
+              {/* Displays the current records with the configured columns, loading state, and row actions. */}
               <DataTable<AssignedComponent>
                 data={assignedComponents}
                 columns={componentColumns}

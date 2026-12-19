@@ -388,8 +388,11 @@ export default function BiometricLogsPage() {
   ];
 
   return (
+    /* Restricts this page to users with the required access permission. */
     <AuthGuardAccess requiredPermission={ACCESS_ID.BIOMETRIC_LOGS}>
+      {/* Provides the shared page layout, spacing, and responsive structure. */}
       <PageShell>
+        {/* Displays the page identity, navigation context, refresh control, and primary actions. */}
         <DarkPageHeader
           icon={<Fingerprint className="w-4 h-4" />}
           breadcrumbs={["Attendance", "Biometric Punch Logs"]}

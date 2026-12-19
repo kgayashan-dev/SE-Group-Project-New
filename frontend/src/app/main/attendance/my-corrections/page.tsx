@@ -660,8 +660,11 @@ export default function MyAttendanceCorrectionsPage() {
   ];
 
   return (
+    /* Restricts this page to users with the required access permission. */
     <AuthGuardAccess requiredPermission={ACCESS_ID.MY_ATTENDANCE_CORRECTIONS}>
+      {/* Provides the shared page layout, spacing, and responsive structure. */}
       <PageShell>
+        {/* Displays the page identity, navigation context, refresh control, and primary actions. */}
         <DarkPageHeader
           icon={<FileEdit className="w-4 h-4" />}
           breadcrumbs={["Attendance", "My Corrections"]}
@@ -722,6 +725,7 @@ export default function MyAttendanceCorrectionsPage() {
         {/* TAB 1: CORRECTABLE ATTENDANCE */}
         {activeTab === "CORRECTABLE" && (
           <div className="space-y-2.5">
+            {/* Groups related information and controls into a visual section. */}
             <AppCard className="p-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-3">
@@ -758,6 +762,7 @@ export default function MyAttendanceCorrectionsPage() {
               </div>
             </AppCard>
 
+            {/* Displays the current records with the configured columns, loading state, and row actions. */}
             <DataTable<CorrectableAttendanceRecord>
               data={correctableRecords}
               columns={correctableColumns}
@@ -772,6 +777,7 @@ export default function MyAttendanceCorrectionsPage() {
         {/* TAB 2: MY REQUESTS */}
         {activeTab === "REQUESTS" && (
           <div className="space-y-2.5">
+            {/* Groups related information and controls into a visual section. */}
             <AppCard className="p-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
@@ -800,6 +806,7 @@ export default function MyAttendanceCorrectionsPage() {
               </div>
             </AppCard>
 
+            {/* Displays the current records with the configured columns, loading state, and row actions. */}
             <DataTable<AttendanceCorrectionRequestItem>
               data={myRequests}
               columns={requestColumns}

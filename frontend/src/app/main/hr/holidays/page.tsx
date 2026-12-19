@@ -1303,8 +1303,11 @@ function HolidaysPageContent() {
   ];
 
   return (
+    /* Restricts this page to users with the required access permission. */
     <AuthGuardAccess requiredPermission={ACCESS_ID.HOLIDAYS}>
+      {/* Provides the shared page layout, spacing, and responsive structure. */}
       <PageShell>
+        {/* Displays the page identity, navigation context, refresh control, and primary actions. */}
         <DarkPageHeader
           icon={<CalendarDays className="w-4 h-4 text-blue-400" />}
           breadcrumbs={["HR Management", "Holiday Management"]} // >hhhh>jjjj
@@ -1436,6 +1439,7 @@ function HolidaysPageContent() {
                 />
               </div>
               <div className="lg:col-span-7">
+                {/* Displays holiday dates and their details in a calendar view. */}
                 <HolidayCalendar
                   holidays={holidays}
                   previewCandidates={previewCandidates}
@@ -1819,6 +1823,7 @@ function HolidaysPageContent() {
           {/* ================================================================ */}
           {activeTab === "cbsl" && (
             <div className="space-y-1 animate-fade-in">
+              {/* Groups related information and controls into a visual section. */}
               <AppCard
                 title="Sri Lankan Official Holiday & Poya Day Retrieval"
                 subtitle="Fetch gazetted bank, public, mercantile, and Poya holidays from official online sources or a local file."
@@ -2532,6 +2537,7 @@ function HolidaysPageContent() {
                 actions={<span className="text-xs text-slate-500">Last 50 batch executions</span>}
                 bodyClassName="p-0"
               >
+                {/* Displays the current records with the configured columns, loading state, and row actions. */}
                 <DataTable
                   columns={historyColumns}
                   data={historyBatches}

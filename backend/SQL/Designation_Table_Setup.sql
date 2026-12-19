@@ -72,6 +72,13 @@ BEGIN
 END
 GO
 
+IF COL_LENGTH(N'[dbo].[GP_Designations]', N'DesignationTitle') IS NOT NULL
+BEGIN
+    ALTER TABLE [dbo].[GP_Designations] ALTER COLUMN [DesignationTitle] NVARCHAR(200) NULL;
+    PRINT 'Ensured legacy [DesignationTitle] is nullable on dbo.GP_Designations.';
+END
+GO
+
 IF COL_LENGTH(N'[dbo].[GP_Designations]', N'DepartmentID') IS NULL
 BEGIN
     ALTER TABLE [dbo].[GP_Designations]

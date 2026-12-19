@@ -1435,6 +1435,7 @@ export default function EmployeeManagementPage() {
     await executeStatusUpdate(emp.EmployeeID, true);
   };
 
+  /** Updates an employee's status and refreshes the list after a successful request. */
   const executeStatusUpdate = async (
     employeeId: number,
     nextStatus: boolean,
@@ -1653,7 +1654,9 @@ export default function EmployeeManagementPage() {
   ];
 
   return (
+    /* Restricts this page to users with the required access permission. */
     <AuthGuardAccess requiredPermission={ACCESS_ID.EMPLOYEES}>
+      {/* Provides the shared page layout, spacing, and responsive structure. */}
       <PageShell>
         {/* Top Dark Header Banner */}
         <DarkPageHeader
@@ -1748,6 +1751,7 @@ export default function EmployeeManagementPage() {
           }
         />
 
+        {/* Provides an expanded search interface for locating records. */}
         <RecordSearchDialog<Employee>
           open={searchModalOpen}
           onOpenChange={setSearchModalOpen}

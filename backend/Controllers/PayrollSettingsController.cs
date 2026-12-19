@@ -14,6 +14,7 @@ namespace backend.Controllers;
 // Handles payroll settings API requests, validation, and responses.
 public class PayrollSettingsController : ControllerBase
 {
+    public const int ACCESS_ID_PAYROLL_PROCESSING = 7001;
     public const int ACCESS_ID_PAYROLL_SETTINGS = 7006;
 
     private readonly DBAccess _dba;
@@ -34,7 +35,7 @@ public class PayrollSettingsController : ControllerBase
     }
 
     // Checks whether the access meets the required conditions.
-    private IActionResult? ValidateAccess(out string userId)
+    private IActionResult? ValidateAccess(out string userId, bool allowPayrollProcessor = false)
     {
         var httpCtx = _httpContextAccessor.HttpContext ?? HttpContext;
         if (!APIHelper.TryGetAuthenticatedUserId(httpCtx, out userId))
@@ -42,7 +43,11 @@ public class PayrollSettingsController : ControllerBase
             return StatusCode(401, new { success = false, message = "Authentication required. Please log in." });
         }
 
-        if (!_apiHelper.AccessValidate(new[] { ACCESS_ID_PAYROLL_SETTINGS }, httpCtx))
+        var requiredIds = allowPayrollProcessor
+            ? new[] { ACCESS_ID_PAYROLL_SETTINGS, ACCESS_ID_PAYROLL_PROCESSING }
+            : new[] { ACCESS_ID_PAYROLL_SETTINGS };
+
+        if (!_apiHelper.AccessValidate(requiredIds, httpCtx))
         {
             return StatusCode(403, new { success = false, message = "Access Denied: You do not have permission to access Payroll Settings." });
         }
@@ -217,7 +222,7 @@ public class PayrollSettingsController : ControllerBase
     // Returns the result produced by get active payroll settings.
     public IActionResult GetActivePayrollSettings()
     {
-        var authError = ValidateAccess(out _);
+        var authError = ValidateAccess(out _, allowPayrollProcessor: true);
         if (authError != null) return authError;
 
         try
@@ -253,7 +258,7 @@ public class PayrollSettingsController : ControllerBase
     // Returns the result produced by get payroll settings readiness.
     public IActionResult GetPayrollSettingsReadiness()
     {
-        var authError = ValidateAccess(out _);
+        var authError = ValidateAccess(out _, allowPayrollProcessor: true);
         if (authError != null) return authError;
 
         try

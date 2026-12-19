@@ -29,6 +29,7 @@ public class DashboardController : ControllerBase
         _logger = logger;
     }
 
+    // Loads role-aware dashboard KPIs, pending approvals, leave summary, and upcoming holiday calendar for the signed-in user.
     [HttpGet("GetDashboardData")]
     public async Task<IActionResult> GetDashboardData()
     {

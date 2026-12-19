@@ -516,7 +516,9 @@ export default function MyLeaveRequestsPage() {
   ];
 
   return (
+    /* Restricts this page to users with the required access permission. */
     <AuthGuardAccess requiredPermission={ACCESS_ID.APPLY_LEAVE}>
+      {/* Provides the shared page layout, spacing, and responsive structure. */}
       <PageShell>
         {/* Dark Page Header */}
         <DarkPageHeader
@@ -639,6 +641,7 @@ export default function MyLeaveRequestsPage() {
 
         {/* Requests Table */}
         <AppCard className="overflow-hidden">
+          {/* Displays the current records with the configured columns, loading state, and row actions. */}
           <DataTable<LeaveRequestItem>
             data={filteredRequests}
             columns={columns}
@@ -654,6 +657,7 @@ export default function MyLeaveRequestsPage() {
 
         {/* View Details Dialog */}
         {viewItem && (
+          /* Shows the complete details of the selected record. */
           <DetailsDialog
             open={!!viewItem}
             onOpenChange={(open) => {
@@ -727,6 +731,7 @@ export default function MyLeaveRequestsPage() {
 
         {/* Cancel Confirmation Dialog */}
         {cancelItem && (
+          /* Asks the user to confirm this potentially consequential action. */
           <ConfirmDialog
             open={!!cancelItem}
             onOpenChange={(open) => {
@@ -763,6 +768,7 @@ export default function MyLeaveRequestsPage() {
 
         {/* Submit Confirmation Dialog */}
         {submitItem && (
+          /* Asks the user to confirm this potentially consequential action. */
           <ConfirmDialog
             open={!!submitItem}
             onOpenChange={(open) => {
@@ -789,6 +795,7 @@ export default function MyLeaveRequestsPage() {
 
         {/* Request Cancellation Dialog for Approved Leave */}
         {requestCancellationItem && (
+          /* Asks the user to confirm this potentially consequential action. */
           <ConfirmDialog
             open={!!requestCancellationItem}
             onOpenChange={(open) => {

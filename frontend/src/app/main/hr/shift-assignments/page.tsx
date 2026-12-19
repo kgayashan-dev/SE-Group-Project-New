@@ -319,6 +319,7 @@ export default function EmployeeShiftAssignmentsPage() {
 
   // 1b. Optionally load open/processing payroll periods for effective-date coverage validation
   useEffect(() => {
+    /** Loads payroll periods data and synchronizes it with the page state. */
     async function loadPayrollPeriods() {
       try {
         const baseUrl = await getApiBaseUrl();
@@ -888,7 +889,9 @@ export default function EmployeeShiftAssignmentsPage() {
   };
 
   return (
+    /* Restricts this page to users with the required access permission. */
     <AuthGuardAccess requiredPermission={ACCESS_ID.SHIFT_ASSIGNMENTS}>
+      {/* Provides the shared page layout, spacing, and responsive structure. */}
       <PageShell>
         {/* Dark Page Header */}
         <DarkPageHeader

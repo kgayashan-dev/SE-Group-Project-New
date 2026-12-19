@@ -828,8 +828,11 @@ export default function DailyAttendancePage() {
   ];
 
   return (
+    /* Restricts this page to users with the required access permission. */
     <AuthGuardAccess requiredPermission={ACCESS_ID.DAILY_ATTENDANCE}>
+      {/* Provides the shared page layout, spacing, and responsive structure. */}
       <PageShell>
+        {/* Displays the page identity, navigation context, refresh control, and primary actions. */}
         <DarkPageHeader
           icon={<CalendarCheck className="w-4 h-4" />}
           breadcrumbs={["Attendance", "Daily Attendance"]}
@@ -998,6 +1001,7 @@ export default function DailyAttendancePage() {
 
         {/* ── KPI Summary Cards ───────────────────────────────────── */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+          {/* Groups related information and controls into a visual section. */}
           <AppCard className="p-3">
             <div className="flex items-center justify-between">
               <div>
@@ -1010,6 +1014,7 @@ export default function DailyAttendancePage() {
             </div>
           </AppCard>
 
+          {/* Groups related information and controls into a visual section. */}
           <AppCard className="p-3">
             <div className="flex items-center justify-between">
               <div>
@@ -1022,6 +1027,7 @@ export default function DailyAttendancePage() {
             </div>
           </AppCard>
 
+          {/* Groups related information and controls into a visual section. */}
           <AppCard className="p-3">
             <div className="flex items-center justify-between">
               <div>
@@ -1036,6 +1042,7 @@ export default function DailyAttendancePage() {
             </div>
           </AppCard>
 
+          {/* Groups related information and controls into a visual section. */}
           <AppCard className="p-3">
             <div className="flex items-center justify-between">
               <div>
@@ -1048,6 +1055,7 @@ export default function DailyAttendancePage() {
             </div>
           </AppCard>
 
+          {/* Groups related information and controls into a visual section. */}
           <AppCard className="p-3">
             <div className="flex items-center justify-between">
               <div>
@@ -1062,6 +1070,7 @@ export default function DailyAttendancePage() {
             </div>
           </AppCard>
 
+          {/* Groups related information and controls into a visual section. */}
           <AppCard className="p-3">
             <div className="flex items-center justify-between">
               <div>

@@ -10,13 +10,14 @@ import Sidebar from "@/components/Sidebar";
 import { getUserRole } from "@/utils/auth";
 import { ReauthenticationDialog } from "@/components/dialogs";
 import ConnectionBanner from "@/components/ConnectionBanner";
-
+/** Renders the main layout inner interface and coordinates its page-level state and interactions. */
 function MainLayoutInner({ children }: { children: React.ReactNode }) {
   const { user, isSwitchingAccount } = useUser();
   const [reauthOpen, setReauthOpen] = useState(false);
   const [reauthDescription, setReauthDescription] = useState<string | undefined>(undefined);
 
   useEffect(() => {
+    /** Handles the reauth interaction and applies the related state or API updates. */
     const handleReauth = (e: Event) => {
       const customEvent = e as CustomEvent<{ message?: string }>;
       setReauthDescription(customEvent.detail?.message);
@@ -75,6 +76,7 @@ function MainLayoutInner({ children }: { children: React.ReactNode }) {
 // Renders the main layout interface and coordinates its data and user interactions.
 export default function MainLayout({ children }: { children: React.ReactNode }) {
   return (
+    /* Ensures that only authenticated users can view this page. */
     <AuthGuard>
       <UserProvider>
         <PermissionProvider>

@@ -33,7 +33,7 @@ import {
 } from "@/utils/notifications";
 import { formatRelativeTime, formatExactLocalDateTime, useLiveRelativeTime } from "@/utils/datetime";
 import { cn } from "@/lib/utils";
-
+/** Selects the badge label and colors used for a notification priority. */
 function getPriorityBadge(priority: string) {
   const p = priority?.toUpperCase();
   switch (p) {
@@ -48,7 +48,7 @@ function getPriorityBadge(priority: string) {
       return <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200">LOW</span>;
   }
 }
-
+/** Renders the notifications page interface and coordinates its page-level state and interactions. */
 export default function NotificationsPage() {
   const router = useRouter();
   useLiveRelativeTime(30000);
@@ -104,6 +104,7 @@ export default function NotificationsPage() {
 
   useEffect(() => {
     let ignore = false;
+    /** Loads the current notification page and synchronizes the results with state. */
     async function loadData() {
       await Promise.resolve();
       if (ignore) return;
@@ -126,12 +127,14 @@ export default function NotificationsPage() {
     };
   }, [loadNotifications]);
 
+  /** Handles the search submit interaction and applies the related state or API updates. */
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setCurrentPage(1);
     setAppliedSearch(searchTerm.trim());
   };
 
+  /** Handles the mark as read interaction and applies the related state or API updates. */
   const handleMarkAsRead = async (notificationId: number) => {
     try {
       const ok = await markNotificationAsRead(notificationId);
@@ -150,6 +153,7 @@ export default function NotificationsPage() {
     }
   };
 
+  /** Handles the mark all read interaction and applies the related state or API updates. */
   const handleMarkAllRead = async () => {
     try {
       setIsRefreshing(true);
@@ -165,6 +169,7 @@ export default function NotificationsPage() {
     }
   };
 
+  /** Handles the dismiss interaction and applies the related state or API updates. */
   const handleDismiss = async (item: NotificationItem) => {
     if (item.isMandatory) {
       setAlert({
@@ -190,6 +195,7 @@ export default function NotificationsPage() {
     }
   };
 
+  /** Handles the action click interaction and applies the related state or API updates. */
   const handleActionClick = (item: NotificationItem) => {
     if (!item.isRead) {
       markNotificationAsRead(item.notificationId).catch(() => {});
@@ -200,7 +206,9 @@ export default function NotificationsPage() {
   };
 
   return (
+    /* Restricts this page to users with the required access permission. */
     <AuthGuardAccess requiredPermission={ACCESS_ID.NOTIFICATIONS}>
+      {/* Provides the shared page layout, spacing, and responsive structure. */}
       <PageShell>
         {/* Dark Page Header */}
         <DarkPageHeader
@@ -338,6 +346,7 @@ export default function NotificationsPage() {
           {/* Notifications List */}
           <div className="space-y-2">
             {notifications.length === 0 ? (
+              /* Groups related information and controls into a visual section. */
               <AppCard className="p-8 text-center text-slate-500">
                 <div className="flex flex-col items-center justify-center space-y-2">
                   <Inbox className="w-10 h-10 text-slate-300 stroke-[1.5]" />

@@ -77,6 +77,7 @@ export default function ReportsPageShell({
   };
 
   return (
+    /* Provides the shared page layout, spacing, and responsive structure. */
     <PageShell>
       {/* Dark Page Header */}
       <DarkPageHeader

@@ -326,6 +326,7 @@ export default function PayrollProcessingPage() {
       "Total Remittance (LKR)",
       "Status",
     ];
+    /** Escapes a value so it can be safely included in a generated CSV row. */
     const escapeCsv = (val: unknown) => {
       const s = String(val ?? "");
       return s.includes(",") || s.includes('"') || s.includes("\n")
@@ -1077,8 +1078,11 @@ export default function PayrollProcessingPage() {
   ], [handleFinalizeRecord, handleRecalculateRecord, isPeriodFinalized, processingAction]);
 
   return (
+    /* Restricts this page to users with the required access permission. */
     <AuthGuardAccess requiredPermission={ACCESS_ID.PAYROLL_PROCESSING}>
+      {/* Provides the shared page layout, spacing, and responsive structure. */}
       <PageShell>
+        {/* Displays the page identity, navigation context, refresh control, and primary actions. */}
         <DarkPageHeader
           icon={<Calculator className="w-4 h-4" />}
           breadcrumbs={["Payroll", "Calculate Payroll"]}
@@ -1164,6 +1168,7 @@ export default function PayrollProcessingPage() {
 
         {/* Active Policy Compact Summary + Expandable Technical Details */}
         {activePolicy && (
+          /* Groups related information and controls into a visual section. */
           <AppCard className="p-3">
             <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -1393,6 +1398,7 @@ export default function PayrollProcessingPage() {
         {/* Clean 4-Card Summary */}
         {summary && (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            {/* Groups related information and controls into a visual section. */}
             <AppCard>
               <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Employees</div>
               <div className="text-xl font-bold text-slate-900 mt-1">
@@ -1404,6 +1410,7 @@ export default function PayrollProcessingPage() {
               </div>
             </AppCard>
 
+            {/* Groups related information and controls into a visual section. */}
             <AppCard>
               <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Gross</div>
               <div className="text-lg font-bold text-slate-900 mt-1 truncate">
@@ -1412,6 +1419,7 @@ export default function PayrollProcessingPage() {
               <div className="text-xs text-slate-500 mt-0.5">Basic + allowances + overtime</div>
             </AppCard>
 
+            {/* Groups related information and controls into a visual section. */}
             <AppCard>
               <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Net</div>
               <div className="text-lg font-bold text-emerald-700 mt-1 truncate">
@@ -1420,6 +1428,7 @@ export default function PayrollProcessingPage() {
               <div className="text-xs text-slate-500 mt-0.5">Take-home pay</div>
             </AppCard>
 
+            {/* Groups related information and controls into a visual section. */}
             <AppCard>
               <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Issues</div>
               <div className="flex items-center gap-2 mt-1">
@@ -1440,6 +1449,7 @@ export default function PayrollProcessingPage() {
 
         {/* Period Statutory EPF & ETF Totals Bar */}
         {summary && (
+          /* Groups related information and controls into a visual section. */
           <AppCard className="p-3 bg-slate-50/70">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-4 text-xs">
@@ -1578,6 +1588,7 @@ export default function PayrollProcessingPage() {
             </div>
           }
         >
+          {/* Displays the current records with the configured columns, loading state, and row actions. */}
           <DataTable<PayrollRecordItem>
             data={records}
             columns={columns}
@@ -1602,6 +1613,7 @@ export default function PayrollProcessingPage() {
 
         {/* Detailed Item Breakdown Dialog */}
         {detailsRecordId !== null && (
+          /* Shows the complete details of the selected record. */
           <DetailsDialog
             open={detailsRecordId !== null}
             onOpenChange={(open) => {

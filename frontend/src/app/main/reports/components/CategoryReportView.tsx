@@ -361,7 +361,9 @@ export default function CategoryReportView({
   };
 
   return (
+    /* Restricts this page to users with the required access permission. */
     <AuthGuardAccess requiredPermission={requiredAccessId}>
+      {/* Provides the shared structure and controls used by report pages. */}
       <ReportsPageShell
         pageTitle={title}
         breadcrumbs={breadcrumbs}
@@ -381,6 +383,7 @@ export default function CategoryReportView({
 
         {/* Dynamic Filters form */}
         {selectedReport && (
+          /* Collects the criteria used to narrow and generate the report. */
           <ReportFilters
             report={selectedReport}
             filterValues={filterValues}

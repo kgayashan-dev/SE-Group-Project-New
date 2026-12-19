@@ -639,7 +639,9 @@ export default function LeaveApprovalQueueView({ forcedAuthority }: LeaveApprova
   const isManager = activeTab === "MANAGER";
 
   return (
+    /* Restricts this page to users with the required access permission. */
     <AuthGuardAccess requiredPermission={requiredPermission}>
+      {/* Provides the shared page layout, spacing, and responsive structure. */}
       <PageShell>
         {/* Dark Page Header */}
         <DarkPageHeader
@@ -667,6 +669,7 @@ export default function LeaveApprovalQueueView({ forcedAuthority }: LeaveApprova
         {/* Summary Metric Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5 sm:gap-2">
           {isManager ? (
+            /* Groups related information and controls into a visual section. */
             <AppCard className="p-2 sm:p-2.5">
               <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                 Pending Manager
@@ -675,6 +678,7 @@ export default function LeaveApprovalQueueView({ forcedAuthority }: LeaveApprova
               <p className="text-[10px] text-slate-400">Level 1 review queue</p>
             </AppCard>
           ) : (
+            /* Groups related information and controls into a visual section. */
             <AppCard className="p-2 sm:p-2.5">
               <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                 Pending HR
@@ -684,6 +688,7 @@ export default function LeaveApprovalQueueView({ forcedAuthority }: LeaveApprova
             </AppCard>
           )}
 
+          {/* Groups related information and controls into a visual section. */}
           <AppCard className="p-2 sm:p-2.5">
             <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               Approved Today
@@ -692,6 +697,7 @@ export default function LeaveApprovalQueueView({ forcedAuthority }: LeaveApprova
             <p className="text-[10px] text-slate-400">{isManager ? "Endorsed today" : "Finalized today"}</p>
           </AppCard>
 
+          {/* Groups related information and controls into a visual section. */}
           <AppCard className="p-2 sm:p-2.5">
             <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               Rejected Today
@@ -700,6 +706,7 @@ export default function LeaveApprovalQueueView({ forcedAuthority }: LeaveApprova
             <p className="text-[10px] text-slate-400">Days released</p>
           </AppCard>
 
+          {/* Groups related information and controls into a visual section. */}
           <AppCard className="p-2 sm:p-2.5">
             <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               Returned Today
@@ -708,6 +715,7 @@ export default function LeaveApprovalQueueView({ forcedAuthority }: LeaveApprova
             <p className="text-[10px] text-slate-400">Sent for edit</p>
           </AppCard>
 
+          {/* Groups related information and controls into a visual section. */}
           <AppCard className="p-2 sm:p-2.5">
             <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               Actionable Total
@@ -837,6 +845,7 @@ export default function LeaveApprovalQueueView({ forcedAuthority }: LeaveApprova
 
         {/* Requests Table */}
         <AppCard className="overflow-hidden">
+          {/* Displays the current records with the configured columns, loading state, and row actions. */}
           <DataTable<ApprovalQueueItem>
             data={filteredItems}
             columns={columns}
@@ -854,6 +863,7 @@ export default function LeaveApprovalQueueView({ forcedAuthority }: LeaveApprova
 
         {/* Request Details Dialog */}
         {viewDetail && (
+          /* Shows the complete details of the selected record. */
           <DetailsDialog
             open={!!viewDetail}
             onOpenChange={(open) => {
@@ -1033,6 +1043,7 @@ export default function LeaveApprovalQueueView({ forcedAuthority }: LeaveApprova
 
         {/* Decision Confirmation Dialog */}
         {decisionItem && decisionType && (
+          /* Asks the user to confirm this potentially consequential action. */
           <ConfirmDialog
             open={!!decisionItem && !!decisionType}
             onOpenChange={(open) => {

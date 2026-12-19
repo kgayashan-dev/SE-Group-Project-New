@@ -249,8 +249,11 @@ export default function JobLevelManagementPage() {
   ];
 
   return (
+    /* Restricts this page to users with the required access permission. */
     <AuthGuardAccess requiredPermission={ACCESS_ID.JOB_LEVELS}>
+      {/* Provides the shared page layout, spacing, and responsive structure. */}
       <PageShell>
+        {/* Displays the page identity, navigation context, refresh control, and primary actions. */}
         <DarkPageHeader
           icon={<Layers3 className="h-4 w-4 text-blue-400" />}
           breadcrumbs={["Human Resources", "Job Levels"]}
@@ -265,6 +268,7 @@ export default function JobLevelManagementPage() {
           }
         />
 
+        {/* Groups the search, filter, and page-level action controls. */}
         <PageToolbar
           searchValue={searchText}
           onSearchChange={(value) => { setSearchText(value); setPage(1); }}
@@ -280,6 +284,7 @@ export default function JobLevelManagementPage() {
           }
         />
 
+        {/* Displays the current records with the configured columns, loading state, and row actions. */}
         <DataTable
           columns={columns}
           data={levels}
@@ -299,6 +304,7 @@ export default function JobLevelManagementPage() {
           </div>
         )}
 
+        {/* Presents the form used to create or update a record. */}
         <FormDialog
           open={formOpen}
           onOpenChange={setFormOpen}
@@ -331,6 +337,7 @@ export default function JobLevelManagementPage() {
           </div>
         </FormDialog>
 
+        {/* Asks the user to confirm this potentially consequential action. */}
         <ConfirmDialog
           open={Boolean(statusTarget)}
           onOpenChange={(open) => { if (!open) setStatusTarget(null); }}

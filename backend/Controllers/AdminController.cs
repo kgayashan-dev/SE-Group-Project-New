@@ -113,7 +113,15 @@ public class AdminController : ControllerBase
 
             if (!string.IsNullOrWhiteSpace(request.LoginID))
             {
-                await _sessionManager.RevokeAllSessionsForUserAsync(request.LoginID.Trim(), sessionUserId, "AdminUserUpdate", rotateSecurityStamp: true);
+                var isEditingSelf = string.Equals(request.LoginID.Trim(), sessionUserId, StringComparison.OrdinalIgnoreCase);
+                var isSecuritySensitiveUpdate = !string.IsNullOrWhiteSpace(request.Password)
+                    || request.IsLockedOut
+                    || request.IsLockedPermanently == true;
+
+                if (!isEditingSelf || isSecuritySensitiveUpdate)
+                {
+                    await _sessionManager.RevokeAllSessionsForUserAsync(request.LoginID.Trim(), sessionUserId, "AdminUserUpdate", rotateSecurityStamp: true);
+                }
             }
 
             return Ok(new { message = "User saved successfully", loginID = savedLoginId, userName = request.UserName.Trim() });

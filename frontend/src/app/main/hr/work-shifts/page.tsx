@@ -603,7 +603,9 @@ export default function WorkShiftsPage() {
   ];
 
   return (
+    /* Restricts this page to users with the required access permission. */
     <AuthGuardAccess requiredPermission={ACCESS_ID.WORK_SHIFTS}>
+      {/* Provides the shared page layout, spacing, and responsive structure. */}
       <PageShell>
         {/* Header */}
         <DarkPageHeader

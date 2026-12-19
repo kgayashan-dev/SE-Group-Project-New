@@ -76,6 +76,7 @@ public class SystemSettingsController : ControllerBase
     // 1. Overview & Health
     // ========================================================================
 
+    // Loads the System Settings overview summary (company profile, security posture, integration status, and latest configuration audit).
     [HttpGet("overview")]
     public IActionResult GetOverview()
     {
@@ -175,6 +176,7 @@ public class SystemSettingsController : ControllerBase
     // 2. Company Profile
     // ========================================================================
 
+    // Retrieves the organization's company profile settings (name, registration code, currency, timezone, and report footer details).
     [HttpGet("company")]
     public IActionResult GetCompanySettings([FromQuery] int? id)
     {
@@ -280,6 +282,7 @@ public class SystemSettingsController : ControllerBase
     // 3. General Settings
     // ========================================================================
 
+    // Retrieves general application settings (date/time format, pagination defaults, and localization preferences).
     [HttpGet("general")]
     public IActionResult GetGeneralSettings([FromQuery] int? id)
     {
@@ -377,6 +380,7 @@ public class SystemSettingsController : ControllerBase
     // 4. Security Settings
     // ========================================================================
 
+    // Retrieves password complexity, lockout thresholds, session timeout, and step-up re-authentication policies.
     [HttpGet("security")]
     public IActionResult GetSecuritySettings([FromQuery] int? id)
     {
@@ -484,6 +488,7 @@ public class SystemSettingsController : ControllerBase
     // 5. Notification Settings
     // ========================================================================
 
+    // Retrieves global notification delivery settings from the System Settings module.
     [HttpGet("notifications")]
     public IActionResult GetNotificationSettings([FromQuery] int? id)
     {
@@ -580,6 +585,7 @@ public class SystemSettingsController : ControllerBase
     // 6. Integrations & Health-Check
     // ========================================================================
 
+    // Lists configured external and local integrations (such as biometric attendance table, CBSL holiday sync, and mail service).
     [HttpGet("integrations")]
     public IActionResult GetIntegrations([FromQuery] string? code)
     {
@@ -807,6 +813,7 @@ public class SystemSettingsController : ControllerBase
     // 7. Document Policies
     // ========================================================================
 
+    // Retrieves document upload policies (allowed file extensions, max file size, and retention rules).
     [HttpGet("documents")]
     public IActionResult GetDocumentPolicies([FromQuery] int? id)
     {
@@ -900,6 +907,7 @@ public class SystemSettingsController : ControllerBase
     // 8. Number Sequences
     // ========================================================================
 
+    // Lists auto-numbering sequence rules for generated codes (such as employee numbers, leave requests, and payroll batches).
     [HttpGet("sequences")]
     public IActionResult GetNumberSequences([FromQuery] string? code)
     {
@@ -1054,6 +1062,7 @@ public class SystemSettingsController : ControllerBase
     // 9. Audit History
     // ========================================================================
 
+    // Returns paginated configuration change history for System Settings, optionally filtered by section or actor.
     [HttpGet("audit")]
     public IActionResult GetAuditHistory(
         [FromQuery] string? section,

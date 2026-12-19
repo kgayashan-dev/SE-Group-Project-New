@@ -601,8 +601,11 @@ export default function SalaryComponentsPage() {
   ];
 
   return (
+    /* Restricts this page to users with the required access permission. */
     <AuthGuardAccess requiredPermission={ACCESS_ID.SALARY_COMPONENTS}>
+      {/* Provides the shared page layout, spacing, and responsive structure. */}
       <PageShell>
+        {/* Displays the page identity, navigation context, refresh control, and primary actions. */}
         <DarkPageHeader
           icon={<Coins className="w-4 h-4" />}
           breadcrumbs={["Payroll", "Salary Components"]}
@@ -621,6 +624,7 @@ export default function SalaryComponentsPage() {
 
         {/* KPI Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+          {/* Groups related information and controls into a visual section. */}
           <AppCard className="p-3">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
@@ -633,6 +637,7 @@ export default function SalaryComponentsPage() {
             </div>
           </AppCard>
 
+          {/* Groups related information and controls into a visual section. */}
           <AppCard className="p-3">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
@@ -645,6 +650,7 @@ export default function SalaryComponentsPage() {
             </div>
           </AppCard>
 
+          {/* Groups related information and controls into a visual section. */}
           <AppCard className="p-3">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
@@ -657,6 +663,7 @@ export default function SalaryComponentsPage() {
             </div>
           </AppCard>
 
+          {/* Groups related information and controls into a visual section. */}
           <AppCard className="p-3">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">

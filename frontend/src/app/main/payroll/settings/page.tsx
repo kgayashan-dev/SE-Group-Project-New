@@ -472,12 +472,14 @@ export default function PayrollSettingsPage() {
     }
   }, [statusFilter, searchTerm, toast]);
 
+  /** Refreshes readiness, payroll settings, and salary component data together. */
   const handleRefresh = async () => {
     setIsRefreshing(true);
     await Promise.all([fetchReadiness(), fetchSettings(), fetchSalaryComponents()]);
   };
 
   useEffect(() => {
+    /** Loads all data required when the payroll settings page first initializes. */
     async function init() {
       try {
         await Promise.all([fetchReadiness(), fetchSettings(), fetchSalaryComponents()]);
@@ -1133,107 +1135,102 @@ export default function PayrollSettingsPage() {
     () => [
       {
         key: "code",
-        header: "Configuration Policy",
-        className: "py-2 px-3.5 align-middle min-w-[180px]",
-        headerClassName: "px-3.5 py-2.5",
-        render: (item) => (
-          <div className="min-w-0">
-            <div className="font-mono text-xs font-bold text-slate-900 truncate">
-              {item.settingCode}
-            </div>
-            <div className="text-xs text-slate-600 font-normal truncate max-w-[220px] mt-0.5" title={item.settingName}>
-              {item.settingName}
-            </div>
-          </div>
-        ),
-      },
-      {
-        key: "effectivePeriod",
-        header: "Effective Period",
-        className: "py-2 px-3.5 align-middle whitespace-nowrap",
-        headerClassName: "px-3.5 py-2.5",
-        render: (item) => (
-          <div className="inline-flex items-center gap-1.5 text-xs text-slate-700 tabular-nums whitespace-nowrap">
-            <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
-            <span>{formatDate(item.effectiveFrom)}</span>
-            <ArrowRight className="w-3 h-3 text-slate-400 shrink-0" aria-hidden="true" />
-            <span>{item.effectiveTo ? formatDate(item.effectiveTo) : "Continuous"}</span>
-          </div>
-        ),
-      },
-      {
-        key: "standardHours",
-        header: "Daily Hours",
-        className: "py-2 px-3 align-middle whitespace-nowrap",
+        header: "Policy",
+        className: "py-2.5 px-3 align-middle",
         headerClassName: "px-3 py-2.5",
         render: (item) => (
-          <span className="text-xs font-semibold text-slate-900 tabular-nums whitespace-nowrap">
-            {formatHours(item.standardDailyHours, "long")}/day
-          </span>
-        ),
-      },
-      {
-        key: "overtimePolicy",
-        header: "Overtime",
-        className: "py-2 px-3 align-middle min-w-[150px]",
-        headerClassName: "px-3 py-2.5",
-        render: (item) => (
-          <div title={item.overtimeCalculationPolicy}>
-            <span className="font-medium text-slate-800 block text-xs leading-snug">
-              {getOvertimePolicyLabel(item.overtimeCalculationPolicy)}
-            </span>
-            {item.overtimeCalculationPolicy !== "NONE" && (
-              <div className="text-[11px] text-slate-500 flex items-center gap-1.5 mt-0.5 flex-wrap">
-                <span className="font-semibold text-blue-700 tabular-nums">{formatMultiplier(item.overtimeMultiplier)}</span>
-                {item.overtimeComponentCode && (
-                  <span className="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700 font-mono text-[10px]">
-                    {item.overtimeComponentCode}
-                  </span>
-                )}
+          <div className="min-w-0 max-w-[200px]">
+            <div className="text-xs font-semibold text-slate-900 truncate" title={item.settingName || item.settingCode}>
+              {item.settingName || item.settingCode || "Untitled Draft"}
+            </div>
+            {item.settingCode && (
+              <div className="text-[11px] text-slate-500 font-mono truncate">
+                {item.settingCode}
               </div>
             )}
           </div>
         ),
       },
       {
-        key: "unpaidLeavePolicy",
-        header: "Unpaid Leave",
-        className: "py-2 px-3 align-middle min-w-[140px]",
+        key: "effectivePeriod",
+        header: "Effective",
+        className: "py-2.5 px-3 align-middle whitespace-nowrap",
         headerClassName: "px-3 py-2.5",
         render: (item) => (
-          <div title={item.unpaidLeaveCalculationPolicy}>
-            <span className="font-medium text-slate-800 block text-xs leading-snug">
-              {getUnpaidLeavePolicyLabel(item.unpaidLeaveCalculationPolicy)}
-            </span>
-            {item.unpaidLeaveCalculationPolicy !== "NONE" && item.unpaidLeaveComponentCode && (
-              <span className="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700 font-mono inline-block mt-0.5 text-[10px]">
-                {item.unpaidLeaveComponentCode}
-              </span>
+          <span className="text-xs text-slate-700 tabular-nums whitespace-nowrap">
+            {formatDate(item.effectiveFrom)} – {item.effectiveTo ? formatDate(item.effectiveTo) : "Continuous"}
+          </span>
+        ),
+      },
+      {
+        key: "standardHours",
+        header: "Hours",
+        className: "py-2.5 px-2.5 align-middle whitespace-nowrap",
+        headerClassName: "px-2.5 py-2.5",
+        render: (item) => (
+          <span className="text-xs font-medium text-slate-800 tabular-nums whitespace-nowrap">
+            {formatHours(item.standardDailyHours, "long")}/d
+          </span>
+        ),
+      },
+      {
+        key: "overtimePolicy",
+        header: "Overtime",
+        className: "py-2.5 px-2.5 align-middle whitespace-nowrap",
+        headerClassName: "px-2.5 py-2.5",
+        render: (item) => (
+          <span className="text-xs text-slate-700 whitespace-nowrap" title={getOvertimePolicyLabel(item.overtimeCalculationPolicy)}>
+            {item.overtimeCalculationPolicy === "NONE" ? (
+              <span className="text-slate-400">Disabled</span>
+            ) : (
+              <>
+                <span className="font-semibold text-blue-700 tabular-nums">{formatMultiplier(item.overtimeMultiplier)}</span>{" "}
+                <span className="text-slate-600">
+                  {item.overtimeCalculationPolicy === "GROSS_HOURLY" ? "Gross" : "Basic"}
+                </span>
+              </>
             )}
-          </div>
+          </span>
+        ),
+      },
+      {
+        key: "unpaidLeavePolicy",
+        header: "Unpaid Leave",
+        className: "py-2.5 px-2.5 align-middle whitespace-nowrap",
+        headerClassName: "px-2.5 py-2.5",
+        render: (item) => (
+          <span className="text-xs text-slate-700 whitespace-nowrap" title={getUnpaidLeavePolicyLabel(item.unpaidLeaveCalculationPolicy)}>
+            {item.unpaidLeaveCalculationPolicy === "NONE"
+              ? "None"
+              : item.unpaidLeaveCalculationPolicy === "BASIC_CALENDAR_DAYS"
+              ? "Calendar days"
+              : "Basic ÷ 30d"}
+          </span>
         ),
       },
       {
         key: "missingAttendance",
-        header: "Attendance Rule",
-        className: "py-2 px-3 align-middle min-w-[145px]",
-        headerClassName: "px-3 py-2.5",
+        header: "Missing Att.",
+        className: "py-2.5 px-2.5 align-middle whitespace-nowrap",
+        headerClassName: "px-2.5 py-2.5",
         render: (item) => (
-          <div title={item.missingAttendancePolicy}>
-            <span className="inline-block px-2 py-0.5 bg-slate-100 text-slate-800 rounded text-[11px] font-medium leading-snug">
-              {getMissingAttendancePolicyLabel(item.missingAttendancePolicy)}
-            </span>
-            <span className="block text-[10px] text-slate-500 mt-0.5">
-              Finalized Att: {item.requireApprovedAttendance ? "Required" : "Optional"}
-            </span>
-          </div>
+          <span
+            className="inline-block px-2 py-0.5 bg-slate-100 text-slate-700 rounded text-[11px] font-medium whitespace-nowrap"
+            title={getMissingAttendancePolicyLabel(item.missingAttendancePolicy)}
+          >
+            {item.missingAttendancePolicy === "BLOCK"
+              ? "Hold"
+              : item.missingAttendancePolicy === "DEDUCT_AS_ABSENT"
+              ? "Deduct"
+              : "Warn"}
+          </span>
         ),
       },
       {
         key: "status",
         header: "Status",
-        className: "py-2 px-3 align-middle whitespace-nowrap",
-        headerClassName: "px-3 py-2.5",
+        className: "py-2.5 px-2.5 align-middle whitespace-nowrap",
+        headerClassName: "px-2.5 py-2.5",
         render: (item) => {
           const evalRes = evaluateSetting(item);
           return (
@@ -1256,54 +1253,49 @@ export default function PayrollSettingsPage() {
         key: "actions",
         header: "Actions",
         align: "right",
-        className: "py-2 px-3.5 align-middle whitespace-nowrap",
-        headerClassName: "px-3.5 py-2.5 text-right",
+        className: "py-2.5 px-3 align-middle whitespace-nowrap",
+        headerClassName: "px-3 py-2.5 text-right",
         render: (item) => {
           const evalRes = evaluateSetting(item);
           return (
-            <div className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
+            <div className="inline-flex items-center justify-end gap-1 whitespace-nowrap">
               <button
                 type="button"
                 onClick={() => openDetailsModal(item)}
-                className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-                title="View Full Rules & Diagnostics"
-                aria-label={`View details for ${item.settingCode}`}
+                className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-md transition-colors cursor-pointer"
+                title="View Rules & Diagnostics"
+                aria-label={`View details for ${item.settingCode || item.settingName}`}
               >
-                <Eye className="w-4 h-4" />
+                <Eye className="w-3.5 h-3.5" />
               </button>
               <button
                 type="button"
                 onClick={() => openEditModal(item)}
-                className="p-1.5 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                className="p-1.5 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-md transition-colors cursor-pointer"
                 title="Edit Configuration"
-                aria-label={`Edit ${item.settingCode}`}
+                aria-label={`Edit ${item.settingCode || item.settingName}`}
               >
-                <Edit2 className="w-4 h-4" />
+                <Edit2 className="w-3.5 h-3.5" />
               </button>
-              {item.isActive ? (
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                  <Check className="w-3 h-3 text-emerald-600 shrink-0" aria-hidden="true" />
-                  Active
-                </span>
-              ) : (
+              {!item.isActive && (
                 <button
                   type="button"
                   onClick={() => openActivateModal(item)}
                   disabled={!evalRes.isValid}
                   className={cn(
-                    "inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500",
+                    "inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold transition-colors",
                     evalRes.isValid
-                      ? "bg-emerald-600 text-white hover:bg-emerald-500 shadow-2xs"
+                      ? "bg-emerald-600 text-white hover:bg-emerald-500 cursor-pointer"
                       : "bg-slate-100 text-slate-400 cursor-not-allowed"
                   )}
                   title={
                     evalRes.isValid
-                      ? "Activate this policy (atomically deactivates current active policy)"
+                      ? "Activate this policy"
                       : `Cannot activate: ${evalRes.blockers.join(" • ")}`
                   }
-                  aria-label={`Activate ${item.settingCode}`}
+                  aria-label={`Activate ${item.settingCode || item.settingName}`}
                 >
-                  <Power className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <Power className="w-3 h-3 shrink-0" aria-hidden="true" />
                   <span>Activate</span>
                 </button>
               )}
@@ -1316,8 +1308,11 @@ export default function PayrollSettingsPage() {
   );
 
   return (
+    /* Restricts this page to users with the required access permission. */
     <AuthGuardAccess requiredPermission={ACCESS_ID.PAYROLL_SETTINGS}>
+      {/* Provides the shared page layout, spacing, and responsive structure. */}
       <PageShell>
+        {/* Displays the page identity, navigation context, refresh control, and primary actions. */}
         <DarkPageHeader
           icon={<Sliders className="w-4 h-4 text-blue-400" />}
           breadcrumbs={["Payroll", "Payroll Settings"]}
@@ -1333,267 +1328,144 @@ export default function PayrollSettingsPage() {
           }
         />
 
-        {/* Readiness Diagnostic */}
-        {readiness && (
-          <AppCard
-            className={cn(
-              "transition-all",
-              readiness.isReady
-                ? "bg-emerald-50/50 border-emerald-200"
-                : "bg-amber-50/70 border-amber-300"
-            )}
-          >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex items-start gap-3">
-                <div
-                  className={cn(
-                    "p-2 rounded-lg shrink-0 mt-0.5",
-                    readiness.isReady
-                      ? "bg-emerald-100 text-emerald-700"
-                      : "bg-amber-100 text-amber-700"
-                  )}
-                >
-                  {readiness.isReady ? (
-                    <CheckCircle2 className="w-4 h-4" />
-                  ) : (
-                    <AlertTriangle className="w-4 h-4" />
-                  )}
+        {/* Unified Compact Active Policy & Readiness Strip */}
+        {(readiness || activeSetting) && (
+          <div className="bg-white border border-slate-200 rounded-xl px-4 py-3 shadow-2xs">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0 flex-wrap">
+                {readiness?.isReady ? (
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                ) : (
+                  <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+                )}
+                <span className="text-xs font-semibold text-slate-900">
+                  {activeSetting ? activeSetting.settingName : "No Active Policy"}
+                </span>
+                {activeSetting?.settingCode && (
+                  <span className="px-2 py-0.5 bg-slate-100 text-slate-700 rounded text-[11px] font-mono font-medium">
+                    {activeSetting.settingCode}
+                  </span>
+                )}
+                <StatusBadge
+                  status={readiness?.isReady ? "active" : "warning"}
+                  label={readiness?.isReady ? "Ready" : "Action Needed"}
+                />
+                {activeSetting && (
+                  <span className="text-xs text-slate-500">
+                    Effective {formatDate(activeSetting.effectiveFrom)} –{" "}
+                    {activeSetting.effectiveTo ? formatDate(activeSetting.effectiveTo) : "Continuous"}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                {activeSetting && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => openDetailsModal(activeSetting)}
+                      className="px-2.5 py-1 text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-md transition-colors cursor-pointer"
+                    >
+                      Inspect
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openEditModal(activeSetting)}
+                      className="px-2.5 py-1 text-xs font-medium text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-md transition-colors cursor-pointer"
+                    >
+                      Edit Active
+                    </button>
+                  </>
+                )}
+                {readiness?.isReady ? (
+                  <Link
+                    href="/main/payroll/process"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium rounded-md transition-colors"
+                  >
+                    <span>Calculate Payroll</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </Link>
+                ) : validDrafts.length > 0 ? (
+                  <PrimaryButton
+                    size="sm"
+                    onClick={() => openActivateModal(validDrafts[0])}
+                    className="bg-emerald-600 hover:bg-emerald-700 text-white"
+                  >
+                    <Power className="w-3.5 h-3.5" />
+                    Activate Policy
+                  </PrimaryButton>
+                ) : null}
+              </div>
+            </div>
+
+            {activeSetting && (
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-3 pt-2.5 border-t border-slate-100 text-xs">
+                <div>
+                  <span className="text-[11px] text-slate-500 block">Daily Hours</span>
+                  <span className="font-semibold text-slate-900">
+                    {formatHours(activeSetting.standardDailyHours, "long")}/day
+                  </span>
                 </div>
                 <div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="text-sm font-bold text-slate-900">
-                      {readiness.isReady
-                        ? "Payroll Calculation Ready"
-                        : "Active Configuration Required"}
-                    </h3>
-                    <StatusBadge
-                      status={readiness.isReady ? "active" : "warning"}
-                      label={readiness.isReady ? "Ready" : "Action Needed"}
-                    />
-                  </div>
-                  <p className="text-xs text-slate-600 mt-1 max-w-2xl leading-relaxed">
-                    {readiness.isReady ? (
-                      <>
-                        Active policy:{" "}
-                        <strong className="text-slate-900">{readiness.activeSettingName}</strong>{" "}
-                        (Effective {formatDate(readiness.activeEffectiveFrom)} to{" "}
-                        {formatDate(readiness.activeEffectiveTo)}).
-                      </>
-                    ) : (
-                      <>
-                        No active payroll settings policy is selected. Activate a valid configuration below to enable{" "}
-                        <Link href="/main/payroll/process" className="text-amber-900 underline font-semibold">
-                          Calculate Payroll
-                        </Link>
-                        .
-                      </>
-                    )}
-                  </p>
+                  <span className="text-[11px] text-slate-500 block">Overtime Rule</span>
+                  <span className="font-semibold text-slate-900">
+                    {activeSetting.overtimeCalculationPolicy === "NONE"
+                      ? "Disabled"
+                      : `${formatMultiplier(activeSetting.overtimeMultiplier)} (${
+                          activeSetting.overtimeCalculationPolicy === "GROSS_HOURLY" ? "Gross" : "Basic"
+                        } hourly)`}
+                  </span>
                 </div>
-              </div>
-
-              {!readiness.isReady ? (
-                <div className="flex items-center gap-2 self-start sm:self-center shrink-0">
-                  {validDrafts.length > 0 ? (
-                    <PrimaryButton
-                      onClick={() => openActivateModal(validDrafts[0])}
-                      className="bg-emerald-600 hover:bg-emerald-700 text-white"
-                    >
-                      <Power className="w-3.5 h-3.5" />
-                      Activate {validDrafts[0].settingName}
-                    </PrimaryButton>
-                  ) : (
-                    <PrimaryButton
-                      onClick={openAddModal}
-                      className="bg-amber-600 hover:bg-amber-700 text-white"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                      Create & Activate Policy
-                    </PrimaryButton>
-                  )}
+                <div>
+                  <span className="text-[11px] text-slate-500 block">Unpaid Leave</span>
+                  <span className="font-semibold text-slate-900">
+                    {getUnpaidLeavePolicyLabel(activeSetting.unpaidLeaveCalculationPolicy)}
+                  </span>
                 </div>
-              ) : (
-                <Link
-                  href="/main/payroll/process"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold rounded-lg transition-colors shrink-0"
-                >
-                  <span>Go to Calculate Payroll</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              )}
-            </div>
-
-            {readiness.issues && readiness.issues.length > 0 && (
-              <div className="mt-3 pt-3 border-t border-amber-200/80 space-y-2">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-900">
-                  Items Blocking Calculation
-                </p>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
-                  {readiness.issues.map((issue, idx) => {
-                    const guide = getPayrollIssueGuidance(issue.code, issue.message);
-                    return (
-                      <div
-                        key={`readiness-issue-${issue.code}-${idx}`}
-                        className="flex items-start gap-2 p-2 bg-white/90 rounded-lg border border-amber-200 text-slate-800"
-                      >
-                        <StatusBadge
-                          status={issue.severity === "ERROR" ? "error" : "warning"}
-                          label={issue.severity === "ERROR" ? "Blocker" : "Warning"}
-                        />
-                        <div className="min-w-0">
-                          <span className="font-semibold text-slate-900 block truncate">{guide.title}</span>
-                          <span className="text-xs text-slate-600 leading-snug">{guide.description}</span>
-                        </div>
-                      </div>
-                    );
-                  })}
+                <div>
+                  <span className="text-[11px] text-slate-500 block">Missing Attendance</span>
+                  <span className="font-semibold text-slate-900">
+                    {getMissingAttendancePolicyLabel(activeSetting.missingAttendancePolicy)}
+                  </span>
                 </div>
               </div>
             )}
-          </AppCard>
+
+            {readiness?.issues && readiness.issues.length > 0 && (
+              <div className="mt-2.5 pt-2.5 border-t border-amber-200/80 flex flex-wrap gap-2">
+                {readiness.issues.map((issue, idx) => {
+                  const guide = getPayrollIssueGuidance(issue.code, issue.message);
+                  return (
+                    <div
+                      key={`readiness-issue-${issue.code}-${idx}`}
+                      className="inline-flex items-center gap-2 px-2.5 py-1 bg-amber-50 border border-amber-200 rounded-md text-xs text-amber-900"
+                    >
+                      <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                      <span className="font-medium">{guide.title}:</span>
+                      <span>{guide.description}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         )}
 
-        {/* ----------------------------------------------------------------- */}
-        {/* Active Policy Quick Parameters Card                               */}
-        {/* ----------------------------------------------------------------- */}
-        {activeSetting && (
-          <AppCard
-            title={
-              <div className="flex items-center gap-2">
-                <Activity className="w-4 h-4 text-blue-600" />
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                  Active Policy Parameters
-                </span>
-                <span className="px-2 py-0.5 bg-blue-50 text-blue-700 border border-blue-200 text-xs font-semibold rounded-full font-mono">
-                  {activeSetting.settingCode}
-                </span>
-              </div>
-            }
-            actions={
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => openDetailsModal(activeSetting)}
-                  className="text-xs font-medium text-slate-600 hover:text-slate-900 inline-flex items-center gap-1 hover:underline"
-                >
-                  <Eye className="w-3.5 h-3.5" />
-                  <span>Inspect Rules</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => openEditModal(activeSetting)}
-                  className="text-xs font-medium text-blue-600 hover:text-blue-800 inline-flex items-center gap-1 hover:underline"
-                >
-                  <Edit2 className="w-3.5 h-3.5" />
-                  <span>Edit Policy</span>
-                </button>
-              </div>
-            }
-          >
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {/* Tile 1: Daily Working Hours */}
-              <div className="p-3.5 bg-slate-50 border border-slate-100 rounded-lg">
-                <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider block">
-                  Standard Daily Hours
-                </span>
-                <div className="flex items-baseline gap-1 mt-1">
-                  <span className="text-xl font-bold text-slate-900">
-                    {formatHours(activeSetting.standardDailyHours, "long")}
-                  </span>
-                  <span className="text-xs text-slate-500">/day</span>
-                </div>
-                <span className="text-xs text-slate-400 mt-1 block">
-                  Baseline for scheduled hours & hourly rates
-                </span>
-              </div>
-
-              {/* Tile 2: Overtime Policy */}
-              <div className="p-3.5 bg-slate-50 border border-slate-100 rounded-lg">
-                <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider block">
-                  Overtime Calculation
-                </span>
-                <div className="mt-1">
-                  <span className="text-xs font-bold text-slate-900 block truncate">
-                    {getOvertimePolicyLabel(activeSetting.overtimeCalculationPolicy)}
-                  </span>
-                  <div className="flex items-center gap-1.5 mt-1">
-                    <span className="text-xs font-semibold text-blue-700">
-                      Multiplier: {formatMultiplier(activeSetting.overtimeMultiplier)}
-                    </span>
-                    {activeSetting.overtimeComponentName && (
-                      <span className="text-[11px] text-emerald-700 font-medium truncate max-w-[140px]">
-                        ({activeSetting.overtimeComponentName})
-                      </span>
-                    )}
-                  </div>
-                </div>
-                <span className="text-xs text-slate-400 mt-1 block">
-                  Finalized Attendance for OT: {activeSetting.requireApprovedOvertime ? "Required" : "Optional"}
-                </span>
-              </div>
-
-              {/* Tile 3: Unpaid Leave Policy */}
-              <div className="p-3.5 bg-slate-50 border border-slate-100 rounded-lg">
-                <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider block">
-                  Unpaid Leave Deduction
-                </span>
-                <div className="mt-1">
-                  <span className="text-xs font-bold text-slate-900 block truncate">
-                    {getUnpaidLeavePolicyLabel(activeSetting.unpaidLeaveCalculationPolicy)}
-                  </span>
-                  {activeSetting.unpaidLeaveComponentName && (
-                    <span className="text-[11px] text-rose-700 font-medium inline-block mt-1 truncate max-w-[160px]">
-                      {activeSetting.unpaidLeaveComponentName}
-                    </span>
-                  )}
-                </div>
-                <span className="text-xs text-slate-400 mt-1 block">
-                  Daily deduction formula
-                </span>
-              </div>
-
-              {/* Tile 4: Attendance & Approval Requirements */}
-              <div className="p-3.5 bg-slate-50 border border-slate-100 rounded-lg">
-                <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider block">
-                  Missing Attendance
-                </span>
-                <div className="mt-1">
-                  <span className="text-xs font-bold text-slate-900 block truncate">
-                    {getMissingAttendancePolicyLabel(activeSetting.missingAttendancePolicy)}
-                  </span>
-                  <div className="flex items-center gap-1 mt-1 text-xs text-slate-600">
-                    <span>Approved Attendance:</span>
-                    <span className="font-semibold text-slate-900">
-                      {activeSetting.requireApprovedAttendance ? "Required" : "Optional"}
-                    </span>
-                  </div>
-                </div>
-                <span className="text-xs text-slate-400 mt-1 block">
-                  Effective: {formatDate(activeSetting.effectiveFrom)}
-                </span>
-              </div>
-            </div>
-          </AppCard>
-        )}
-
-        {/* ----------------------------------------------------------------- */}
-        {/* Configuration List & Filters                                      */}
-        {/* ----------------------------------------------------------------- */}
-        <AppCard>
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pb-4 border-b border-slate-100">
-            <div className="flex items-center gap-3 w-full sm:w-auto">
+        {/* Configuration List & Filters */}
+        <div className="bg-white border border-slate-200 rounded-xl shadow-2xs overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-slate-100">
+            <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-0">
               <div className="relative w-full sm:w-64">
-                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
                   type="text"
                   placeholder="Search code or policy name..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-9 pr-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all"
+                  className="w-full h-8 pl-8 pr-3 bg-white border border-slate-200 rounded-lg text-xs placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all"
                 />
               </div>
 
-              {/* Status Filter Pills */}
               <div className="flex items-center bg-slate-100 p-0.5 rounded-lg text-xs shrink-0">
                 {(["ALL", "ACTIVE", "VALID", "DRAFT"] as const).map((st) => (
                   <button
@@ -1601,7 +1473,7 @@ export default function PayrollSettingsPage() {
                     type="button"
                     onClick={() => setStatusFilter(st)}
                     className={cn(
-                      "px-3 py-1 rounded-md font-medium transition-all",
+                      "px-2.5 py-1 rounded-md font-medium transition-all cursor-pointer",
                       statusFilter === st
                         ? "bg-white text-slate-900 shadow-2xs font-semibold"
                         : "text-slate-600 hover:text-slate-900"
@@ -1619,24 +1491,21 @@ export default function PayrollSettingsPage() {
               </div>
             </div>
 
-            <div className="text-xs text-slate-500 shrink-0">
-              Showing <span className="font-semibold text-slate-900">{filteredSettings.length}</span> of{" "}
-              <span className="font-semibold text-slate-900">{settings.length}</span> configuration(s)
+            <div className="text-xs text-slate-500 shrink-0 whitespace-nowrap">
+              {filteredSettings.length} of {settings.length} policies
             </div>
           </div>
 
-          <div className="pt-2">
-            <DataTable<PayrollSettingsListItem>
-              data={filteredSettings}
-              columns={columns}
-              rowKey={(item, idx) => (item.settingID != null ? `setting-${item.settingID}` : `setting-idx-${idx}`)}
-              isLoading={loading}
-              className="min-w-[960px]"
-              emptyTitle="No Payroll Settings Found"
-              emptyDescription="Create a new configuration to establish corporate calculation parameters."
-            />
-          </div>
-        </AppCard>
+          {/* Displays the current records with the configured columns, loading state, and row actions. */}
+          <DataTable<PayrollSettingsListItem>
+            data={filteredSettings}
+            columns={columns}
+            rowKey={(item, idx) => (item.settingID != null ? `setting-${item.settingID}` : `setting-idx-${idx}`)}
+            isLoading={loading}
+            emptyTitle="No Payroll Settings Found"
+            emptyDescription="Create a new configuration to establish corporate calculation parameters."
+          />
+        </div>
 
         {/* ----------------------------------------------------------------- */}
         {/* Modal: New / Edit Configuration Form with 5 Clear Sections         */}
@@ -2785,6 +2654,7 @@ export default function PayrollSettingsPage() {
         {/* Modal: Activation Confirmation Dialog                              */}
         {/* ----------------------------------------------------------------- */}
         {settingToActivate && (
+          /* Asks the user to confirm this potentially consequential action. */
           <ConfirmDialog
             open={showActivateModal}
             onOpenChange={setShowActivateModal}
@@ -2801,6 +2671,7 @@ export default function PayrollSettingsPage() {
         {/* Modal: View Details Dialog                                         */}
         {/* ----------------------------------------------------------------- */}
         {viewingSetting && (
+          /* Shows the complete details of the selected record. */
           <DetailsDialog
             open={showDetailsModal}
             onOpenChange={setShowDetailsModal}

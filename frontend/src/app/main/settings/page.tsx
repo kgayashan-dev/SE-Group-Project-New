@@ -174,10 +174,10 @@ interface AuditRecord {
   changedDate: string;
   ipAddress: string | null;
 }
-
+/** Checks whether the supplied value is a valid UUID. */
 const isUuid = (val?: string | null): boolean =>
   !!val && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val.trim());
-
+/** Formats an audit actor identifier into a readable display name. */
 const formatActorName = (val?: string | null): string => {
   if (!val || !val.trim()) return "System";
   return isUuid(val) ? "System User" : val;
@@ -205,7 +205,7 @@ interface ApiResponse<T = unknown> {
   message?: string;
   isHealthy?: boolean;
 }
-
+/** Requests JSON data and converts unsuccessful responses into consistent errors. */
 async function safeFetchJson<T = unknown>(
   input: RequestInfo | URL,
   init?: RequestInit
@@ -873,7 +873,9 @@ export default function SystemSettingsPage() {
   ];
 
   return (
+    /* Restricts this page to users with the required access permission. */
     <AuthGuardAccess requiredPermission={ACCESS_ID.SYSTEM_SETTINGS}>
+      {/* Provides the shared page layout, spacing, and responsive structure. */}
       <PageShell>
         {/* Page Header */}
         <DarkPageHeader
@@ -1003,6 +1005,7 @@ export default function SystemSettingsPage() {
 
           {/* Tab 2: Company Profile */}
           {activeTab === "company" && company && (
+            /* Groups related information and controls into a visual section. */
             <AppCard
               title="Primary Company Organization Profile"
               footer={
@@ -1210,6 +1213,7 @@ export default function SystemSettingsPage() {
 
           {/* Tab 3: General Settings */}
           {activeTab === "general" && general && (
+            /* Groups related information and controls into a visual section. */
             <AppCard
               title="Regional & System Defaults"
               footer={
@@ -1358,6 +1362,7 @@ export default function SystemSettingsPage() {
 
           {/* Tab 4: Security Settings */}
           {activeTab === "security" && security && (
+            /* Groups related information and controls into a visual section. */
             <AppCard
               title="Authentication & Password Security Governance"
               footer={
@@ -1586,6 +1591,7 @@ export default function SystemSettingsPage() {
             <div className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {integrations.map((item) => (
+                  /* Groups related information and controls into a visual section. */
                   <AppCard key={item.integrationCode} title={item.integrationName} className="relative">
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
@@ -1654,6 +1660,7 @@ export default function SystemSettingsPage() {
 
           {/* Tab 7: Document Policies */}
           {activeTab === "documents" && documents && (
+            /* Groups related information and controls into a visual section. */
             <AppCard
               title="Document Upload, Storage & Retention Policies"
               footer={
@@ -1743,6 +1750,7 @@ export default function SystemSettingsPage() {
 
           {/* Tab 8: Number Sequences */}
           {activeTab === "sequences" && (
+            /* Groups related information and controls into a visual section. */
             <AppCard
               title="Business Entity Number Sequences"
               footer={
@@ -1771,6 +1779,7 @@ export default function SystemSettingsPage() {
                 </div>
               }
             >
+              {/* Displays the current records with the configured columns, loading state, and row actions. */}
               <DataTable
                 columns={sequenceColumns}
                 data={sequences}
@@ -1783,6 +1792,7 @@ export default function SystemSettingsPage() {
 
           {/* Tab 9: Audit History */}
           {activeTab === "audit" && (
+            /* Groups related information and controls into a visual section. */
             <AppCard title="System Settings Configuration Audit History">
               <div className="space-y-4">
                 {/* Filters */}
@@ -1880,6 +1890,7 @@ export default function SystemSettingsPage() {
 
         {/* Integration Edit Modal */}
         {selectedIntegration && (
+          /* Presents the form used to create or update a record. */
           <FormDialog
             open={integrationModalOpen}
             onOpenChange={setIntegrationModalOpen}
@@ -1950,6 +1961,7 @@ export default function SystemSettingsPage() {
 
         {/* Number Sequence Modal */}
         {selectedSequence && (
+          /* Presents the form used to create or update a record. */
           <FormDialog
             open={sequenceModalOpen}
             onOpenChange={setSequenceModalOpen}
@@ -2018,6 +2030,7 @@ export default function SystemSettingsPage() {
 
         {/* Next Number Preview Dialog */}
         {previewNumber && (
+          /* Presents the form used to create or update a record. */
           <FormDialog
             open={!!previewNumber}
             onOpenChange={() => setPreviewNumber(null)}

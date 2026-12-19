@@ -79,6 +79,7 @@ export default function ReportPreview({
       ) : data.rows.length === 0 ? (
         <ReportEmptyState type="no-data" />
       ) : (
+        /* Displays the rows returned by the generated report. */
         <ReportResultsTable
           data={data}
           onPageChange={onPageChange}

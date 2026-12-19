@@ -518,7 +518,9 @@ export default function LeaveTypeManagementPage() {
   ];
 
   return (
+    /* Restricts this page to users with the required access permission. */
     <AuthGuardAccess requiredPermission={ACCESS_ID.LEAVE_TYPES}>
+      {/* Provides the shared page layout, spacing, and responsive structure. */}
       <PageShell>
         {/* Top Dark Header */}
         <DarkPageHeader
@@ -542,6 +544,7 @@ export default function LeaveTypeManagementPage() {
 
         {/* Summary Metric Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1.5 sm:gap-2">
+          {/* Groups related information and controls into a visual section. */}
           <AppCard className="p-2 sm:p-2.5">
             <div className="flex items-center justify-between">
               <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-500">
@@ -553,6 +556,7 @@ export default function LeaveTypeManagementPage() {
             <p className="text-[10px] text-slate-500">Configured policies</p>
           </AppCard>
 
+          {/* Groups related information and controls into a visual section. */}
           <AppCard className="p-2 sm:p-2.5">
             <div className="flex items-center justify-between">
               <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-500">
@@ -564,6 +568,7 @@ export default function LeaveTypeManagementPage() {
             <p className="text-[10px] text-slate-500">Available for applications</p>
           </AppCard>
 
+          {/* Groups related information and controls into a visual section. */}
           <AppCard className="p-2 sm:p-2.5">
             <div className="flex items-center justify-between">
               <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-500">
@@ -575,6 +580,7 @@ export default function LeaveTypeManagementPage() {
             <p className="text-[10px] text-slate-500">Regular salary entitled</p>
           </AppCard>
 
+          {/* Groups related information and controls into a visual section. */}
           <AppCard className="p-2 sm:p-2.5">
             <div className="flex items-center justify-between">
               <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-500">
@@ -646,6 +652,7 @@ export default function LeaveTypeManagementPage() {
 
         {/* Leave Types Data Table */}
         <AppCard className="overflow-hidden">
+          {/* Displays the current records with the configured columns, loading state, and row actions. */}
           <DataTable<LeaveType>
             data={filteredLeaveTypes}
             columns={columns}

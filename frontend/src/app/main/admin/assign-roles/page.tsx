@@ -93,7 +93,7 @@ export default function AssignRolesPage() {
   const [selectedRoleFilter, setSelectedRoleFilter] = useState<string>("ALL");
   const [searchTerm, setSearchTerm] = useState("");
   const [searchModalOpen, setSearchModalOpen] = useState(false);
-  const [statusFilter, setStatusFilter] = useState("ALL");
+  const [statusFilter, setStatusFilter] = useState("ACTIVE");
   const toast = useAppToast();
   const setMessage = useCallback((val: { text: string; type: "success" | "error" } | null) => {
     if (val) {
@@ -289,6 +289,22 @@ export default function AssignRolesPage() {
     setIsModalOpen(true);
   };
 
+  // Opens the modal pre-selected for changing a specific user's active role.
+  const openChangeRoleModal = (item: RoleWiseUserItem) => {
+    setForm({
+      roleID: item.roleID || roles[0]?.roleID || 1,
+      userID: item.userID,
+      isActive: 1,
+    });
+    setIsModalOpen(true);
+  };
+
+  // Active role currently held by the user selected in the modal (for single-active-role notice).
+  const activeRoleForSelectedUser = useMemo(() => {
+    if (!form.userID) return null;
+    return roleWiseUsers.find((r) => r.userID === form.userID && r.isActive === true) || null;
+  }, [form.userID, roleWiseUsers]);
+
   const modalRoleOptions: SearchableSelectOption[] = useMemo(() => {
     return roles.map((r) => ({
       value: String(r.roleID),
@@ -386,6 +402,7 @@ export default function AssignRolesPage() {
     }
   };
 
+  // Defines the columns for the data table displaying role assignments.
   const columns: ColumnDef<RoleWiseUserItem>[] = [
     {
       key: "user",
@@ -447,24 +464,36 @@ export default function AssignRolesPage() {
       header: "Actions",
       align: "right",
       render: (item) => (
-        <button
-          onClick={() => handleToggleStatus(item)}
-          className={`px-2 py-0.5 text-[11px] font-medium rounded border transition-colors cursor-pointer ${
-            item.isActive === true
-              ? "border-rose-200 text-rose-600 hover:bg-rose-50"
-              : "border-emerald-200 text-emerald-600 hover:bg-emerald-50"
-          }`}
-        >
-          {item.isActive === true ? "Deactivate" : "Activate"}
-        </button>
+        <div className="inline-flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => openChangeRoleModal(item)}
+            className="px-2 py-0.5 text-[11px] font-medium rounded border border-blue-200 text-blue-600 hover:bg-blue-50 transition-colors cursor-pointer"
+          >
+            Change Role
+          </button>
+          <button
+            type="button"
+            onClick={() => handleToggleStatus(item)}
+            className={`px-2 py-0.5 text-[11px] font-medium rounded border transition-colors cursor-pointer ${
+              item.isActive === true
+                ? "border-rose-200 text-rose-600 hover:bg-rose-50"
+                : "border-emerald-200 text-emerald-600 hover:bg-emerald-50"
+            }`}
+          >
+            {item.isActive === true ? "Deactivate" : "Activate"}
+          </button>
+        </div>
       ),
     },
   ];
-
+// Renders the assign roles page interface and coordinates its data and user interactions.
   return (
+    /* Restricts this page to users with the required access permission. */
     <AuthGuardAccess requiredPermission={ACCESS_ID.ASSIGN_ROLES}>
+      {/* Provides the shared page layout, spacing, and responsive structure. */}
       <PageShell>
-        {/* Top Dark Header Banner */}
+        {/* Displays the page title, navigation context, refresh status, and assign-user action. */}
         <DarkPageHeader
           icon={<UserCheck className="w-4 h-4" />}
           breadcrumbs={["Users & Access", "Roles & Functions"]}
@@ -484,7 +513,7 @@ export default function AssignRolesPage() {
         />
 
 
-        {/* Search & Filter Toolbar */}
+        {/* Lets administrators search assignments and narrow results by role or status. */}
         <PageToolbar
           searchValue={searchTerm}
           onSearchChange={setSearchTerm}
@@ -549,18 +578,25 @@ export default function AssignRolesPage() {
           emptyDescription="Try adjusting your filters or assign a user to a role."
         />
 
-        {/* Assign User to Role Modal */}
+        {/* Assign / Change User Role Modal */}
         <FormDialog
           open={isModalOpen}
           onOpenChange={setIsModalOpen}
-          title="Assign User to Role"
-          description="Select an application role and map it to a user account."
+          title="Assign or Change User Role"
+          description="Each user holds one active primary role at a time. Assigning a new active role replaces any previous active role."
           onSubmit={handleSaveAssignment}
           isSubmitting={saving}
           submitLabel="Save Assignment"
           maxWidth="max-w-md"
         >
           <div className="space-y-3">
+            {form.isActive === 1 &&
+              activeRoleForSelectedUser &&
+              activeRoleForSelectedUser.roleID !== Number(form.roleID) && (
+                <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                  This user currently holds <strong>{activeRoleForSelectedUser.roleName}</strong>. Saving will switch their active role and require them to sign in again.
+                </div>
+              )}
             <FormField label="Select Role" required>
               <SmartSelect
                 mode="auto"
@@ -600,6 +636,7 @@ export default function AssignRolesPage() {
           </div>
         </FormDialog>
 
+        {/* Provides an expanded search interface for locating records. */}
         <RecordSearchDialog<RoleWiseUserItem>
           open={searchModalOpen}
           onOpenChange={setSearchModalOpen}

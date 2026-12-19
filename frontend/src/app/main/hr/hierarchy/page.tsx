@@ -516,7 +516,9 @@ export default function HierarchyPage() {
   const warningIssuesCount = issues.filter((i) => i.severity === "WARNING").length;
 
   return (
+    /* Restricts this page to users with the required access permission. */
     <AuthGuardAccess requiredPermission={[ACCESS_ID.ORGANIZATION_HIERARCHY, ACCESS_ID.DESIGNATIONS]}>
+      {/* Provides the shared page layout, spacing, and responsive structure. */}
       <PageShell>
         {/* Dark Page Header */}
         <DarkPageHeader
