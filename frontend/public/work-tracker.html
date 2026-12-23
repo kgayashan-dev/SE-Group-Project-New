@@ -365,7 +365,7 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "hr_work_tracker_v3";
+    const STORAGE_KEY = "hr_work_tracker_v4";
     const COMPLETED_MODULES = [
       { cat: "Auth & Admin", name: "Authentication, Session Binding & Outage Recovery", backend: "AuthController.cs, APIHelper.cs", route: "/login", status: "Completed" },
       { cat: "Auth & Admin", name: "Users, Roles, Role Access & User Overrides (RBAC)", backend: "AdminController.cs", route: "/main/users, /main/admin/*", status: "Completed" },
@@ -391,7 +391,13 @@
       { cat: "Reporting & Audit", name: "Enterprise Reports Portal (PDF / Excel / CSV)", backend: "EnterpriseReportsController.cs, ReportExportService.cs", route: "/main/reports, /main/reports/*, /main/my-reports", status: "Completed" },
       { cat: "Reporting & Audit", name: "Unified Audit Trail & Error Logs (IST + PDF/Excel/CSV)", backend: "AuditController.cs, AuditTrailService.cs", route: "/main/audit (/reports/audit redirects)", status: "Completed" },
       { cat: "Platform & Docs", name: "Real-Time Notifications (SignalR + Outbox), Settings & Dashboard", backend: "NotificationController.cs, SystemSettingsController.cs, DashboardController.cs", route: "/main/notifications, /main/settings, /main/dashboard", status: "Completed" },
-      { cat: "Platform & Docs", name: "ER Diagram, 5 UML Activity Diagrams & 4 UML Class Diagrams", backend: "docs/ER_DIAGRAM.md", route: "docs/diagrams/activity/*.jpg, docs/diagrams/class/*.jpg", status: "Completed" }
+      { cat: "Platform & Docs", name: "ER Diagram, 5 UML Activity Diagrams & 4 UML Class Diagrams", backend: "docs/ER_DIAGRAM.md", route: "docs/diagrams/activity/*.jpg, docs/diagrams/class/*.jpg", status: "Completed" },
+      { cat: "Auth & Admin", name: "Single Active Role Per User, Change Role Flow & Dual-Pane User Overrides", backend: "AdminController.cs, Admin_Auth_Audit_StoredProcedures.sql", route: "/main/admin/assign-roles, /main/admin/user-access", status: "Completed" },
+      { cat: "Auth & Admin", name: "Configurable Step-Up Re-Authentication & Self-Session Preservation", backend: "SystemSettingsController.cs, AdminController.cs", route: "/main/settings", status: "Completed" },
+      { cat: "HR Organization", name: "3-Tab Holiday Management (Weekly, Custom Delete, CBSL) & Dashboard Calendar", backend: "HolidayController.cs, HolidayImportController.cs", route: "/main/hr/holidays, /main/dashboard", status: "Completed" },
+      { cat: "Payroll", name: "Simplified Payroll Settings UI, Readiness Access (7001) & Shift-Assignments Fix", backend: "PayrollSettingsController.cs", route: "/main/payroll/settings, /main/hr/shift-assignments", status: "Completed" },
+      { cat: "Platform & Docs", name: "Local Geist Font, Top-10 Search Dialogs (RecordSearchDialog) & 265 API Comments", backend: "backend/Controllers/*.cs", route: "Shared UI + /main/users, /main/hr/employees", status: "Completed" },
+      { cat: "Platform & Docs", name: "SQL SP Deduplication (0 Conflicts), Figma Wireframes & SPM Schedule/PDM Diagrams", backend: "backend/SQL/*.sql", route: "docs/wireframes/*, docs/*.xlsx, docs/*.jpg", status: "Completed" }
     ];
 
     const PAYROLL_STEPS = [
@@ -417,8 +423,10 @@
       payrollDone: {},
       payrollNotes: {},
       tasks: [
-        { id: "t1", title: "Run December 2026 Payroll Readiness Check", module: "Payroll", priority: "High", status: "In Progress", notes: "Verify all active employees have shifts & salaries" },
-        { id: "t2", title: "Implement Automatic EPF (8%/12%) & ETF (3%) Cut Points", module: "Payroll", priority: "Medium", status: "Done", notes: "Implemented in SQL, backend, and frontend; run SQL verifiers once SQL Server is started" }
+        { id: "t1", title: "Activate DECEMBER Payroll Policy & Run Dec 2026 Payroll", module: "Payroll", priority: "High", status: "To Do", notes: "Click Activate on DECEMBER in /main/payroll/settings, then run readiness & calculate in /main/payroll/process" },
+        { id: "t2", title: "Implement Automatic EPF (8%/12%) & ETF (3%) Cut Points", module: "Payroll", priority: "Medium", status: "Done", notes: "Implemented in SQL, backend, and frontend; Payslips (31/31) and Salary Components (23/23) verifiers passed" },
+        { id: "t3", title: "Deduplicate SQL Stored Procedures & Fix Shift-Assignments API URL", module: "Platform & Docs", priority: "High", status: "Done", notes: "0 SP conflicts across 266 SPs; /api/PayrollProcessing/GetProcessingPeriods fixed; both repos synced" },
+        { id: "t4", title: "Export GroupProject_backup.bak for Group Members", module: "Platform & Docs", priority: "Medium", status: "To Do", notes: "Take .bak from mssql-container and share with teammates alongside GitHub repo" }
       ]
     };
 

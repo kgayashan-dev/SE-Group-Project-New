@@ -1,6 +1,6 @@
 # Session Handoff — `SE-Group-Project`
 
-> Last updated: December 19, 2026 (`main` at `f307a19`; `SE-Group-Project-New` synced at `0449c09`)
+> Last updated: December 23, 2026 (`main` at `f4cd3f7`; `SE-Group-Project-New` synced)
 
 ## 1. Local Environment & Setup Gotchas
 
@@ -27,6 +27,7 @@
 - **Payroll Settings page simplification + 40 frontend layout updates** (`670dfb4`).
 - **API comments** (`f307a19`): all 265 endpoints in 35 controllers now have a plain-English comment. Keep adding one for every new endpoint.
 - **Schedule & diagrams** (`7f42c96`): `docs/Project_Time_Management_HR_Payroll*.xlsx`, `HR_System_CPM_Schedule_Table.xlsx`, PDM / activity-sequence diagrams.
+- **SQL SP deduplication & shift-assignments fix** (`bffa0dd`, `3ad56dc`, `f4cd3f7`): removed stale duplicate SP definitions across 8 SQL files (`0` conflicts across `266` SPs) and fixed `shift-assignments/page.tsx` to call `/api/PayrollProcessing/GetProcessingPeriods`.
 
 ## 4. Schema & Database Notes
 
