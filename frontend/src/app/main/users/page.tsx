@@ -257,8 +257,11 @@ export default function UsersPage() {
     setShowPassword(false);
     setIsModalOpen(true);
     try {
-      const res = await fetch(`${getApiBaseUrl()}/api/Employee/GetEmployeeList?isActive=true`, {
+      const res = await fetch(`${getApiBaseUrl()}/api/Employee/GetEmployeeList`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         credentials: "include",
+        body: JSON.stringify({ isActive: true }),
       });
       if (res.ok) {
         const json = await res.json();
