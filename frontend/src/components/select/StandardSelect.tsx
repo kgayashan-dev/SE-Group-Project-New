@@ -84,7 +84,7 @@ export function StandardSelect({
 
         <SelectContent
           className={cn(
-            "z-[100] w-auto min-w-[max(220px,var(--radix-select-trigger-width))] max-w-[min(calc(100vw-2rem),32rem)] max-h-64 overflow-y-auto bg-white border-slate-200 shadow-xl rounded-xl",
+            "z-[100] w-auto min-w-[max(240px,var(--radix-select-trigger-width))] max-w-[min(calc(100vw-2rem),26rem)] bg-white border-slate-200 shadow-lg rounded-lg",
             contentClassName
           )}
         >
@@ -98,13 +98,13 @@ export function StandardSelect({
                 key={`std-opt-${opt.value}`}
                 value={opt.value}
                 disabled={opt.disabled}
-                className="text-xs py-2 items-start text-slate-700 focus:bg-blue-50 focus:text-blue-900"
+                className="text-xs py-1.5 text-slate-700"
               >
-                <span className="block font-medium whitespace-normal break-words leading-snug">
+                <span className="block truncate leading-5" title={opt.label}>
                   {opt.label}
                 </span>
                 {opt.description && (
-                  <span className="block text-[11px] text-slate-500 whitespace-normal break-words leading-snug mt-0.5">
+                  <span className="block text-[11px] text-slate-500 truncate leading-4 mt-0.5">
                     {opt.description}
                   </span>
                 )}
