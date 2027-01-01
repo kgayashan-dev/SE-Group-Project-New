@@ -80,9 +80,9 @@ USING (VALUES
     (5003, 5, 'Leave Management','Leave Balances',        '/main/hr/leave-balances',   5, 4, 1),
 
     -- Module 6: Attendance & Biometrics
-    (6001, 6, 'Attendance',     'Daily Attendance Logs', '/main/attendance/daily',    6, 1, 1),
-    (6002, 6, 'Attendance',     'Biometric Punch Logs',  '/main/attendance/biometric',6, 2, 1),
-    (6003, 6, 'Attendance',     'Shift Roster',          '/main/attendance/shifts',   6, 3, 1),
+    (6001, 6, 'Attendance',     'Daily Attendance Logs', '/main/attendance/daily',          6, 1, 1),
+    (6002, 6, 'Attendance',     'Biometric Punch Logs',  '/main/attendance/biometric-logs', 6, 2, 1),
+    (6003, 6, 'Attendance',     'Shift Roster',          '/main/hr/shift-assignments',      6, 3, 1),
 
     -- Module 7: Payroll
     (7001, 7, 'Payroll',        'Payroll Processing',    '/main/payroll/process',     7, 1, 1),
